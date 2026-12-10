@@ -1,25 +1,82 @@
 {
   "expo": {
-    "name": "mobile",
-    "slug": "mobile",
+    "name": "عِشرة",
+    "slug": "ishra",
+    "owner": "mrsoul767",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": false,
+      "bundleIdentifier": "com.jifaralab.ishra",
+      "infoPlist": {
+        "NSCameraUsageDescription": "الكاميرا تُستخدم لمسح رمز بطاقة الزبون أو رمز الهدية عند الكاشير.",
+        "CFBundleDevelopmentRegion": "ar",
+        "CFBundleAllowMixedLocalizations": true,
+        "ITSAppUsesNonExemptEncryption": false
+      },
+      "config": {
+        "usesNonExemptEncryption": false
+      }
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#0f1f24",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "com.jifaralab.ishra"
     },
     "web": {
       "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-status-bar",
+      "expo-font",
+      "expo-secure-store",
+      [
+        "expo-localization",
+        {
+          "forcesRTL": true
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "الكاميرا تُستخدم لمسح رمز بطاقة الزبون أو رمز الهدية عند الكاشير.",
+          "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#f4f2ee",
+          "dark": {
+            "backgroundColor": "#0f1f24"
+          },
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 120
+        }
+      ],
+      "expo-image",
+      [
+        "expo-notifications",
+        {
+          "color": "#163a44"
+        }
+      ]
+    ],
+    "scheme": "ishra",
+    "backgroundColor": "#f4f2ee",
+    "experiments": {
+      "typedRoutes": true
+    },
+    "extra": {
+      "apiUrl": "https://loyalty.gvr1.com"
     }
   }
 }
