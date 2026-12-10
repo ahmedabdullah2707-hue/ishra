@@ -76,7 +76,10 @@
       "typedRoutes": true
     },
     "extra": {
-      "apiUrl": "https://loyalty.gvr1.com"
+      "apiUrl": "https://loyalty.gvr1.com",
+      "eas": {
+        "projectId": "5ef1a270-36cb-486a-9489-52f7272e92fd"
+      }
     }
   }
 }
