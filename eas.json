@@ -3,7 +3,7 @@
   "build": {
     "development": { "developmentClient": true, "distribution": "internal" },
     "preview": { "distribution": "internal", "ios": { "simulator": false } },
-    "production": { "autoIncrement": true }
+    "production": { "autoIncrement": true, "ios": { "image": "latest" }, "android": { "image": "latest" } }
   },
   "submit": {
     "production": { "ios": { "ascAppId": "6845635298", "appleTeamId": "DKY4JVXAWJ", "metadataPath": "./store.config.json" } }
