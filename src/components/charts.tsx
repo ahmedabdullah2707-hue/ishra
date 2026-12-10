@@ -40,7 +40,7 @@ export function RangeTabs<V extends string>({ value, options, onChange }: { valu
     left.value = withSpring(off, { stiffness: 500, damping: 36 });
     width.value = withSpring(w[idx], { stiffness: 500, damping: 36 });
   }, [w, idx, options.length, left, width]);
-  const pill = useAnimatedStyle(() => ({ right: 3 + left.value, width: width.value }));
+  const pill = useAnimatedStyle(() => ({ start: 3 + left.value, width: width.value }));
   return (
     <View style={{ flexDirection: "row", padding: 3, borderRadius: 999, backgroundColor: c.cream2, gap: 2, alignSelf: "flex-start" }}>
       <Animated.View style={[{ position: "absolute", top: 3, bottom: 3, borderRadius: 999, backgroundColor: c.coral }, pill]} />
@@ -205,6 +205,8 @@ export function Gauge({ segments, total, caption }: { segments: { label: string;
   const sum = Math.max(1, segments.reduce((n, s) => n + s.value, 0));
   const R = 80, C = Math.PI * R, GAP = 4;
   let acc = 0;
+  // الفاصل بين الأجزاء بس؛ آخر جزء ظاهر يوصل للنهاية (قبل كان يبقى خط رمادي صغير بالطرف)
+  const lastShown = segments.reduce((k, s, i) => (s.value > 0 ? i : k), -1);
   const [w, setW] = useState(0);
   const sw = Math.min(w, 260);
   return (
@@ -214,7 +216,7 @@ export function Gauge({ segments, total, caption }: { segments: { label: string;
           <Path d="M20,100 A80,80 0 0 1 180,100" fill="none" stroke={c.cream2} strokeWidth={16} />
           {segments.map((s, i) => {
             const len = (s.value / sum) * C;
-            const el = <GaugeSeg key={s.label} color={s.color} len={len} acc={acc} C={C} gap={GAP} delay={150 * i} show={s.value > 0} />;
+            const el = <GaugeSeg key={s.label} color={s.color} len={len} acc={acc} C={C} gap={i === lastShown ? 0 : GAP} delay={150 * i} show={s.value > 0} />;
             acc += len;
             return el;
           })}

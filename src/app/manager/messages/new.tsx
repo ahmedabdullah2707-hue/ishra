@@ -158,7 +158,7 @@ function Composer({ merchant, initialTo, counts: initialCounts, quota, reminder 
         <T size={13} w={700} color="#fff" lh={1.2}>{i}</T>
       </View>
       <T size={16} w={700}>{t}</T>
-      {opt && <T size={13} tone="ink2" style={{ marginLeft: "auto" }}>اختياري</T>}
+      {opt && <T size={13} tone="ink2" style={{ marginEnd: "auto" }}>اختياري</T>}
     </View>
   );
 
@@ -351,7 +351,7 @@ function GiftPicker({ type, setType, allowStamps, bonus, setBonus, item, setItem
   return (
     <View style={{ gap: 14 }}>
       <View onLayout={(e) => setW(e.nativeEvent.layout.width)} style={{ flexDirection: "row", gap: 4, padding: 4, borderRadius: 16, backgroundColor: c.cream2 }}>
-        {seg > 0 && <Animated.View style={[{ position: "absolute", top: 4, bottom: 4, right: 4, width: seg, borderRadius: 12, backgroundColor: mode === "dark" ? "#1d363d" : c.paper, boxShadow: `${c.shadowSm}, 0px 0px 0px 1px ${c.lineSoft}` } as ViewStyle, bg]} />}
+        {seg > 0 && <Animated.View style={[{ position: "absolute", top: 4, bottom: 4, start: 4, width: seg, borderRadius: 12, backgroundColor: mode === "dark" ? "#1d363d" : c.paper, boxShadow: `${c.shadowSm}, 0px 0px 0px 1px ${c.lineSoft}` } as ViewStyle, bg]} />}
         {opts.map(([k, l, ic]) => {
           const on = type === k;
           return (

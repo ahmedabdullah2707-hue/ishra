@@ -1,7 +1,7 @@
 /** الحلقة والعداد (نفس Ring و CountUp بالموقع) */
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { View } from "react-native";
-import Animated, { Easing, useAnimatedProps, useSharedValue, withTiming, useAnimatedReaction, runOnJS } from "react-native-reanimated";
+import Animated, { Easing, useAnimatedProps, useSharedValue, withTiming } from "react-native-reanimated";
 import Svg, { Circle } from "react-native-svg";
 import { T } from "./T";
 import { useTheme } from "@/theme/theme";
@@ -28,13 +28,28 @@ export function Ring({ value, max, size = 64, label, labelSize = 12, display }: 
   );
 }
 
-/** عداد يصعد من صفر (الأرقام إنگليزية مثل الموقع) */
+/**
+ * عداد يصعد من آخر رقم للرقم الجديد (الأرقام إنگليزية مثل الموقع).
+ * يشتغل على خيط JS بـ requestAnimationFrame حتى يوصل للرقم الصحيح دائماً
+ * (النسخة القديمة كانت تعتمد على useAnimatedReaction وأحياناً توقف قبل الرقم الأخير).
+ */
 export function CountUp({ value, duration = 1100 }: { value: number; duration?: number }) {
-  const v = useSharedValue(0);
   const [shown, setShown] = useState(0);
+  const cur = useRef(0);
   useEffect(() => {
-    v.value = withTiming(value, { duration, easing: EASE });
-  }, [value, duration, v]);
-  useAnimatedReaction(() => Math.round(v.value), (n, prev) => { if (n !== prev) runOnJS(setShown)(n); });
+    const from = cur.current;
+    if (from === value) return;
+    const t0 = Date.now();
+    let raf = 0;
+    const tick = () => {
+      const t = Math.min(1, (Date.now() - t0) / duration);
+      const e = 1 - Math.pow(1 - t, 4); // قريب من bezier(.22,1,.36,1)
+      const n = t >= 1 ? value : Math.round(from + (value - from) * e);
+      if (n !== cur.current) { cur.current = n; setShown(n); }
+      if (t < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [value, duration]);
   return <>{shown.toLocaleString("en-US")}</>;
 }

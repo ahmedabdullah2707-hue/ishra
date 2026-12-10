@@ -106,7 +106,7 @@ export function IconBtn({ children, onPress, dark, label, style, badge }: { chil
     } as ViewStyle, style]}>
       {children}
       {!!badge && (
-        <View style={{ position: "absolute", top: -2, left: -2, minWidth: 18, height: 18, paddingHorizontal: 5, borderRadius: 9, backgroundColor: c.gold, borderWidth: 2, borderColor: c.cream, alignItems: "center", justifyContent: "center" }}>
+        <View style={{ position: "absolute", top: -2, end: -2, minWidth: 18, height: 18, paddingHorizontal: 5, borderRadius: 9, backgroundColor: c.gold, borderWidth: 2, borderColor: c.cream, alignItems: "center", justifyContent: "center" }}>
           <T size={11} w={700} color="#2b1d07" lh={1}>{badge}</T>
         </View>
       )}
@@ -220,7 +220,7 @@ export function Segmented<V extends string>({ value, onChange, options }: { valu
   const st = useAnimatedStyle(() => ({ transform: [{ translateX: withSpring(-(idx * (seg + 4)), SPRING) }] }), [idx, seg]);
   return (
     <View onLayout={(e) => setW(e.nativeEvent.layout.width)} style={{ flexDirection: "row", backgroundColor: c.cream2, borderRadius: 16, padding: 4, gap: 4 }}>
-      {seg > 0 && <Animated.View style={[{ position: "absolute", top: 4, bottom: 4, right: 4, width: seg, borderRadius: 12, backgroundColor: c.paper, boxShadow: c.shadowSm } as ViewStyle, st]} />}
+      {seg > 0 && <Animated.View style={[{ position: "absolute", top: 4, bottom: 4, start: 4, width: seg, borderRadius: 12, backgroundColor: c.paper, boxShadow: c.shadowSm } as ViewStyle, st]} />}
       {options.map(([v, label]) => (
         <RNPressable key={v} onPress={() => onChange(v)} style={{ flex: 1, minHeight: 44, borderRadius: 12, alignItems: "center", justifyContent: "center" }}>
           {typeof label === "string" ? <T w={600} color={v === value ? c.ink : c.ink2} align="center">{label}</T> : label}
@@ -334,6 +334,20 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
 /** موضع التمرير للشريط العلوي (حتى يظهر العنوان والخط بعد النزول مثل الموقع) */
 const ScrollCtx = createContext<SharedValue<number> | null>(null);
 
+/** غطاء خلف شريط الساعة والبطارية: يبين أول ما تنزل حتى المحتوى ما يمشي تحت الساعة (كان يتداخل وياها) */
+export function StatusScrim({ y }: { y: SharedValue<number> }) {
+  const { c } = useTheme();
+  const insets = useSafeAreaInsets();
+  const st = useAnimatedStyle(() => ({ opacity: Math.min(1, Math.max(0, y.value / 16)) }));
+  if (!insets.top) return null;
+  return (
+    <Animated.View pointerEvents="none" style={[{
+      position: "absolute", top: 0, left: 0, right: 0, height: insets.top + 6, zIndex: 50,
+      backgroundColor: alpha(c.cream, 0.94), backdropFilter: "blur(14px)", boxShadow: `0px 1px 0px ${c.lineSoft}`,
+    } as ViewStyle, st]} />
+  );
+}
+
 export function Screen({ children, scroll = true, bare, style, refresh, sticky }: { children: React.ReactNode; scroll?: boolean; bare?: boolean; style?: StyleProp<ViewStyle>; refresh?: React.ReactElement; sticky?: boolean }) {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
@@ -357,6 +371,7 @@ export function Screen({ children, scroll = true, bare, style, refresh, sticky }
         ) : (
           <View style={[{ flex: 1 }, pad, style]}>{children}</View>
         )}
+        {scroll && !sticky && <StatusScrim y={y} />}
       </View>
     </ScrollCtx.Provider>
   );

@@ -81,7 +81,7 @@ function GiftView({ gift, qr }: { gift: Gift; qr: string | null }) {
       <Animated.View entering={ticketIn} style={{ marginTop: 8, borderRadius: 28, overflow: "hidden", backgroundColor: c.paper, boxShadow: `${c.shadow}, 0px 0px 0px 1px ${c.lineSoft}` } as ViewStyle}>
         {/* الوجه الأخضر */}
         <View style={{ gap: 8, paddingTop: 20, paddingHorizontal: 20, paddingBottom: 22, backgroundImage: c.hero, overflow: "hidden", filter: dim ? "saturate(0.4)" : undefined } as ViewStyle}>
-          <View pointerEvents="none" style={{ position: "absolute", left: -60, top: -60, width: 220, height: 220, borderRadius: 110, backgroundImage: "radial-gradient(closest-side, rgba(230,176,74,.35), transparent)" } as ViewStyle} />
+          <View pointerEvents="none" style={{ position: "absolute", end: -60, top: -60, width: 220, height: 220, borderRadius: 110, backgroundImage: "radial-gradient(closest-side, rgba(230,176,74,.35), transparent)" } as ViewStyle} />
           <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
             <View style={{ width: 38, height: 38, borderRadius: 11, backgroundColor: gift.merchant.color, alignItems: "center", justifyContent: "center", overflow: "hidden" }}>
               <Logo text={gift.merchant.logoText} name={gift.merchant.name} size={20} />
@@ -91,7 +91,7 @@ function GiftView({ gift, qr }: { gift: Gift; qr: string | null }) {
               <T size={12} color="rgba(255,255,255,0.7)" lh={1.6}>{SOURCE_LABEL[gift.source] ?? "هدية"}</T>
             </View>
           </View>
-          <View style={{ position: "absolute", left: 18, top: 18, zIndex: 1 }}>
+          <View style={{ position: "absolute", end: 18, top: 18, zIndex: 1 }}>
             <Rock on={status === "ready"}>
               <View style={{ width: 56, height: 56, borderRadius: 18, backgroundColor: c.gold, alignItems: "center", justifyContent: "center", boxShadow: "0px 10px 24px -10px rgba(230,176,74,.8)" } as ViewStyle}>
                 <GiftIcon size={30} active color="#2b1d07" />

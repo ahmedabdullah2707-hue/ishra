@@ -120,8 +120,8 @@ function TodayHero({ greet, date, today, yesterday, week, weekDelta, customers, 
         ? "0px 0px 0px 1px rgba(255, 255, 255, .06), 0px 24px 48px -26px rgba(0, 0, 0, .7), inset 0px 1px 0px rgba(255, 255, 255, .08)"
         : "0px 24px 48px -26px rgba(12, 35, 40, .65), inset 0px 1px 0px rgba(255, 255, 255, .1)",
     } as ViewStyle}>
-      <Orb size={220} color="rgba(111, 184, 196, .18)" style={{ top: -90, right: -60 }} dx={[0, -30, 10, 0]} dy={[0, 20, -10, 0]} dur={18000} />
-      <Orb size={200} color="rgba(111, 184, 196, .1)" style={{ bottom: -110, left: -70 }} dx={[0, 25, -15, 0]} dy={[0, -15, 10, 0]} dur={22000} />
+      <Orb size={220} color="rgba(111, 184, 196, .18)" style={{ top: -90, start: -60 }} dx={[0, -30, 10, 0]} dy={[0, 20, -10, 0]} dur={18000} />
+      <Orb size={200} color="rgba(111, 184, 196, .1)" style={{ bottom: -110, end: -70 }} dx={[0, 25, -15, 0]} dy={[0, -15, 10, 0]} dur={22000} />
       <View style={{ flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: 10, flexWrap: "wrap" }}>
         <T display w={700} size={22} lh={1.3} color="#fff">{greet}</T>
         <T size={13} color={lc}>{date}</T>
@@ -206,7 +206,7 @@ function Orb({ size, color, style, dx, dy, dur }: { size: number; color: string;
     y.value = withRepeat(withSequence(...dy.slice(1).map((v) => withTiming(v, { duration: q }))), -1);
   }, [x, y, dx, dy, dur]);
   const st = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }, { translateY: y.value }] }));
-  return <Animated.View pointerEvents="none" style={[{ position: "absolute", width: size, height: size, borderRadius: size / 2, backgroundColor: color, filter: "blur(40px)" } as ViewStyle, style, st]} />;
+  return <Animated.View pointerEvents="none" style={[{ position: "absolute", width: size + 80, height: size + 80, margin: -40, borderRadius: size, backgroundImage: `radial-gradient(closest-side, ${color}, transparent)` } as ViewStyle, style, st]} />;
 }
 
 /** يظهر بانزلاق خفيف (Reveal بالموقع) */

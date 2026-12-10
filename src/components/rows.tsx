@@ -74,13 +74,13 @@ export function Promo({ children, deco, shine, onPress, decoDim }: { children: R
   const { c, mode } = useTheme();
   const body = (
     <View style={{
-      overflow: "hidden", borderRadius: 24, padding: 20, paddingLeft: 84, minHeight: 150, justifyContent: "center", gap: 4,
+      overflow: "hidden", borderRadius: 24, padding: 20, paddingEnd: 84, minHeight: 150, justifyContent: "center", gap: 4,
       backgroundImage: c.hero, boxShadow: `${c.shadow}, 0px 0px 0px 1px ${c.dockStroke}`,
     } as ViewStyle}>
       {shine && <Shine />}
       {children}
       {deco != null && (
-        <View pointerEvents="none" style={{ position: "absolute", left: 10, bottom: 8, opacity: mode === "dark" || decoDim ? 0.55 : 0.85, filter: "drop-shadow(0px 6px 12px rgba(0,0,0,0.25))" } as ViewStyle}>
+        <View pointerEvents="none" style={{ position: "absolute", end: 10, bottom: 8, opacity: mode === "dark" || decoDim ? 0.55 : 0.85, filter: "drop-shadow(0px 6px 12px rgba(0,0,0,0.25))" } as ViewStyle}>
           {deco}
         </View>
       )}

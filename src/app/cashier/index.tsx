@@ -501,7 +501,7 @@ function SegLabel({ children, icon, on }: { children: string; icon: (c: string) 
 function CtStat({ v, l }: { v: number; l: string }) {
   const { c } = useTheme();
   return (
-    <View style={{ alignItems: "center", paddingLeft: 0, paddingRight: 14, borderRightWidth: 1, borderColor: c.line }}>
+    <View style={{ alignItems: "center", paddingEnd: 0, paddingStart: 14, borderStartWidth: 1, borderColor: c.line }}>
       {/* بالموقع الرقم يورث قاعدة ".ct-stat span" فيطلع صغير ورمادي؛ نطابقه */}
       <View style={{ height: 22 * 1.1, justifyContent: "center" }}>
         <T display w={700} size={11} tone="ink2" lh={1.1}><CountUp value={v} /></T>

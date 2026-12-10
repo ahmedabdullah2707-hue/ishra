@@ -1,13 +1,13 @@
 /** هيكل صفحات لوحة التاجر: رأس المحل + عنوان الصفحة (ورجوع للقسم) + المحتوى (نفس dashboard/layout بالموقع) */
 import { router } from "expo-router";
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
-import { RefreshControl, ScrollView, View, type StyleProp, type ViewStyle } from "react-native";
-import Animated, { withSpring, withTiming } from "react-native-reanimated";
+import { RefreshControl, View, type StyleProp, type ViewStyle } from "react-native";
+import Animated, { useAnimatedScrollHandler, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { QrIcon } from "./Icons";
 import { Logo } from "./Logo";
 import { T } from "./T";
-import { IconBtn, Press } from "./ui";
+import { IconBtn, Press, StatusScrim } from "./ui";
 import { api } from "@/lib/api";
 import { staffOut } from "@/lib/session";
 import { useTheme } from "@/theme/theme";
@@ -46,11 +46,15 @@ export function DashScreen({ title, back, children, refresh, style, bottom = 120
   const insets = useSafeAreaInsets();
   const { m } = useMerchant();
   const [refreshing, setRefreshing] = useState(false);
+  const y = useSharedValue(0);
+  const onScroll = useAnimatedScrollHandler((e) => { y.value = e.contentOffset.y; });
   return (
     <View style={{ flex: 1 }}>
       <View pointerEvents="none" style={{ position: "absolute", inset: 0, backgroundColor: c.cream, backgroundImage: `radial-gradient(900px 520px at 105% -8%, ${c.glow1}, transparent 60%), radial-gradient(760px 520px at -12% 108%, ${c.glow2}, transparent 60%)` } as ViewStyle} />
-      <ScrollView
+      <Animated.ScrollView
         ref={ref}
+        onScroll={onScroll}
+        scrollEventThrottle={16}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
         refreshControl={refresh ? <RefreshControl refreshing={refreshing} tintColor={c.ink3} onRefresh={async () => { setRefreshing(true); await refresh(); setRefreshing(false); }} /> : undefined}
@@ -80,7 +84,8 @@ export function DashScreen({ title, back, children, refresh, style, bottom = 120
           </Animated.View>
         )}
         <View style={style}>{children}</View>
-      </ScrollView>
+      </Animated.ScrollView>
+      <StatusScrim y={y} />
       {footer}
     </View>
   );

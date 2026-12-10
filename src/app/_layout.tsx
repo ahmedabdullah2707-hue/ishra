@@ -12,7 +12,9 @@ import { ToastProvider } from "@/components/ui";
 import { ThemeProvider, useTheme } from "@/theme/theme";
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
-// left/right تبقى اتجاهات فعلية مثل الويب (الاتجاه المنطقي نكتبه بـ start/end أو insetInline)
+// نحاول نخلي left/right اتجاهات فعلية مثل الويب، بس بالمعمارية الجديدة (Fabric) هالإعداد ما يمشي دائماً
+// والآيفون يقلب left/right. لهذا: بأي مكان اتجاهه عربي نكتب start/end (start = يمين)،
+// و left/right الفعلية بس داخل حاوية direction: "ltr" (الشريط السفلي، الرسومات، السحّابات).
 if (Platform.OS !== "web") I18nManager.swapLeftAndRightInRTL(false);
 if (Platform.OS !== "web" && !I18nManager.isRTL) {
   I18nManager.allowRTL(true);

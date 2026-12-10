@@ -267,7 +267,7 @@ function CardDesigner({ data, onSaved }: { data: Data; onSaved: () => void }) {
       footer={dirty ? (
         <Animated.View entering={barIn} exiting={FadeOut} style={{
           position: "absolute", left: 16, right: 16, bottom: 100 + insets.bottom, zIndex: 40, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12,
-          paddingVertical: 10, paddingLeft: 10, paddingRight: 18, borderRadius: 20, backgroundImage: c.hero, boxShadow: "0px 20px 40px -18px rgba(0,0,0,.6)",
+          paddingVertical: 10, paddingEnd: 10, paddingStart: 18, borderRadius: 20, backgroundImage: c.hero, boxShadow: "0px 20px 40px -18px rgba(0,0,0,.6)",
         } as ViewStyle}>
           <T size={13} color="#fff" numberOfLines={1}>عندك تغييرات ما انحفظت</T>
           <Btn loading={saving} disabled={saving} onPress={save} style={{ flex: 1 }}>احفظ</Btn>
@@ -353,7 +353,7 @@ function CardDesigner({ data, onSaved }: { data: Data; onSaved: () => void }) {
       ) : (
         <Animated.View key="edit" entering={slideIn(16)} style={{ gap: 14 }}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-            <Press onPress={() => setView("list")} scale={0.95} style={{ flexDirection: "row", alignItems: "center", gap: 4, height: 40, paddingLeft: 12, paddingRight: 14, borderRadius: 999, backgroundColor: c.paper, boxShadow: `${c.shadowSm}, 0px 0px 0px 1px ${c.lineSoft}` } as ViewStyle}>
+            <Press onPress={() => setView("list")} scale={0.95} style={{ flexDirection: "row", alignItems: "center", gap: 4, height: 40, paddingEnd: 12, paddingStart: 14, borderRadius: 999, backgroundColor: c.paper, boxShadow: `${c.shadowSm}, 0px 0px 0px 1px ${c.lineSoft}` } as ViewStyle}>
               <ArrowIcon back size={18} color={c.ink} />
               <T size={13.5} w={700}>البطاقات</T>
             </Press>
@@ -599,7 +599,7 @@ function CardDesigner({ data, onSaved }: { data: Data; onSaved: () => void }) {
 /** بطاقة مصغرة: نفس البطاقة بعرض ثابت ومصغرة من الزاوية اليمنى */
 function Mini({ w, scale, children }: { w: number; scale: number; children: React.ReactNode }) {
   return (
-    <View pointerEvents="none" style={{ position: "absolute", top: 0, right: 0, width: w, transform: [{ scale }], transformOrigin: "top right" } as ViewStyle}>
+    <View pointerEvents="none" style={{ position: "absolute", top: 0, start: 0, width: w, transform: [{ scale }], transformOrigin: "top right" } as ViewStyle}>
       {children}
     </View>
   );
@@ -618,7 +618,7 @@ function LibRow({ x, merchant, logoText, onOpen, num, bad, action, bg, grip }: {
             <LoyaltyCard name={merchant.name} color={merchant.color} logoText={logoText} stamps={0} stampsRequired={x.stampsRequired} rewardText="" rewardsCount={0} compact look={{ ...lookFor({ ...x, position: 1 }, merchant.color, 1), stageLabel: null }} />
           </Mini>
           {num != null && (
-            <View style={{ position: "absolute", left: 4, bottom: 4, minWidth: 20, height: 20, paddingHorizontal: 5, borderRadius: 999, backgroundColor: c.coral, alignItems: "center", justifyContent: "center", boxShadow: "0px 0px 0px 2px rgba(255,255,255,.85)" } as ViewStyle}>
+            <View style={{ position: "absolute", end: 4, bottom: 4, minWidth: 20, height: 20, paddingHorizontal: 5, borderRadius: 999, backgroundColor: c.coral, alignItems: "center", justifyContent: "center", boxShadow: "0px 0px 0px 2px rgba(255,255,255,.85)" } as ViewStyle}>
               <T size={11.5} w={700} color={c.onCoral} lh={1.2}>{toAr(num)}</T>
             </View>
           )}
@@ -630,7 +630,7 @@ function LibRow({ x, merchant, logoText, onOpen, num, bad, action, bg, grip }: {
           </View>
           <T size={12.5} tone="ink3" numberOfLines={1}>{toAr(x.stampsRequired)} أختام · {x.rewards.at(-1)?.title ?? "بدون جائزة"}</T>
         </View>
-        {!action && <View style={{ marginLeft: 4 }}><ChevronIcon size={18} color={c.ink3} /></View>}
+        {!action && <View style={{ marginEnd: 4 }}><ChevronIcon size={18} color={c.ink3} /></View>}
       </Pressable>
       {action}
     </View>
@@ -726,7 +726,7 @@ function Seg2<V extends string>({ value, onChange, options }: { value: V; onChan
   const bg = useAnimatedStyle(() => ({ transform: [{ translateX: withSpring(-(idx * (seg + 4)), { stiffness: 500, damping: 36 }) }] }), [idx, seg]);
   return (
     <View onLayout={(e) => setW(e.nativeEvent.layout.width)} accessibilityRole="tablist" style={{ flexDirection: "row", gap: 4, padding: 4, borderRadius: 16, backgroundColor: c.cream2 }}>
-      {seg > 0 && <Animated.View style={[{ position: "absolute", top: 4, bottom: 4, right: 4, width: seg, borderRadius: 12, backgroundColor: mode === "dark" ? "#1d363d" : c.paper, boxShadow: `${c.shadowSm}, 0px 0px 0px 1px ${c.lineSoft}` } as ViewStyle, bg]} />}
+      {seg > 0 && <Animated.View style={[{ position: "absolute", top: 4, bottom: 4, start: 4, width: seg, borderRadius: 12, backgroundColor: mode === "dark" ? "#1d363d" : c.paper, boxShadow: `${c.shadowSm}, 0px 0px 0px 1px ${c.lineSoft}` } as ViewStyle, bg]} />}
       {options.map(([k, l, ic]) => {
         const on = k === value;
         return (
@@ -752,14 +752,14 @@ function SegTabs({ value, onChange, options, dot }: { value: Tab; onChange: (t: 
       flexDirection: "row", gap: 4, padding: 5, borderRadius: 20, backgroundColor: `${c.paper}e0`, backdropFilter: "blur(14px)",
       boxShadow: `${c.shadowSm}, 0px 0px 0px 1px ${c.lineSoft}`, zIndex: 20,
     } as ViewStyle}>
-      {seg > 0 && <Animated.View style={[{ position: "absolute", top: 5, bottom: 5, right: 5, width: seg, borderRadius: 15, backgroundColor: c.coral }, bg]} />}
+      {seg > 0 && <Animated.View style={[{ position: "absolute", top: 5, bottom: 5, start: 5, width: seg, borderRadius: 15, backgroundColor: c.coral }, bg]} />}
       {options.map(([k, l, ic]) => {
         const on = k === value;
         return (
           <Pressable key={k} onPress={() => onChange(k)} accessibilityRole="tab" accessibilityState={{ selected: on }} style={{ flex: 1, alignItems: "center", gap: 2, paddingVertical: 8, paddingHorizontal: 4 }}>
             <View style={{ height: 22, alignItems: "center", justifyContent: "center" }}>{ic(on ? c.onCoral : c.ink3)}</View>
             <T size={13} w={600} color={on ? c.onCoral : c.ink2} lh={1.5}>{l}</T>
-            {dot === k && <View accessibilityLabel="ينراد تعديل" style={{ position: "absolute", top: 6, left: 10, width: 8, height: 8, borderRadius: 4, backgroundColor: c.danger, boxShadow: `0px 0px 0px 2px ${c.paper}` } as ViewStyle} />}
+            {dot === k && <View accessibilityLabel="ينراد تعديل" style={{ position: "absolute", top: 6, end: 10, width: 8, height: 8, borderRadius: 4, backgroundColor: c.danger, boxShadow: `0px 0px 0px 2px ${c.paper}` } as ViewStyle} />}
           </Pressable>
         );
       })}

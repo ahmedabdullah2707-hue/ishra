@@ -59,7 +59,7 @@ export function Scanner({ onScan }: { onScan: (text: string) => void }) {
         )}
         <View pointerEvents="none" style={{ position: "absolute", inset: 0, alignItems: "center", justifyContent: "center", zIndex: 3 } as ViewStyle}>
           {box > 0 && (
-            <Animated.View style={[{ width: box, height: box }, boxSt]}>
+            <Animated.View style={[{ width: box, height: box, direction: "ltr" } as ViewStyle, boxSt]}>
               <View style={{ position: "absolute", top: 0, left: 0, width: 34, height: 34, borderColor: corner, borderTopWidth: 4, borderLeftWidth: 4, borderTopLeftRadius: 14 }} />
               <View style={{ position: "absolute", top: 0, right: 0, width: 34, height: 34, borderColor: corner, borderTopWidth: 4, borderRightWidth: 4, borderTopRightRadius: 14 }} />
               <View style={{ position: "absolute", bottom: 0, left: 0, width: 34, height: 34, borderColor: corner, borderBottomWidth: 4, borderLeftWidth: 4, borderBottomLeftRadius: 14 }} />

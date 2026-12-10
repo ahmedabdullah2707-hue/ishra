@@ -260,7 +260,7 @@ export default function HomeScreen() {
 function Stat({ v, l, first }: { v: number; l: string; first?: boolean }) {
   const { c } = useTheme();
   return (
-    <View style={{ flex: 1, alignItems: "center", borderRightWidth: first ? 0 : 1, borderColor: c.line }}>
+    <View style={{ flex: 1, alignItems: "center", borderStartWidth: first ? 0 : 1, borderColor: c.line }}>
       {/* بالموقع الرقم يورث قاعدة ".ms span" فيطلع صغير ورمادي؛ نطابقه */}
       <View style={{ height: 22 * 1.15, justifyContent: "center" }}>
         <T display size={11} w={700} tone="ink2" lh={1.15}><CountUp value={v} /></T>
@@ -305,7 +305,7 @@ function Fab({ onPress }: { onPress: () => void }) {
       style={{ position: "absolute", zIndex: 39, bottom: 76 + 26 + insets.bottom, insetInlineStart: 18 } as ViewStyle}
     >
       <Press onPress={onPress} scale={0.92} style={{
-        flexDirection: "row", alignItems: "center", gap: 10, height: 54, paddingLeft: 20, paddingRight: 8, borderRadius: 999,
+        flexDirection: "row", alignItems: "center", gap: 10, height: 54, paddingEnd: 20, paddingStart: 8, borderRadius: 999,
         backgroundImage: c.hero, boxShadow: `${c.shadowLg}, 0px 0px 0px 1px ${c.dockStroke}`,
       } as ViewStyle}>
         <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: c.gold2, alignItems: "center", justifyContent: "center" }}>

@@ -61,12 +61,12 @@ export default function Messages() {
             [kpis.returned, "رجعوا بسببها"],
             [kpis.pushReady, `من ${toAr(kpis.customers)} مفعّلين الإشعارات`],
           ].map(([v, l], i) => (
-            <View key={i} style={{ flex: 1, alignItems: "center", gap: 2, paddingHorizontal: 6, borderRightWidth: i ? 1 : 0, borderColor: c.lineSoft }}>
+            <View key={i} style={{ flex: 1, alignItems: "center", gap: 2, paddingHorizontal: 6, borderStartWidth: i ? 1 : 0, borderColor: c.lineSoft }}>
               <T display w={700} size={26} lh={1.2}><CountUp value={v as number} /></T>
               <T size={11.5} tone="ink3" lh={1.4} align="center">{l}</T>
             </View>
           ))}
-          <T size={10.5} tone="ink3" style={{ position: "absolute", top: 6, left: 12 }}>آخر ٣٠ يوم</T>
+          <T size={10.5} tone="ink3" style={{ position: "absolute", top: 6, end: 12 }}>آخر ٣٠ يوم</T>
         </View>
       </Item>
 
@@ -76,7 +76,7 @@ export default function Messages() {
           flexDirection: "row", alignItems: "center", gap: 14, padding: 18, borderRadius: 22, backgroundImage: c.hero, overflow: "hidden",
           boxShadow: "0px 16px 30px -18px rgba(15, 31, 36, .8)",
         } as ViewStyle}>
-          <View pointerEvents="none" style={{ position: "absolute", right: -40, top: -60, width: 160, height: 160, borderRadius: 80, backgroundImage: "radial-gradient(closest-side, rgba(242,154,124,.35), transparent)" } as ViewStyle} />
+          <View pointerEvents="none" style={{ position: "absolute", start: -40, top: -60, width: 160, height: 160, borderRadius: 80, backgroundImage: "radial-gradient(closest-side, rgba(242,154,124,.35), transparent)" } as ViewStyle} />
           <View style={{ width: 50, height: 50, borderRadius: 16, backgroundColor: c.coral, alignItems: "center", justifyContent: "center" }}>
             <MegaphoneIcon size={24} color={c.onCoral} />
           </View>

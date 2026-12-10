@@ -287,7 +287,7 @@ function Decor({ style, hasImg, ink, radius }: { style: string; hasImg: boolean;
   // ::after
   let after: React.ReactNode = null;
   if (style === "classic") {
-    after = <View pointerEvents="none" style={{ position: "absolute", right: -50, bottom: -70, width: 190, height: 190, borderRadius: 999, backgroundColor: "rgba(255,255,255,0.07)" }} />;
+    after = <View pointerEvents="none" style={{ position: "absolute", start: -50, bottom: -70, width: 190, height: 190, borderRadius: 999, backgroundColor: "rgba(255,255,255,0.07)" }} />;
   } else if (style === "ticket") {
     after = <View pointerEvents="none" style={{ position: "absolute", top: "58%", left: 22, right: 22, height: 0, borderTopWidth: 2, borderStyle: "dashed", borderColor: "rgba(255,255,255,0.35)" }} />;
   } else if (style === "glass") {

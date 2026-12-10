@@ -285,7 +285,7 @@ function CardView({ initial, history, autoQr }: { initial: Summary; history: His
         {/* عرض حملة */}
         {s.offer && (
           <Animated.View entering={FadeIn.duration(300)} exiting={FadeOut} style={{
-            marginTop: 16, overflow: "hidden", borderRadius: 24, padding: 20, paddingLeft: 84, gap: 4,
+            marginTop: 16, overflow: "hidden", borderRadius: 24, padding: 20, paddingEnd: 84, gap: 4,
             backgroundImage: c.hero, boxShadow: `${c.shadow}, 0px 0px 0px 1px ${c.dockStroke}`,
           } as ViewStyle}>
             <Shine />

@@ -49,8 +49,8 @@ export default function Welcome() {
       backgroundImage: mode === "dark" ? "linear-gradient(170deg, #17343c 0%, #10262d 50%, #0a1a1f 100%)" : "linear-gradient(170deg, #1f4a55 0%, #143640 50%, #0d262d 100%)",
     } as ViewStyle}>
       {/* التوهجات */}
-      <View pointerEvents="none" style={{ position: "absolute", width: 300, height: 300, top: -60, left: -90, borderRadius: 999, backgroundColor: "rgba(242,154,124,0.22)", filter: "blur(70px)" } as ViewStyle} />
-      <View pointerEvents="none" style={{ position: "absolute", width: 280, height: 280, bottom: "10%", right: -120, borderRadius: 999, backgroundColor: "rgba(111,184,196,0.16)", filter: "blur(70px)" } as ViewStyle} />
+      <View pointerEvents="none" style={{ position: "absolute", width: 300, height: 300, top: -60, end: -90, borderRadius: 999, backgroundColor: "rgba(242,154,124,0.22)", filter: "blur(70px)" } as ViewStyle} />
+      <View pointerEvents="none" style={{ position: "absolute", width: 280, height: 280, bottom: "10%", start: -120, borderRadius: 999, backgroundColor: "rgba(111,184,196,0.16)", filter: "blur(70px)" } as ViewStyle} />
 
       {/* الرأس */}
       <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
