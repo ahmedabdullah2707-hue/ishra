@@ -1,7 +1,8 @@
 /** حسابي (نفس ProfileForm بالموقع) + حذف الحساب (مطلوب من Apple) */
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
-import { View, type ViewStyle } from "react-native";
+import Constants from "expo-constants";
+import { Linking, View, type ViewStyle } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue, withDelay, withSpring, withTiming } from "react-native-reanimated";
 import { HeroGreen } from "@/components/Hero";
 import { BellIcon, ChevronIcon, EditIcon, GiftIcon, LogoutIcon, ShieldIcon, SparkleIcon, WalletIcon, AlertIcon } from "@/components/Icons";
@@ -16,6 +17,8 @@ import { setToken } from "@/lib/session";
 import type { WalletCard } from "@/lib/types";
 import { ThemePicker } from "@/components/ThemePicker";
 import { useTheme } from "@/theme/theme";
+
+const PRIVACY_URL = `${(Constants.expoConfig?.extra?.apiUrl as string | undefined) ?? "https://loyalty.gvr1.com"}/privacy`;
 
 const displayPhone = (p: string) => {
   const local = "0" + p.slice(3);
@@ -180,6 +183,7 @@ export default function ProfileScreen() {
               <T size={13} lh={1.8}>{t}</T>
             </View>
           ))}
+          <Btn kind="ghost" sm onPress={() => Linking.openURL(PRIVACY_URL)}>سياسة الخصوصية كاملة</Btn>
         </View>
       </Sheet>
     </View>
@@ -222,7 +226,7 @@ function PushSetting() {
   const hint: Record<PushState, string> = {
     loading: "…",
     unsupported: "الإشعارات تشتغل بتطبيق الآيفون والأندرويد.",
-    denied: "الإشعارات ممنوعة من إعدادات الموبايل. فعّلها من الإعدادات ← عِشرة.",
+    denied: "الإشعارات ممنوعة من إعدادات الموبايل. فعّلها من الإعدادات ← ختّومة.",
     off: "توصلك العروض والتذكيرات حتى لو التطبيق مسكّر.",
     on: "مفعّلة على هذا الجهاز.",
   };

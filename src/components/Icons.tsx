@@ -52,15 +52,17 @@ export function BellIcon({ size = 24, color, ring, strokeWidth = 1.8 }: P & { ri
   );
 }
 
-/** شعار التطبيق: تمرة ذهبية بتاج صغير ولمعة */
+/** شعار التطبيق: ختم ذهبي وتحته أثر الختمة */
 export function BrandMark({ size = 20, color }: { size?: number; color?: string }) {
   const { c } = useTheme();
   const col = color ?? c.gold2;
   return (
-    <Svg width={size} height={size} viewBox="4.5 2.5 15 19">
-      <Path d="M12 5.2c3.7 0 5.3 4 5.3 8 0 4.3-2.2 7.6-5.3 7.6s-5.3-3.3-5.3-7.6c0-4 1.6-8 5.3-8z" fill={col} />
-      <Path d="M9.4 5.9 12 3.3l2.6 2.6c-.8-.5-1.7-.7-2.6-.7s-1.8.2-2.6.7z" fill={col} opacity={0.7} />
-      <Path d="M9.6 9.4c-.6 1.3-.8 2.8-.6 4.4" fill="none" stroke="#fff" strokeOpacity={0.55} strokeWidth={1.5} strokeLinecap="round" />
+    <Svg width={size} height={size} viewBox="4.5 2.5 15 18">
+      <Circle cx={12} cy={5.8} r={2.9} fill={col} />
+      <Path d="M10.5 8.2h3l.9 4.4H9.6z" fill={col} />
+      <Rect x={5.6} y={12.3} width={12.8} height={4.3} rx={1.4} fill={col} />
+      <Rect x={6.8} y={18.3} width={10.4} height={1.5} rx={0.75} fill={col} opacity={0.6} />
+      <Path d="M10.6 4.9c.3-.7.8-1.1 1.5-1.2" fill="none" stroke="#fff" strokeOpacity={0.55} strokeWidth={1.1} strokeLinecap="round" />
     </Svg>
   );
 }

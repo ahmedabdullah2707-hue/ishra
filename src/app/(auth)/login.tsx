@@ -99,7 +99,7 @@ export default function Login() {
             <View style={{ width: 32, height: 32, borderRadius: 11, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.14)" }}>
               <BrandMark size={18} color={c.gold2} />
             </View>
-            <T display size={18} color="#fff">عِشرة</T>
+            <T display size={18} color="#fff">ختّومة</T>
           </View>
         </View>
         {/* مؤشر الخطوات */}

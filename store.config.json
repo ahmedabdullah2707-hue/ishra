@@ -1,0 +1,34 @@
+{
+  "configVersion": 0,
+  "apple": {
+    "copyright": "2026 ختّومة",
+    "categories": ["LIFESTYLE", "FOOD_AND_DRINK"],
+    "info": {
+      "ar-SA": {
+        "title": "ختّومة",
+        "subtitle": "بطاقة أختامك بكل المحلات",
+        "description": "ختّومة تجمع بطاقات الأختام مالتك بكل المحلات بمكان واحد. بدل البطاقات الورقية اللي تضيع، كل زيارة لمقهاك أو مطعمك المفضل تنحسب بختم على بطاقتك، ولما تكمل البطاقة تطلعلك هديتك.\n\nللزبون:\n• بطاقاتك كلها بمكان واحد، وتشوف كم ختم باقي للهدية.\n• تفتح رمز الـ QR مالتك بالمحل والكاشير يختملك بثواني.\n• هداياك محفوظة بالتطبيق لحد ما تستلمها.\n• توصلك إشعارات بس من المحلات اللي مشترك بيها، وتكدر تطفيها.\n• تكدر تحذف حسابك وبياناتك بأي وقت من داخل التطبيق.\n\nللمحلات المشتركة وموظفيها:\n• الكاشير يختم للزبون برقم موبايله أو بمسح الـ QR.\n• صاحب المحل يصمم بطاقته، ويتابع زواره، ويرسل رسائل لزبائنه.",
+        "keywords": ["ولاء", "أختام", "ختم", "بطاقة", "مكافآت", "هدايا", "مقهى", "مطعم", "زبون", "نقاط", "العراق", "كاشير"],
+        "privacyPolicyUrl": "https://loyalty.gvr1.com/privacy",
+        "supportUrl": "https://loyalty.gvr1.com/privacy"
+      }
+    },
+    "advisory": {
+      "alcoholTobaccoOrDrugUseOrReferences": "NONE",
+      "contests": "NONE",
+      "gamblingSimulated": "NONE",
+      "horrorOrFearThemes": "NONE",
+      "matureOrSuggestiveThemes": "NONE",
+      "medicalOrTreatmentInformation": "NONE",
+      "profanityOrCrudeHumor": "NONE",
+      "sexualContentGraphicAndNudity": "NONE",
+      "sexualContentOrNudity": "NONE",
+      "violenceCartoonOrFantasy": "NONE",
+      "violenceRealistic": "NONE",
+      "violenceRealisticProlongedGraphicOrSadistic": "NONE",
+      "gambling": false,
+      "unrestrictedWebAccess": false,
+      "kidsAgeBand": null
+    }
+  }
+}

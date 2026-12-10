@@ -58,7 +58,7 @@ export default function Welcome() {
           <View style={{ width: 34, height: 34, borderRadius: 12, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.1)" }}>
             <BrandMark size={18} color="#efc26a" />
           </View>
-          <T size={18} w={800} color="#fff">عِشرة</T>
+          <T size={18} w={800} color="#fff">ختّومة</T>
         </View>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
           {step < 2 && (
