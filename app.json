@@ -2,7 +2,7 @@
   "expo": {
     "name": "ختّومة",
     "slug": "ishra",
-    "owner": "mrsoul767",
+    "owner": "mrsoul767s-team",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -76,7 +76,10 @@
       "typedRoutes": true
     },
     "extra": {
-      "apiUrl": "https://loyalty.gvr1.com"
+      "apiUrl": "https://loyalty.gvr1.com",
+      "eas": {
+        "projectId": "f596f552-1bb3-4536-a862-aca332f6d9fd"
+      }
     }
   }
 }
