@@ -49,8 +49,11 @@ export default function Welcome() {
       backgroundImage: mode === "dark" ? "linear-gradient(170deg, #17343c 0%, #10262d 50%, #0a1a1f 100%)" : "linear-gradient(170deg, #1f4a55 0%, #143640 50%, #0d262d 100%)",
     } as ViewStyle}>
       {/* التوهجات */}
-      <View pointerEvents="none" style={{ position: "absolute", width: 300, height: 300, top: -60, end: -90, borderRadius: 999, backgroundColor: "rgba(242,154,124,0.22)", filter: "blur(70px)" } as ViewStyle} />
-      <View pointerEvents="none" style={{ position: "absolute", width: 280, height: 280, bottom: "10%", start: -120, borderRadius: 999, backgroundColor: "rgba(111,184,196,0.16)", filter: "blur(70px)" } as ViewStyle} />
+      {/* filter: blur ما يشتغل بالآيفون ويطلع دوائر حادة، فالتوهج تدرج دائري */}
+      <View pointerEvents="none" style={{
+        position: "absolute", inset: 0,
+        backgroundImage: "radial-gradient(320px 320px at 0% 4%, rgba(242,154,124,0.24), transparent 70%), radial-gradient(300px 300px at 100% 78%, rgba(111,184,196,0.16), transparent 70%)",
+      } as ViewStyle} />
 
       {/* الرأس */}
       <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
