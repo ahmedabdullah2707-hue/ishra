@@ -133,9 +133,9 @@ export default function ProfileScreen() {
           <T size={13} tone="ink3" align="center">حذف الحساب</T>
         </Press>
         <View style={{ marginTop: 8, flexDirection: "row", justifyContent: "center", gap: 4 }}>
-          <T size={13} tone="ink2">صاحب محل؟</T>
+          <T size={13} tone="ink2">عندك حساب متجر؟</T>
           <Press onPress={() => router.push("/staff-login")} scale={0.95}>
-            <T size={13} w={600} color={c.forest700}>دخول الموظفين</T>
+            <T size={13} w={600} color={c.forest700}>سجّل دخولك</T>
           </Press>
         </View>
       </Screen>

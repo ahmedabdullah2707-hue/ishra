@@ -7,7 +7,7 @@ import Animated, {
   Easing, FadeIn, runOnJS, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSpring, withTiming, ZoomOut,
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { BrandMark, GiftIcon, QrIcon, StampIcon, StoreIcon, UserIcon } from "@/components/Icons";
+import { BrandMark, GiftIcon, QrIcon, StampIcon, StoreIcon } from "@/components/Icons";
 import { GradientText } from "@/components/GradientText";
 import { T } from "@/components/T";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -22,7 +22,7 @@ const seen = {
   set: () => (Platform.OS === "web" ? globalThis.localStorage?.setItem(SEEN, "1") : SecureStore.setItemAsync(SEEN, "1").catch(() => {})),
 };
 
-/** ثلاث شاشات: ترحيب بسيط، شلون يشتغل التطبيق، واختيار نوع الحساب (نفس Intro بالموقع) */
+/** ثلاث شاشات: ترحيب بسيط، شلون يشتغل التطبيق، وتسجيل الزبون (ودخول المتجر بجملة صغيرة تحته) */
 export default function Welcome() {
   const { mode } = useTheme();
   const insets = useSafeAreaInsets();
@@ -76,11 +76,12 @@ export default function Welcome() {
           <Animated.View key={step} entering={slideIn(dir)}>
             {step === 0 && <Hello />}
             {step === 1 && <How />}
-            {step === 2 && <Choose />}
+            {step === 2 && <Join />}
           </Animated.View>
         </View>
       </GestureDetector>
 
+      {step === 2 && <JoinActions />}
       {step < 2 && (
         <View style={{ gap: 18 }}>
           <View style={{ flexDirection: "row", justifyContent: "center", gap: 6 }}>
@@ -236,35 +237,74 @@ const inkIn = () => {
   };
 };
 
-/** ٣. اختيار نوع الحساب (بدون «سجّل محلك»: التطبيق ما يبيع اشتراكات) */
-function Choose() {
-  const opts = [
-    { main: true, ic: <UserIcon size={24} color="#3a160a" />, t: "أنا زبون", d: "سجّل برقم هاتفك، واجمع أختامك وهداياك", href: "/login" },
-    { main: false, ic: <StoreIcon size={24} color="#fff" />, t: "صاحب محل أو كاشير", d: "ادخل لحساب محلك وابدأ تختم للزبائن", href: "/staff-login" },
-  ] as const;
+/** ٣. التطبيق للزبون: بطاقات بالجيب وعنوان. الزر والدخول للمتجر تحت (JoinActions).
+ *  ماكو أي كلام عن إنشاء حساب متجر: التطبيق ما يبيع اشتراكات (شرط App Store). */
+function Join() {
   return (
-    <View style={{ gap: 8 }}>
-      <T display size={30} color="#fff" style={{ marginTop: 6 }}>شلون تريد تدخل؟</T>
-      <T size={15} color="rgba(226,240,242,0.68)" style={{ marginBottom: 14 }}>اختار حسابك حتى نوديك للمكان الصح.</T>
-      <View style={{ gap: 12 }}>
-        {opts.map((o, i) => (
-          <Animated.View key={o.t} entering={FadeIn.delay(50 + i * 70)}>
-            <Press onPress={() => router.push(o.href as never)} scale={0.98} haptic style={{
-              flexDirection: "row", alignItems: "center", gap: 14, paddingVertical: 18, paddingHorizontal: 16, borderRadius: 22,
-              ...(o.main
-                ? { backgroundImage: "linear-gradient(140deg, #f6ad91, #f29a7c)", boxShadow: "0px 18px 36px -18px rgba(242,154,124,0.8), inset 0px 1px 0px rgba(255,255,255,0.4)" }
-                : { backgroundColor: "rgba(255,255,255,0.07)", boxShadow: "inset 0px 0px 0px 1px rgba(255,255,255,0.1)" }),
-            } as ViewStyle}>
-              <View style={{ width: 50, height: 50, borderRadius: 16, alignItems: "center", justifyContent: "center", backgroundColor: o.main ? "rgba(58,22,10,0.12)" : "rgba(255,255,255,0.12)" }}>{o.ic}</View>
-              <View style={{ flex: 1 }}>
-                <T size={17} w={700} color={o.main ? "#3a160a" : "#fff"}>{o.t}</T>
-                <T size={13} lh={1.5} color={o.main ? "#3a160a" : "#fff"} style={{ opacity: 0.72, marginTop: 3 }}>{o.d}</T>
-              </View>
-              <T size={20} color={o.main ? "#3a160a" : "#fff"} style={{ opacity: 0.7 }}>←</T>
-            </Press>
-          </Animated.View>
+    <View style={{ alignItems: "center" }}>
+      <View style={{ width: 290, height: 190, alignItems: "center", justifyContent: "center", marginBottom: 22 }}>
+        <View style={[cardBox, { transform: [{ rotate: "-8deg" }, { translateX: -26 }, { translateY: 14 }], opacity: 0.75, backgroundImage: "linear-gradient(140deg, #6b3d2e, #3e2218)" } as ViewStyle]} />
+        <View style={[cardBox, { transform: [{ rotate: "6deg" }, { translateX: 24 }, { translateY: 6 }], opacity: 0.85, backgroundImage: "linear-gradient(140deg, #2f6f63, #1b4a42)" } as ViewStyle]} />
+        <Animated.View entering={FadeIn.springify().stiffness(260).damping(18)} style={[cardBox, {
+          justifyContent: "space-between",
+          backgroundImage: "linear-gradient(140deg, #2e5e69, #1a3d46)",
+          boxShadow: "inset 0px 1px 0px rgba(255,255,255,0.2), inset 0px 0px 0px 1px rgba(255,255,255,0.1), 0px 24px 40px -20px rgba(0,0,0,0.6)",
+        } as ViewStyle]}>
+          <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+            <T size={15} w={700} color="#fff">مقهى الشط</T>
+            <T size={12} color="rgba(255,255,255,0.7)"><T size={14} w={700} color="#fff">{toAr(3)}</T> من {toAr(5)}</T>
+          </View>
+          <View style={{ flexDirection: "row", justifyContent: "center", gap: 8 }}>
+            {Array.from({ length: 5 }, (_, i) => {
+              const last = i === 4;
+              return i < 3 ? (
+                <Animated.View key={i} entering={FadeIn.delay(380 + i * 140).springify().stiffness(600).damping(16)} style={{ width: 30, height: 30, borderRadius: 999, alignItems: "center", justifyContent: "center", backgroundColor: "#f29a7c" }}>
+                  <StampIcon size={13} color="#3a160a" />
+                </Animated.View>
+              ) : (
+                <View key={i} style={{ width: 30, height: 30, borderRadius: 999, alignItems: "center", justifyContent: "center", borderWidth: 1.5, borderStyle: last ? "solid" : "dashed", borderColor: last ? "#e6b04a" : "rgba(255,255,255,0.4)" }}>
+                  {last && <GiftIcon size={12} color="#e6b04a" />}
+                </View>
+              );
+            })}
+          </View>
+        </Animated.View>
+      </View>
+      <Animated.View entering={FadeIn.delay(200)}>
+        <T display size={32} lh={1.35} color="#fff" align="center">أختامك وهداياك</T>
+        <GradientText display size={32} lh={1.35} align="center" gradient="linear-gradient(90deg, #f6b49c, #f2c46d)">كلها بجيبك</GradientText>
+      </Animated.View>
+      <Animated.View entering={FadeIn.delay(300)} style={{ maxWidth: 310, marginTop: 8 }}>
+        <T size={15} lh={1.7} color="rgba(226,240,242,0.72)" align="center">سجّل برقم هاتفك وابدأ تجمع أختامك من محلاتك المفضلة.</T>
+      </Animated.View>
+    </View>
+  );
+}
+
+const cardBox: ViewStyle = { position: "absolute", width: 250, height: 150, borderRadius: 22, padding: 16 };
+
+/** زر الزبون، وتحته جملة صغيرة لدخول حساب متجر موجود (مو إنشاء) */
+function JoinActions() {
+  return (
+    <Animated.View entering={FadeIn.delay(150)} style={{ gap: 14 }}>
+      <Press onPress={() => router.push("/login" as never)} scale={0.97} haptic style={{
+        minHeight: 60, borderRadius: 20, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 10,
+        backgroundImage: "linear-gradient(180deg, #f3a98f, #f29a7c)", boxShadow: "inset 0px 1px 0px rgba(255,255,255,0.35), 0px 12px 24px -14px rgba(236,133,101,0.9)",
+      } as ViewStyle}>
+        <T size={18} w={700} color="#3a160a">سجّل برقم هاتفك</T>
+        <View style={{ width: 30, height: 30, borderRadius: 999, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(58,22,10,0.12)" }}>
+          <T size={16} w={700} color="#3a160a" lh={1.2}>←</T>
+        </View>
+      </Press>
+      <View style={{ flexDirection: "row", justifyContent: "center", gap: 14 }}>
+        {["مجاني", "رمز على واتساب", "بدون كلمة سر"].map((t) => (
+          <T key={t} size={13} color="rgba(226,240,242,0.62)">✓ {t}</T>
         ))}
       </View>
-    </View>
+      <Pressable onPress={() => router.push("/staff-login" as never)} hitSlop={10} style={{ flexDirection: "row", justifyContent: "center", gap: 4, paddingVertical: 4 }}>
+        <T size={14} color="rgba(226,240,242,0.6)">عندك حساب متجر؟</T>
+        <T size={14} w={600} color="#fff" style={{ textDecorationLine: "underline", textDecorationColor: "rgba(255,255,255,0.35)" }}>سجّل دخولك</T>
+      </Pressable>
+    </Animated.View>
   );
 }
