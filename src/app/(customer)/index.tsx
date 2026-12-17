@@ -3,7 +3,7 @@ import { router, useFocusEffect } from "expo-router";
 import * as Haptics from "expo-haptics";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AppState, Platform, RefreshControl, View, type ViewStyle } from "react-native";
-import Animated, { FadeOut, LinearTransition, useAnimatedStyle, withDelay, withSpring, withTiming, ZoomIn, ZoomOut } from "react-native-reanimated";
+import Animated, { Easing, FadeOut, LinearTransition, useAnimatedStyle, withDelay, withSpring, withTiming, ZoomIn, ZoomOut } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ArrowIcon, BellIcon, GiftIcon, GridIcon, LayersIcon, QrIcon, SparkleIcon } from "@/components/Icons";
 import { Logo } from "@/components/Logo";
@@ -43,6 +43,8 @@ export default function HomeScreen() {
   const [heights, setHeights] = useState<Record<string, number>>({});
   const insets = useSafeAreaInsets();
   const seen = useRef<Set<string>>(new Set());
+  // آخر بطاقة انفتحت: حتى البطاقات ترجع وحدة ورا الثانية من عندها لما تطلع من صفحة البطاقة
+  const lastOpened = useRef<string | null>(null);
 
   const load = useCallback(async () => {
     const r = await api<Home>("/api/app/home");
@@ -93,9 +95,10 @@ export default function HomeScreen() {
   }
   function open(id: string, qr = false) {
     if (opening) return; // ضغطتين ورا بعض كانت تفتح الصفحة مرتين
+    lastOpened.current = id;
     setOpening(id);
     if (Platform.OS !== "web") Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    setTimeout(() => router.push({ pathname: "/card/[id]", params: qr ? { id, qr: "1" } : { id } }), 320);
+    setTimeout(() => router.push({ pathname: "/card/[id]", params: qr ? { id, qr: "1" } : { id } }), 300);
   }
 
   return (
@@ -193,11 +196,14 @@ export default function HomeScreen() {
         ) : (
           <View>
             {/* margin-top: 8 بالموقع ينطوي ويا هامش العنوان (12) */}
-            {cards.map((x, i) => (
+            {cards.map((x, i) => {
+              const from = cards.findIndex((y) => y.id === (opening ?? lastOpened.current));
+              return (
               <Slot
                 key={x.id} i={i} stacked={useStack}
                 prevH={i > 0 ? heights[cards[i - 1].id] : undefined}
-                state={!opening ? "idle" : opening === x.id ? "open" : cards.findIndex((y) => y.id === opening) < i ? "below" : "above"}
+                state={!opening ? "idle" : opening === x.id ? "open" : from < i ? "below" : "above"}
+                dist={from < 0 ? 0 : Math.abs(i - from)}
                 onHeight={(h) => setHeights((m) => (Math.abs((m[x.id] ?? 0) - h) < 1 ? m : { ...m, [x.id]: h }))}
               >
                 <Press onPress={() => open(x.id)} scale={0.98} accessibilityLabel={`بطاقة ${x.merchant.name}`}>
@@ -208,7 +214,8 @@ export default function HomeScreen() {
                   />
                 </Press>
               </Slot>
-            ))}
+              );
+            })}
           </View>
         )}
       </Screen>
@@ -290,35 +297,50 @@ const PEEK = 78;
 /** طول البطاقة قبل ما تنقاس (البطاقة العادية بعرض الآيفون) */
 const CARD_H = 228;
 
+/** نابض بدون ارتداد: يوقف بمكانه بنعومة بدون ما يهتز */
+const CALM = { stiffness: 260, damping: 30, mass: 1 };
+/** الطلعة: تبدي هادئة وتسرع (البطاقة تطلع من الشاشة) */
+const EXIT = { duration: 240, easing: Easing.bezier(0.4, 0, 1, 1) };
+
 /**
- * مكان البطاقة بالمحفظة: تدخل وحدة وره الثانية، وتنرص أو تنفرش بحركة.
- * لما تنفتح بطاقة ترتفع شوية، واللي فوقها بالرصة تنزل وتختفي، واللي تحتها تصعد وتختفي.
+ * مكان البطاقة بالمحفظة. الحركات كلها مسطحة وبنوابض بدون ارتداد:
+ * - الدخول: وحدة ورا الثانية من تحت.
+ * - الرص والفرش: البطاقات تمشي بتتابع بسيط (٢٨ms بين كل وحدة).
+ * - الفتح: البطاقة ترتفع شوية، واللي بعدها تنزل وتختفي بالتتابع، واللي قبلها تختفي بمكانها.
+ * - الرجوع: ترجع من عند البطاقة المفتوحة للأبعد.
  *
- * ليش طبقتين: حركة الدخول وحركة الفتح كانت على نفس العنصر وتتعارك على transform،
- * وحركة الدخول كانت ثلاثية الأبعاد (rotateX + perspective). بالآيفون zIndex ينحسب كعمق (zPosition)،
- * فالبطاقة المايلة شوية كانت تقطع البطاقة اللي فوقها من النص. هسه الدخول مسطح والطبقات ثابتة.
+ * ليش طبقتين: الدخول والفتح كانوا على نفس العنصر ويتعاركون على transform.
+ * وماكو rotateX: بالآيفون zIndex ينحسب كعمق، فأي ميلان كان يخلي البطاقات تقطع بعضها.
  */
-function Slot({ children, i, stacked, state, prevH, onHeight }: {
-  children: React.ReactNode; i: number; stacked: boolean; state: "idle" | "open" | "above" | "below";
+function Slot({ children, i, stacked, state, dist, prevH, onHeight }: {
+  children: React.ReactNode; i: number; stacked: boolean; state: "idle" | "open" | "above" | "below"; dist: number;
   prevH?: number; onHeight: (h: number) => void;
 }) {
   const st = useAnimatedStyle(() => {
-    const sp = { stiffness: 320, damping: 30 };
-    const out = { duration: 240 };
-    const isOpen = state === "open";
-    const gone = state === "above" || state === "below";
+    if (state === "open") {
+      return { opacity: withTiming(1, { duration: 120 }), transform: [{ translateY: withSpring(-8, CALM) }, { scale: withSpring(1.02, CALM) }] };
+    }
+    if (state === "below" || state === "above") {
+      const d = (dist - 1) * 35;
+      return {
+        // الشفافية أسرع من الحركة حتى ما تتراكب البطاقات نص شفافة
+        opacity: withDelay(d, withTiming(0, { duration: 150 })),
+        transform: [
+          { translateY: withDelay(d, withTiming(state === "below" ? 180 : -12, EXIT)) },
+          { scale: withDelay(d, withTiming(0.96, EXIT)) },
+        ],
+      };
+    }
+    const d = Math.max(0, dist - 1) * 45;
     return {
-      opacity: gone ? withTiming(0, out) : withTiming(1, { duration: 220 }),
-      transform: [
-        { translateY: isOpen ? withSpring(-6, sp) : state === "below" ? withTiming(140, out) : state === "above" ? withTiming(-24, out) : withSpring(0, sp) },
-        { scale: isOpen ? withSpring(1.03, sp) : gone ? withTiming(0.94, out) : withSpring(1, sp) },
-      ],
+      opacity: withDelay(d, withTiming(1, { duration: 220 })),
+      transform: [{ translateY: withDelay(d, withSpring(0, CALM)) }, { scale: withDelay(d, withSpring(1, CALM)) }],
     };
-  }, [state]);
+  }, [state, dist]);
   const overlap = (prevH ?? CARD_H) - PEEK;
   return (
     <Animated.View
-      layout={LinearTransition.springify().stiffness(300).damping(30)}
+      layout={LinearTransition.springify().stiffness(CALM.stiffness).damping(CALM.damping).delay(i * 28)}
       entering={cardIn(i)}
       // الترتيب ثابت: كل بطاقة فوق اللي قبلها، وما يتغير وقت الفتح (كان يقفز فوق البطاقة اللي بعدها)
       style={{ zIndex: i, marginTop: i === 0 ? 0 : stacked ? -overlap : 12 }}
@@ -392,16 +414,15 @@ const rise = (delay: number, dy = 20) => () => {
   };
 };
 
-/** دخول البطاقة: تطلع من تحت وتكبر شوية. مسطحة (بدون rotateX) حتى ما تتقاطع ويا البطاقات بالآيفون */
+/** دخول البطاقة: تطلع من تحت وتكبر شوية، وحدة ورا الثانية. مسطحة (بدون rotateX) حتى ما تتقاطع ويا البطاقات بالآيفون */
 const cardIn = (i: number) => () => {
   "worklet";
-  const sp = { stiffness: 300, damping: 28 };
-  const d = i * 70;
+  const d = 120 + i * 70;
   return {
-    initialValues: { opacity: 0, transform: [{ translateY: 36 }, { scale: 0.96 }] },
+    initialValues: { opacity: 0, transform: [{ translateY: 28 }, { scale: 0.97 }] },
     animations: {
-      opacity: withDelay(d, withTiming(1, { duration: 280 })),
-      transform: [{ translateY: withDelay(d, withSpring(0, sp)) }, { scale: withDelay(d, withSpring(1, sp)) }],
+      opacity: withDelay(d, withTiming(1, { duration: 260, easing: Easing.out(Easing.cubic) })),
+      transform: [{ translateY: withDelay(d, withSpring(0, CALM)) }, { scale: withDelay(d, withSpring(1, CALM)) }],
     },
   };
 };
