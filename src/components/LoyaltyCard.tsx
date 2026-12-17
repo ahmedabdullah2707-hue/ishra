@@ -157,6 +157,8 @@ export function LoyaltyCard(p: Props) {
     >
       {hasImg && <Image source={{ uri: look!.image! }} style={{ position: "absolute", inset: 0 }} contentFit="cover" />}
       <Decor style={style} hasImg={hasImg} ink={ink} radius={radius} />
+      {/* ثقوب التذكرة داخل البطاقة (مقصوصة ويا حوافها): نصها اللي برّه كان يطلع دوائر على الصفحة وفوق البطاقات المرصوصة */}
+      {style === "ticket" && <TicketHoles color={p.holeColor ?? c.cream} />}
 
       {/* الرأس */}
       <View style={{ flexDirection: "row", alignItems: "center", gap: 12, marginHorizontal: inset }}>
@@ -242,7 +244,6 @@ export function LoyaltyCard(p: Props) {
   return (
     <View style={{ borderRadius: radius, boxShadow: shadow } as ViewStyle}>
       {content}
-      {style === "ticket" && <TicketHoles color={p.holeColor ?? c.cream} />}
     </View>
   );
 }

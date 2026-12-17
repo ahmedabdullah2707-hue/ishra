@@ -39,6 +39,9 @@ export default function HomeScreen() {
   const [bell, setBell] = useState(false);
   const [pick, setPick] = useState(false);
   const [unread, setUnread] = useState(0);
+  // طول كل بطاقة (يختلف حسب الشكل) حتى الرصة تبين رأس كل بطاقة بالضبط
+  const [heights, setHeights] = useState<Record<string, number>>({});
+  const insets = useSafeAreaInsets();
   const seen = useRef<Set<string>>(new Set());
 
   const load = useCallback(async () => {
@@ -89,6 +92,7 @@ export default function HomeScreen() {
     }
   }
   function open(id: string, qr = false) {
+    if (opening) return; // ضغطتين ورا بعض كانت تفتح الصفحة مرتين
     setOpening(id);
     if (Platform.OS !== "web") Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     setTimeout(() => router.push({ pathname: "/card/[id]", params: qr ? { id, qr: "1" } : { id } }), 320);
@@ -96,7 +100,8 @@ export default function HomeScreen() {
 
   return (
     <View style={{ flex: 1 }}>
-      <Screen refresh={<RefreshControl refreshing={refreshing} tintColor={c.ink3} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} />}>
+      {/* مسافة تحت آخر بطاقة حتى تطلع فوق زر «اعرض بطاقتي» والشريط السفلي */}
+      <Screen style={cards.length > 0 ? { paddingBottom: FAB_BOTTOM + FAB_H + 24 + insets.bottom } : undefined} refresh={<RefreshControl refreshing={refreshing} tintColor={c.ink3} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} />}>
         {/* الشريط العلوي: تحية + إشعارات + الحساب */}
         <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, paddingTop: 18, paddingBottom: 12 }}>
           <Press onPress={() => router.navigate("/profile")} scale={0.97} style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
@@ -131,7 +136,12 @@ export default function HomeScreen() {
               </View>
             </Promo>
           ) : nearest ? (
-            <Promo onPress={() => open(nearest.id)} deco={<Logo text={nearest.merchant.logoText} name={nearest.merchant.name} fallback="☕" size={54} />}>
+            <Promo onPress={() => open(nearest.id)} deco={
+              // الشعار المرفوع صورة بعرض 100%؛ بدون حجم ثابت كان يطلع فارغ
+              <View style={{ width: 60, height: 60, borderRadius: 18, overflow: "hidden", alignItems: "center", justifyContent: "center" }}>
+                <Logo text={nearest.merchant.logoText} name={nearest.merchant.name} fallback="☕" size={54} />
+              </View>
+            }>
               <T size={13} w={600} color={c.gold2}>أقرب مكافأة لك</T>
               <T display size={24} lh={1.25} color="#fff">
                 باقي {nearest.stampsRequired - nearest.stamps} {nearest.stampsRequired - nearest.stamps === 1 ? "ختم" : "أختام"} وتاخذ {nearest.rewardText}
@@ -184,7 +194,12 @@ export default function HomeScreen() {
           <View>
             {/* margin-top: 8 بالموقع ينطوي ويا هامش العنوان (12) */}
             {cards.map((x, i) => (
-              <Slot key={x.id} i={i} stacked={useStack} opening={opening} id={x.id}>
+              <Slot
+                key={x.id} i={i} stacked={useStack}
+                prevH={i > 0 ? heights[cards[i - 1].id] : undefined}
+                state={!opening ? "idle" : opening === x.id ? "open" : cards.findIndex((y) => y.id === opening) < i ? "below" : "above"}
+                onHeight={(h) => setHeights((m) => (Math.abs((m[x.id] ?? 0) - h) < 1 ? m : { ...m, [x.id]: h }))}
+              >
                 <Press onPress={() => open(x.id)} scale={0.98} accessibilityLabel={`بطاقة ${x.merchant.name}`}>
                   <LoyaltyCard
                     name={x.merchant.name} color={x.merchant.color} logoText={x.merchant.logoText}
@@ -270,30 +285,58 @@ function Stat({ v, l, first }: { v: number; l: string; first?: boolean }) {
   );
 }
 
-/** مكان البطاقة بالمحفظة: تدخل وحدة وره الثانية، وتنرص أو تنفرش بحركة، واللي تنفتح ترتفع والباقي ينزل */
-function Slot({ children, i, stacked, opening, id }: { children: React.ReactNode; i: number; stacked: boolean; opening: string | null; id: string }) {
-  const isOpen = opening === id;
-  const other = !!opening && !isOpen;
+/** كم يبين من كل بطاقة بالرصة: الشعار والاسم والسطر اللي تحته بس، بدون الأختام وخط التذكرة وثقوبها */
+const PEEK = 78;
+/** طول البطاقة قبل ما تنقاس (البطاقة العادية بعرض الآيفون) */
+const CARD_H = 228;
+
+/**
+ * مكان البطاقة بالمحفظة: تدخل وحدة وره الثانية، وتنرص أو تنفرش بحركة.
+ * لما تنفتح بطاقة ترتفع شوية، واللي فوقها بالرصة تنزل وتختفي، واللي تحتها تصعد وتختفي.
+ *
+ * ليش طبقتين: حركة الدخول وحركة الفتح كانت على نفس العنصر وتتعارك على transform،
+ * وحركة الدخول كانت ثلاثية الأبعاد (rotateX + perspective). بالآيفون zIndex ينحسب كعمق (zPosition)،
+ * فالبطاقة المايلة شوية كانت تقطع البطاقة اللي فوقها من النص. هسه الدخول مسطح والطبقات ثابتة.
+ */
+function Slot({ children, i, stacked, state, prevH, onHeight }: {
+  children: React.ReactNode; i: number; stacked: boolean; state: "idle" | "open" | "above" | "below";
+  prevH?: number; onHeight: (h: number) => void;
+}) {
   const st = useAnimatedStyle(() => {
-    const sp = { stiffness: 300, damping: 28 };
+    const sp = { stiffness: 320, damping: 30 };
+    const out = { duration: 240 };
+    const isOpen = state === "open";
+    const gone = state === "above" || state === "below";
     return {
-      opacity: other ? withTiming(0, { duration: 280 }) : withTiming(1, { duration: 200 }),
+      opacity: gone ? withTiming(0, out) : withTiming(1, { duration: 220 }),
       transform: [
-        { translateY: isOpen ? withSpring(-6, sp) : other ? withTiming(160, { duration: 280 }) : withSpring(0, sp) },
-        { scale: isOpen ? withSpring(1.03, sp) : other ? withTiming(0.94, { duration: 280 }) : withSpring(1, sp) },
+        { translateY: isOpen ? withSpring(-6, sp) : state === "below" ? withTiming(140, out) : state === "above" ? withTiming(-24, out) : withSpring(0, sp) },
+        { scale: isOpen ? withSpring(1.03, sp) : gone ? withTiming(0.94, out) : withSpring(1, sp) },
       ],
     };
-  }, [isOpen, other]);
+  }, [state]);
+  const overlap = (prevH ?? CARD_H) - PEEK;
   return (
     <Animated.View
-      layout={LinearTransition.springify().stiffness(300).damping(28)}
+      layout={LinearTransition.springify().stiffness(300).damping(30)}
       entering={cardIn(i)}
-      style={[{ zIndex: isOpen ? 10 : i, marginTop: i === 0 ? 0 : stacked ? -118 : 12 }, st]}
+      // الترتيب ثابت: كل بطاقة فوق اللي قبلها، وما يتغير وقت الفتح (كان يقفز فوق البطاقة اللي بعدها)
+      style={{ zIndex: i, marginTop: i === 0 ? 0 : stacked ? -overlap : 12 }}
     >
-      {children}
+      <Animated.View
+        style={st}
+        pointerEvents={state === "idle" ? "auto" : "none"}
+        onLayout={(e) => onHeight(e.nativeEvent.layout.height)}
+        accessibilityElementsHidden={state === "above" || state === "below"}
+      >
+        {children}
+      </Animated.View>
     </Animated.View>
   );
 }
+
+const FAB_BOTTOM = 76 + 26;
+const FAB_H = 54;
 
 function Fab({ onPress }: { onPress: () => void }) {
   const { c } = useTheme();
@@ -302,10 +345,10 @@ function Fab({ onPress }: { onPress: () => void }) {
     <Animated.View
       entering={ZoomIn.springify().stiffness(400).damping(22).delay(400)}
       exiting={ZoomOut}
-      style={{ position: "absolute", zIndex: 39, bottom: 76 + 26 + insets.bottom, insetInlineStart: 18 } as ViewStyle}
+      style={{ position: "absolute", zIndex: 39, bottom: FAB_BOTTOM + insets.bottom, insetInlineStart: 18 } as ViewStyle}
     >
       <Press onPress={onPress} scale={0.92} style={{
-        flexDirection: "row", alignItems: "center", gap: 10, height: 54, paddingEnd: 20, paddingStart: 8, borderRadius: 999,
+        flexDirection: "row", alignItems: "center", gap: 10, height: FAB_H, paddingEnd: 20, paddingStart: 8, borderRadius: 999,
         backgroundImage: c.hero, boxShadow: `${c.shadowLg}, 0px 0px 0px 1px ${c.dockStroke}`,
       } as ViewStyle}>
         <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: c.gold2, alignItems: "center", justifyContent: "center" }}>
@@ -349,15 +392,16 @@ const rise = (delay: number, dy = 20) => () => {
   };
 };
 
+/** دخول البطاقة: تطلع من تحت وتكبر شوية. مسطحة (بدون rotateX) حتى ما تتقاطع ويا البطاقات بالآيفون */
 const cardIn = (i: number) => () => {
   "worklet";
   const sp = { stiffness: 300, damping: 28 };
-  const d = i * 60;
+  const d = i * 70;
   return {
-    initialValues: { opacity: 0, transform: [{ perspective: 800 }, { translateY: 40 }, { rotateX: "-12deg" }] },
+    initialValues: { opacity: 0, transform: [{ translateY: 36 }, { scale: 0.96 }] },
     animations: {
-      opacity: withDelay(d, withTiming(1, { duration: 300 })),
-      transform: [{ perspective: 800 }, { translateY: withDelay(d, withSpring(0, sp)) }, { rotateX: withDelay(d, withSpring("0deg", sp)) }],
+      opacity: withDelay(d, withTiming(1, { duration: 280 })),
+      transform: [{ translateY: withDelay(d, withSpring(0, sp)) }, { scale: withDelay(d, withSpring(1, sp)) }],
     },
   };
 };
