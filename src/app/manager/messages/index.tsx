@@ -12,6 +12,7 @@ import { api, fmtDate, timeAgo } from "@/lib/api";
 import { toAr } from "@/lib/card-design";
 import { PERIOD_LABEL } from "@/lib/reminder-periods";
 import { useAud, type Audience, type ReminderSettings } from "@/components/msg";
+import { Slots } from "@/components/Hero";
 import { useTheme } from "@/theme/theme";
 
 type HistoryItem = {
@@ -66,7 +67,7 @@ export default function Messages() {
               <T size={11.5} tone="ink3" lh={1.4} align="center">{l}</T>
             </View>
           ))}
-          <T size={10.5} tone="ink3" style={{ position: "absolute", top: 6, end: 12 }}>آخر ٣٠ يوم</T>
+          <T size={10.5} tone="ink3" style={{ position: "absolute", top: 6, end: 12 }}>آخر 30 يوم</T>
         </View>
       </Item>
 
@@ -76,9 +77,9 @@ export default function Messages() {
           flexDirection: "row", alignItems: "center", gap: 14, padding: 18, borderRadius: 22, backgroundImage: c.hero, overflow: "hidden",
           boxShadow: "0px 16px 30px -18px rgba(15, 31, 36, .8)",
         } as ViewStyle}>
-          <View pointerEvents="none" style={{ position: "absolute", start: -40, top: -60, width: 160, height: 160, borderRadius: 80, backgroundImage: "radial-gradient(closest-side, rgba(242,154,124,.35), transparent)" } as ViewStyle} />
-          <View style={{ width: 50, height: 50, borderRadius: 16, backgroundColor: c.coral, alignItems: "center", justifyContent: "center" }}>
-            <MegaphoneIcon size={24} color={c.onCoral} />
+          <Slots opacity={0.12} />
+          <View style={{ width: 50, height: 50, borderRadius: 16, backgroundColor: c.gold2, alignItems: "center", justifyContent: "center" }}>
+            <MegaphoneIcon size={24} color={c.forest950} />
           </View>
           <View style={{ flex: 1 }}>
             <T size={18} w={700} color="#fff">رسالة جديدة</T>
@@ -191,7 +192,7 @@ function HistoryRow({ h, first }: { h: HistoryItem; first: boolean }) {
   );
 }
 
-/** نفس toLocaleDateString("ar-IQ"): ١٠‏/١٢‏/٢٠٢٦ */
+/** نفس toLocaleDateString("ar-IQ"): 10‏/12‏/2026 */
 const arDate = (iso: string) => toAr(fmtDate(iso, true));
 
 function ReminderCard({ settings, stats, onChange }: { settings: ReminderSettings; stats: Stats; onChange: () => void }) {
@@ -222,7 +223,7 @@ function ReminderCard({ settings, stats, onChange }: { settings: ReminderSetting
       </View>
       <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingVertical: 10, paddingHorizontal: 12, borderRadius: 12, backgroundColor: c.cream2 }}>
         <T size={13} tone="ink2" style={{ flex: 1 }}>
-          {settings.gift ? `🎁 ${settings.gift.title} · ` : ""}انرسل <T size={13} w={700}>{toAr(stats.sent)}</T> · رجع <T size={13} w={700}>{toAr(stats.returned)}</T> <T size={11} tone="ink3">(٩٠ يوم)</T>
+          {settings.gift ? `🎁 ${settings.gift.title} · ` : ""}انرسل <T size={13} w={700}>{toAr(stats.sent)}</T> · رجع <T size={13} w={700}>{toAr(stats.returned)}</T> <T size={11} tone="ink3">(90 يوم)</T>
         </T>
         <T size={13} w={700} color={c.coral2} onPress={() => router.push({ pathname: "/manager/messages/new", params: { to: "inactive" } })}>الإعدادات</T>
       </View>

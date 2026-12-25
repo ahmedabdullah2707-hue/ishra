@@ -5,6 +5,7 @@ import { TextInput, View, type ViewStyle } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withSpring, withTiming } from "react-native-reanimated";
 import { Gauge } from "@/components/charts";
 import { DashScreen, dash } from "@/components/DashShell";
+import { CrownArt } from "@/components/Art";
 import { GiftIcon, SearchIcon } from "@/components/Icons";
 import { T } from "@/components/T";
 import { Card, Item, Press, SecH, Skel } from "@/components/ui";
@@ -73,7 +74,7 @@ export default function Customers() {
           <Card style={{ gap: 6 }}>
             <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
               <T w={700}>حالة زبائنك</T>
-              <T size={13} tone="ink2"><T size={13} w={700}>{d.returnRate}٪</T> رجعولك أكثر من مرة</T>
+              <T size={13} tone="ink2"><T size={13} w={700}>{d.returnRate}%</T> رجعولك أكثر من مرة</T>
             </View>
             <View style={{ marginBottom: -6 }}>
               <Gauge caption="زبون" total={d.everyone.length} segments={ORDER.map((st) => ({ label: PLURAL[st], value: total(st), color: tc(TONE[st])[0] }))} />
@@ -171,7 +172,7 @@ function Podium({ top }: { top: { name: string | null; phone: string; visits: nu
     <Card style={{ gap: 14 }}>
       <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
         <T w={700}>أوفى زبائنك</T>
-        <T size={13} tone="ink2">آخر ٣٠ يوم</T>
+        <T size={13} tone="ink2">آخر 30 يوم</T>
       </View>
       <View style={{ flexDirection: "row", gap: 8, alignItems: "flex-end", paddingTop: 14 }}>
         {[1, 0, 2].map((rank) => {
@@ -231,7 +232,7 @@ function Crown() {
     r.value = withRepeat(withSequence(withTiming(6, { duration: 1200 }), withTiming(-6, { duration: 1200 })), -1);
   }, [y, r]);
   const st = useAnimatedStyle(() => ({ transform: [{ translateY: y.value }, { rotate: `${r.value}deg` }] }));
-  return <Animated.View style={[{ position: "absolute", top: -20 }, st]}><T size={20} lh={1.2}>👑</T></Animated.View>;
+  return <Animated.View style={[{ position: "absolute", top: -20 }, st]}><CrownArt /></Animated.View>;
 }
 
 const riseIn = (d: number) => () => {

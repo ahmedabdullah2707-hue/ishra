@@ -4,7 +4,8 @@ import { Platform, Pressable, TextInput, View, type TextInputInstance, type View
 import Animated, { FadeIn, FadeOut, useAnimatedStyle, useSharedValue, withRepeat, withSequence, withSpring, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { HeroGreen } from "@/components/Hero";
-import { ArrowIcon, BrandMark, PhoneIcon, ShieldIcon, UserIcon } from "@/components/Icons";
+import { AumiLockup } from "@/components/aumi/Mark";
+import { ArrowIcon, PhoneIcon, ShieldIcon, UserIcon } from "@/components/Icons";
 import { T } from "@/components/T";
 import { Alert, Btn, Card, IconBtn, Input, Screen, useToast } from "@/components/ui";
 import { api } from "@/lib/api";
@@ -95,12 +96,7 @@ export default function Login() {
           <IconBtn dark label="رجوع" onPress={() => (step === "phone" ? (router.canGoBack() ? router.back() : router.replace("/welcome" as never)) : go(step === "name" ? "code" : "phone"))}>
             <ArrowIcon back size={22} color="#fff" />
           </IconBtn>
-          <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-            <View style={{ width: 32, height: 32, borderRadius: 11, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.14)" }}>
-              <BrandMark size={18} color={c.gold2} />
-            </View>
-            <T display size={18} color="#fff">ختّومة</T>
-          </View>
+          <AumiLockup size={34} onDark />
         </View>
         {/* مؤشر الخطوات */}
         <View style={{ flexDirection: "row", gap: 6, marginTop: 22 }}>
@@ -130,7 +126,7 @@ export default function Login() {
                 <>
                   <T display size={28} lh={1.25}>اكتب الرمز</T>
                   <T tone="ink2" style={{ marginBottom: 4 }}>
-                    أرسلنا ٦ أرقام إلى <T w={600} style={{ writingDirection: "ltr" }}>{phone}</T>
+                    أرسلنا 6 أرقام إلى <T w={600} style={{ writingDirection: "ltr" }}>{phone}</T>
                   </T>
                   {devCode && <Alert kind="warn">وضع التجربة: الرمز {devCode}</Alert>}
                   <OtpBoxes value={code} inputRef={codeRef} onChange={(v) => { setCode(v); if (v.length === 6) verify(v); }} />

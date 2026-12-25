@@ -12,15 +12,17 @@ export const GiftSchema = z.object({
 });
 export type Gift = z.infer<typeof GiftSchema>;
 
-export const VALID_CHOICES: [number, string][] = [[3, "٣ أيام"], [7, "أسبوع"], [14, "أسبوعين"], [30, "شهر"]];
+export const VALID_CHOICES: [number, string][] = [[3, "3 أيام"], [7, "أسبوع"], [14, "أسبوعين"], [30, "شهر"]];
 export const validLabel = (d: number) => VALID_CHOICES.find(([x]) => x === d)?.[1] ?? `${d} يوم`;
 
 export const GIFT_QUICK: { title: string; kind: GiftKind }[] = [
+  { title: "وجبة مجانية", kind: "free_item" },
+  { title: "خدمة مجانية", kind: "free_item" },
   { title: "قهوة مجانية", kind: "free_item" },
   { title: "مشروب مجاني", kind: "free_item" },
   { title: "حلو مجاني", kind: "free_item" },
-  { title: "خصم ١٠٪", kind: "discount" },
-  { title: "خصم ٢٥٪", kind: "discount" },
+  { title: "خصم 10%", kind: "discount" },
+  { title: "خصم 25%", kind: "discount" },
   { title: "هدية", kind: "gift" },
 ];
 export const guessGiftKind = (t: string): GiftKind => (/خصم|٪|%/.test(t) ? "discount" : /هدية/.test(t) ? "gift" : "free_item");

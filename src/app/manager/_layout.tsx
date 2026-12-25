@@ -1,26 +1,34 @@
 import { router, Tabs } from "expo-router";
-import { DASH_TABS, DashDock } from "@/components/DashDock";
+import { Dock, MANAGER_TABS, STAMP_NOW } from "@/components/Dock";
 import { MerchantProvider } from "@/components/DashShell";
 
-/** لوحة التاجر: ٥ أقسام بشريط تحتاني ثابت */
+/** لوحة التاجر: ٤ أقسام و«اختم لزبون» بالنص. صفحة البطاقة تنفتح من الرئيسية أو «المزيد» */
 export default function ManagerLayout() {
   return (
     <MerchantProvider>
       <Tabs
         screenOptions={{ headerShown: false, animation: "fade", sceneStyle: { backgroundColor: "transparent" } }}
-        tabBar={(p) => (
-          <DashDock
-            idx={p.state.index}
-            onPick={(i) => {
-              const r = p.state.routes[i];
-              // ضغط القسم وهو مفتوح على صفحة فرعية: يرجع لأوله
-              if (i === p.state.index && (r.name === "messages" || r.name === "more")) router.navigate(`/manager/${r.name}` as never);
-              else p.navigateToTab(r.key);
-            }}
-          />
-        )}
+        tabBar={(p) => {
+          const open = p.state.routes[p.state.index].name;
+          const idx = MANAGER_TABS.findIndex((t) => t.key === open);
+          return (
+            <Dock
+              tabs={MANAGER_TABS}
+              idx={idx < 0 ? MANAGER_TABS.length - 1 : idx}
+              center={STAMP_NOW}
+              onCenter={() => router.push("/cashier")}
+              onPick={(i) => {
+                const r = p.state.routes.find((x) => x.name === MANAGER_TABS[i].key)!;
+                // ضغط القسم وهو مفتوح على صفحة فرعية: يرجع لأوله
+                if (r.name === open && (r.name === "messages" || r.name === "more")) router.navigate(`/manager/${r.name}` as never);
+                else p.navigateToTab(r.key);
+              }}
+            />
+          );
+        }}
       >
-        {DASH_TABS.map((t) => <Tabs.Screen key={t.key} name={t.key} />)}
+        {MANAGER_TABS.map((t) => <Tabs.Screen key={t.key} name={t.key} />)}
+        <Tabs.Screen name="card" />
       </Tabs>
     </MerchantProvider>
   );

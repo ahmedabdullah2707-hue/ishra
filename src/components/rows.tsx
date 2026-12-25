@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { View, type StyleProp, type ViewStyle } from "react-native";
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withSpring, withTiming } from "react-native-reanimated";
+import { Slots } from "./Hero";
 import { Press } from "./ui";
 import { T } from "./T";
 import { useTheme } from "@/theme/theme";
@@ -69,14 +70,15 @@ export function Wobble({ children }: { children: React.ReactNode }) {
   return <Animated.View style={st}>{children}</Animated.View>;
 }
 
-/** بطاقة العرض الخضرا (.promo) */
-export function Promo({ children, deco, shine, onPress, decoDim }: { children: React.ReactNode; deco?: React.ReactNode; shine?: boolean; onPress?: () => void; decoDim?: boolean }) {
+/** بطاقة العرض (.promo): بترولي بنقشة الخانات، و gift = عنابي للهدايا الجاهزة */
+export function Promo({ children, deco, shine, onPress, decoDim, gift }: { gift?: boolean; children: React.ReactNode; deco?: React.ReactNode; shine?: boolean; onPress?: () => void; decoDim?: boolean }) {
   const { c, mode } = useTheme();
   const body = (
     <View style={{
       overflow: "hidden", borderRadius: 24, padding: 20, paddingEnd: 84, minHeight: 150, justifyContent: "center", gap: 4,
-      backgroundImage: c.hero, boxShadow: `${c.shadow}, 0px 0px 0px 1px ${c.dockStroke}`,
+      backgroundImage: gift ? c.gift : c.hero, boxShadow: `${c.shadow}, 0px 0px 0px 1px ${c.dockStroke}`,
     } as ViewStyle}>
+      {!gift && <Slots opacity={0.12} />}
       {shine && <Shine />}
       {children}
       {deco != null && (

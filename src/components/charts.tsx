@@ -11,12 +11,12 @@ const fmt = (n: number) => n.toLocaleString("en-US");
 const EASE = Easing.bezier(0.22, 1, 0.36, 1);
 
 /* ---------- مؤشر التغيّر ---------- */
-export function Delta({ value, suffix = "٪", invert = false, onHero, size = 12, tight }: { value: number | null; suffix?: string; invert?: boolean; onHero?: boolean; size?: number; tight?: boolean }) {
+export function Delta({ value, suffix = "%", invert = false, onHero, size = 12, tight }: { value: number | null; suffix?: string; invert?: boolean; onHero?: boolean; size?: number; tight?: boolean }) {
   const { c } = useTheme();
   if (value === null || !Number.isFinite(value)) return null;
   const up = value >= 0;
   const good = invert ? !up : up;
-  const [bg, fg] = onHero ? (good ? ["rgba(127, 216, 176, .15)", "#8fe0bc"] : ["rgba(242, 154, 124, .16)", "#f6b49c"]) : good ? [c.okBg, c.ok] : [c.dangerBg, c.danger];
+  const [bg, fg] = onHero ? (good ? ["rgba(168, 226, 205, .17)", "#b4e6d3"] : ["rgba(255, 176, 122, .18)", "#ffc79f"]) : good ? [c.okBg, c.ok] : [c.dangerBg, c.danger];
   return (
     <View style={{ flexDirection: "row", alignItems: "center", gap: 2, paddingVertical: tight ? 1 : 2, paddingHorizontal: tight ? 6 : 7, borderRadius: 999, backgroundColor: bg, alignSelf: "center" }}>
       <Svg viewBox="0 0 12 12" width={10} height={10} style={{ transform: [{ rotate: up ? "0deg" : "180deg" }] }}>
@@ -40,10 +40,10 @@ export function RangeTabs<V extends string>({ value, options, onChange }: { valu
     left.value = withSpring(off, { stiffness: 500, damping: 36 });
     width.value = withSpring(w[idx], { stiffness: 500, damping: 36 });
   }, [w, idx, options.length, left, width]);
-  const pill = useAnimatedStyle(() => ({ start: 3 + left.value, width: width.value }));
+  const pill = useAnimatedStyle(() => ({ transform: [{ translateX: -left.value }], width: width.value }));
   return (
     <View style={{ flexDirection: "row", padding: 3, borderRadius: 999, backgroundColor: c.cream2, gap: 2, alignSelf: "flex-start" }}>
-      <Animated.View style={[{ position: "absolute", top: 3, bottom: 3, borderRadius: 999, backgroundColor: c.coral }, pill]} />
+      <Animated.View style={[{ position: "absolute", top: 3, bottom: 3, start: 3, borderRadius: 999, backgroundColor: c.coral }, pill]} />
       {options.map(([v, l], i) => (
         <View key={v} onLayout={(e) => { const x = e.nativeEvent.layout.width; setW((p) => { const n = [...p]; n[i] = x; return n; }); }}>
           <T size={12} w={600} onPress={() => onChange(v)} color={v === value ? c.onCoral : c.ink2} lh={1.5} style={{ paddingVertical: 6, paddingHorizontal: 11, opacity: v === value ? 1 : 0.75 }}>{l}</T>
@@ -85,7 +85,10 @@ export function AreaChart({ data, height = 170, unit = "", tone = "light" }: { d
   ); // RTL: الأحدث يسار
   const line = smooth(pts, PT, H - PB);
   const area = pts.length ? `${line} L${pts[pts.length - 1][0]},${H - PB} L${pts[0][0]},${H - PB} Z` : "";
-  const step = Math.ceil(data.length / 6);
+  // تواريخ المحور موزعة بالتساوي من أول يوم لآخر يوم، حتى ما يركب واحد على الثاني
+  const last = data.length - 1;
+  const parts = Math.min(last, [5, 4, 3].find((k) => last % k === 0) ?? 5);
+  const ticks = new Set(last > 0 ? Array.from({ length: parts + 1 }, (_, k) => Math.round((k * last) / parts)) : [0]);
 
   // الخط ينرسم من البداية (pathLength)
   const len = useMemo(() => pts.reduce((n, p, i) => (i ? n + Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]) : 0), 0) * 1.3 + 10, [pts]);
@@ -137,10 +140,10 @@ export function AreaChart({ data, height = 170, unit = "", tone = "light" }: { d
           </Svg>
         )}
       </View>
-      <View style={{ height: 18, marginTop: 4, opacity: 0.6 }}>
+      <View style={{ height: 18, marginTop: 4 }}>
         {w > 0 && data.map((d, i) =>
-          i % step === 0 || i === data.length - 1 ? (
-            <XLabel key={i} x={pts[i][0]} align={i === 0 ? "end" : i === data.length - 1 ? "start" : "center"} color={tone === "dark" ? "#fff" : color}>{d.label}</XLabel>
+          ticks.has(i) ? (
+            <XLabel key={i} x={pts[i][0]} align={i === 0 ? "end" : i === data.length - 1 ? "start" : "center"} color={tone === "dark" ? "rgba(255,255,255,0.75)" : c.ink3}>{d.label}</XLabel>
           ) : null,
         )}
       </View>
@@ -178,7 +181,7 @@ export function Funnel({ steps }: { steps: { label: string; value: number }[] })
         <View key={s.label}>
           <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
             <T size={13}>{s.label}</T>
-            <T size={13}><T size={13} w={700}>{fmt(s.value)}</T>{i > 0 && steps[i - 1].value > 0 ? <T size={13} tone="ink2"> · {Math.round((s.value / steps[i - 1].value) * 100)}٪</T> : null}</T>
+            <T size={13}><T size={13} w={700}>{fmt(s.value)}</T>{i > 0 && steps[i - 1].value > 0 ? <T size={13} tone="ink2"> · {Math.round((s.value / steps[i - 1].value) * 100)}%</T> : null}</T>
           </View>
           <View style={{ height: 12, borderRadius: 999, backgroundColor: c.cream2, overflow: "hidden", marginTop: 6 }}>
             <Grow pct={s.value / max} delay={150 * i} style={fills[i] as ViewStyle} />

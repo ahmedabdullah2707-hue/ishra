@@ -4,10 +4,9 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState } f
 import { RefreshControl, View, type StyleProp, type ViewStyle } from "react-native";
 import Animated, { useAnimatedScrollHandler, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { QrIcon } from "./Icons";
 import { Logo } from "./Logo";
 import { T } from "./T";
-import { IconBtn, Press, StatusScrim } from "./ui";
+import { Press, StatusScrim } from "./ui";
 import { api } from "@/lib/api";
 import { staffOut } from "@/lib/session";
 import { useTheme } from "@/theme/theme";
@@ -71,7 +70,6 @@ export function DashScreen({ title, back, children, refresh, style, bottom = 120
               <T display w={700} size={26} lh={1.25} numberOfLines={1}>{m?.name ?? " "}</T>
             </View>
           </View>
-          <IconBtn label="شاشة الكاشير" onPress={() => router.push("/cashier")}><QrIcon size={22} color={c.ink} /></IconBtn>
         </View>
         {title && (
           <Animated.View key={title} entering={titleIn} style={{ gap: 2, marginBottom: 14 }}>

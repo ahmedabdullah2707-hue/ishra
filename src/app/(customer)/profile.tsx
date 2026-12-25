@@ -6,7 +6,6 @@ import { Linking, View, type ViewStyle } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue, withDelay, withSpring, withTiming } from "react-native-reanimated";
 import { HeroGreen } from "@/components/Hero";
 import { BellIcon, ChevronIcon, EditIcon, GiftIcon, LogoutIcon, ShieldIcon, SparkleIcon, WalletIcon, AlertIcon } from "@/components/Icons";
-import { Shine } from "@/components/rows";
 import { CountUp } from "@/components/Stats";
 import { T } from "@/components/T";
 import { SunMoon } from "@/components/ThemeToggle";
@@ -16,6 +15,7 @@ import { forgetPushToken, usePush, type PushState } from "@/lib/push";
 import { setToken } from "@/lib/session";
 import type { WalletCard } from "@/lib/types";
 import { ThemePicker } from "@/components/ThemePicker";
+import { wallet } from "@/lib/wallet-store";
 import { useTheme } from "@/theme/theme";
 
 const PRIVACY_URL = `${(Constants.expoConfig?.extra?.apiUrl as string | undefined) ?? "https://loyalty.gvr1.com"}/privacy`;
@@ -30,6 +30,7 @@ export default function ProfileScreen() {
   const toast = useToast();
   const [me, setMe] = useState<{ name: string | null; phone: string } | null>(null);
   const [cards, setCards] = useState<WalletCard[]>([]);
+  const [stats, setStats] = useState<{ visits: number; visits_30: number; rewards: number } | null>(null);
   const [name, setName] = useState("");
   const [edit, setEdit] = useState(false);
   const [bye, setBye] = useState(false);
@@ -39,10 +40,11 @@ export default function ProfileScreen() {
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(async () => {
-    const r = await api<{ me: { name: string | null; phone: string }; cards: WalletCard[] }>("/api/app/home");
+    const r = await api<{ me: { name: string | null; phone: string }; cards: WalletCard[]; stats: { visits: number; visits_30: number; rewards: number } }>("/api/app/home");
     if (r.ok) {
       setMe(r.data.me);
       setCards(r.data.cards);
+      setStats(r.data.stats);
       setName(r.data.me.name ?? "");
     }
   }, []);
@@ -63,6 +65,7 @@ export default function ProfileScreen() {
   async function logout() {
     await forgetPushToken().catch(() => {});
     await api("/api/auth/logout", {});
+    wallet.clear();
     await setToken("customer", null);
     router.replace("/welcome");
   }
@@ -72,6 +75,7 @@ export default function ProfileScreen() {
     const r = await api("/api/me", {}, "DELETE");
     setBusy(false);
     if (!r.ok) return toast(r.error, "error");
+    wallet.clear();
     await setToken("customer", null);
     setDel(false);
     router.replace("/welcome");
@@ -99,16 +103,13 @@ export default function ProfileScreen() {
           </View>
         </HeroGreen>
         <View style={{ marginTop: -36, zIndex: 2 }}>
-          <Animated.View entering={rise(150)} style={{ overflow: "hidden", borderRadius: 24, paddingVertical: 16, paddingHorizontal: 18, backgroundImage: c.hero, boxShadow: `${c.shadow}, 0px 0px 0px 1px ${c.dockStroke}` } as ViewStyle}>
-            <Shine />
-            <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
-              <GiftIcon size={30} active color="#fff" />
-              <View style={{ flex: 1 }}>
-                <T w={700} color="#fff">رصيدك بكل البطاقات</T>
-                <T size={13} color="rgba(255,255,255,0.8)">{cards.length} بطاقة</T>
+          <Animated.View entering={rise(150)} style={{ flexDirection: "row", borderRadius: 24, paddingVertical: 16, paddingHorizontal: 6, backgroundColor: c.paper, boxShadow: `${c.shadow}, 0px 0px 0px 1px ${c.lineSoft}` } as ViewStyle}>
+            {([[stamps, "ختم هسه"], [stats?.visits_30 ?? 0, "زيارة هالشهر"], [stats?.visits ?? 0, "كل زياراتك"], [stats?.rewards ?? 0, "هدية ربحتها"]] as const).map(([v, l], i) => (
+              <View key={l} style={{ flex: 1, alignItems: "center", gap: 2, borderStartWidth: i ? 1 : 0, borderColor: c.line }}>
+                <T display size={24} color={i === 3 ? c.coral2 : c.ink}><CountUp value={v} /></T>
+                <T size={12} tone="ink2" lh={1.5}>{l}</T>
               </View>
-              <T size={30} w={700} color="#fff" lh={1.4}><CountUp value={stamps} /> <T size={13} color="#fff">ختم</T></T>
-            </View>
+            ))}
           </Animated.View>
         </View>
 
@@ -226,7 +227,7 @@ function PushSetting() {
   const hint: Record<PushState, string> = {
     loading: "…",
     unsupported: "الإشعارات تشتغل بتطبيق الآيفون والأندرويد.",
-    denied: "الإشعارات ممنوعة من إعدادات الموبايل. فعّلها من الإعدادات ← ختّومة.",
+    denied: "الإشعارات ممنوعة من إعدادات الموبايل. فعّلها من الإعدادات ← AUMI Card.",
     off: "توصلك العروض والتذكيرات حتى لو التطبيق مسكّر.",
     on: "مفعّلة على هذا الجهاز.",
   };

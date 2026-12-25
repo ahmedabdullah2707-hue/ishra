@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "ختّومة",
+    "name": "AUMI Card",
     "slug": "ishra",
     "owner": "mrsoul767",
     "version": "1.0.0",
@@ -22,7 +22,7 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#0f1f24",
+        "backgroundColor": "#f4f2ee",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -56,13 +56,22 @@
         {
           "backgroundColor": "#f4f2ee",
           "dark": {
-            "backgroundColor": "#0f1f24"
+            "backgroundColor": "#153842",
+            "image": "./assets/splash-dot.png"
           },
-          "image": "./assets/splash-icon.png",
+          "image": "./assets/splash-dot.png",
           "imageWidth": 120
         }
       ],
       "expo-image",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": false,
+          "recordAudioAndroid": false,
+          "enableBackgroundPlayback": false
+        }
+      ],
       [
         "expo-notifications",
         {
@@ -71,7 +80,7 @@
       ]
     ],
     "scheme": "ishra",
-    "backgroundColor": "#f4f2ee",
+    "backgroundColor": "#fbf2e1",
     "experiments": {
       "typedRoutes": true
     },

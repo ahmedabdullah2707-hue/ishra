@@ -34,8 +34,8 @@ export function ThemePicker() {
 
 function Preview({ look }: { look: "light" | "dark" | "split" }) {
   const ink = useTheme().c.ink;
-  const L = { bg: "#f4f2ee", card: "#fffefc", line: "#e6e0d6", hero: "#163a44" };
-  const D = { bg: "#0f1f24", card: "#16292f", line: "#24404a", hero: "#22444d" };
+  const L = { bg: "#f6f2ea", card: "#e2dacb", line: "#e2dacb", hero: "#163a44" };
+  const D = { bg: "#12292f", card: "#355963", line: "#355963", hero: "#2a5d6a" };
   const box: ViewStyle = { width: "100%", aspectRatio: 1.25, maxHeight: 110, borderRadius: 14, overflow: "hidden", padding: 8, gap: 5 };
   if (look === "split") {
     return (

@@ -3,6 +3,7 @@ import { router, useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { RefreshControl, View, type ViewStyle } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue, withRepeat, withSequence, withSpring, withTiming } from "react-native-reanimated";
+import { GiftArt } from "@/components/Art";
 import { HeroGreen } from "@/components/Hero";
 import { ArrowIcon, GiftIcon, SparkleIcon } from "@/components/Icons";
 import { Logo } from "@/components/Logo";
@@ -47,7 +48,7 @@ export default function RewardsScreen() {
             <T size={13} w={600} color={c.gold2}>مكافآتي</T>
             <T display w={700} size={30} lh={1.25} color="#fff" style={{ marginTop: 4, marginBottom: 6 }}>{"كل ما تزور أكثر،\nتكسب أكثر"}</T>
           </View>
-          <Float><T size={64} lh={1.1}>🎁</T></Float>
+          <Float><GiftArt size={86} ribbon="#f29a7c" /></Float>
         </View>
       </HeroGreen>
       <View style={{ marginTop: -36, zIndex: 2, flexDirection: "row", gap: 12 }}>
@@ -56,7 +57,7 @@ export default function RewardsScreen() {
       </View>
 
       <T display w={700} size={19} lh={1.3} style={{ marginTop: 26, marginBottom: 12 }}>هداياك</T>
-      {rewards.length > 0 && <T size={13} tone="ink2" style={{ marginTop: -6, marginBottom: 13 }}>اضغط على الهدية حتى تفتح رمزها عند الكاشير.</T>}
+      {rewards.length > 0 && <T size={13} tone="ink2" style={{ marginTop: -6, marginBottom: 13 }}>اضغط على الهدية حتى تفتح رمزها عند الموظف.</T>}
       {!d ? (
         <View style={{ gap: 10 }}><Skel h={88} r={20} /><Skel h={88} r={20} style={{ opacity: 0.7 }} /></View>
       ) : rewards.length === 0 ? (
@@ -67,7 +68,7 @@ export default function RewardsScreen() {
         <View style={{ gap: 10 }}>
           {rewards.map((r, i) => (
             <Item key={r.id} i={i}>
-              <MRow onPress={() => router.push({ pathname: "/rewards/[id]", params: { id: r.id } })} style={{ backgroundImage: c.hero, boxShadow: c.shadow, overflow: "hidden" } as ViewStyle}>
+              <MRow onPress={() => router.push({ pathname: "/rewards/[id]", params: { id: r.id } })} style={{ backgroundImage: c.gift, boxShadow: c.shadow, overflow: "hidden" } as ViewStyle}>
                 <Shine />
                 <Swing><Thumb bg={c.gold2}><GiftIcon size={32} active color={c.forest950} /></Thumb></Swing>
                 <View style={{ flex: 1 }}>

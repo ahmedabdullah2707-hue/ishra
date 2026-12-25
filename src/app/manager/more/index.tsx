@@ -4,7 +4,7 @@ import { useCallback, useState } from "react";
 import { View, type ViewStyle } from "react-native";
 import Animated, { withDelay, withSpring, withTiming } from "react-native-reanimated";
 import { DashScreen, dash } from "@/components/DashShell";
-import { BellIcon, QrIcon, SparkleIcon, StampIcon, StoreIcon, UsersIcon } from "@/components/Icons";
+import { BellIcon, CardsIcon, QrIcon, SparkleIcon, StoreIcon, UsersIcon } from "@/components/Icons";
 import { T } from "@/components/T";
 import { ThemePicker } from "@/components/ThemePicker";
 import { Card, Item, Press } from "@/components/ui";
@@ -16,10 +16,10 @@ export default function More() {
   useFocusEffect(useCallback(() => { dash<{ open: number }>("more").then((r) => r.ok && setOpen(r.data.open)); }, []));
   const tone: Record<string, [string, string]> = { sky: [c.skyBg, c.sky], mint: [c.mintBg, c.mint], amber: [c.amberBg, c.amber], coral: [c.coralSoft, c.coral2], rose: [c.roseBg, c.rose] };
   const items: { tone: string; href: string; e: (col: string) => React.ReactNode; t: string; d: string }[] = [
+    { tone: "coral", href: "/manager/card", e: (col) => <CardsIcon size={22} color={col} />, t: "تصميم البطاقة", d: "الأختام والجوائز والشكل" },
     { tone: "sky", href: "/manager/more/settings", e: (col) => <StoreIcon size={22} color={col} />, t: "معلومات المحل", d: "الاسم، الشعار، اللون، وقواعد الأختام" },
     { tone: "mint", href: "/manager/more/staff", e: (col) => <UsersIcon size={22} color={col} />, t: "الموظفين", d: "ضيف كاشير أو وقّف حساب" },
     { tone: "amber", href: "/manager/more/poster", e: (col) => <QrIcon size={22} color={col} />, t: "رمز QR لمحلك", d: "رابط محلك بالتطبيق، اطبعه أو شاركه" },
-    { tone: "coral", href: "/cashier", e: (col) => <StampIcon size={22} color={col} />, t: "شاشة الكاشير", d: "اختم للزبائن من هذا الجهاز" },
     { tone: "rose", href: "/manager/more/complaints", e: (col) => <BellIcon size={22} color={col} />, t: "شكاوي الزبائن", d: open > 0 ? `${open} مفتوحة تنتظر ردك` : "ملاحظات زبائنك على محلك" },
     { tone: "sky", href: "/manager/more/help", e: (col) => <SparkleIcon size={22} color={col} />, t: "المساعدة", d: "فيديوهات تعلّمك التطبيق، وتواصل ويانا" },
   ];

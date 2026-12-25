@@ -1,313 +1,358 @@
-import { router } from "expo-router";
-import * as SecureStore from "expo-secure-store";
+import * as Haptics from "expo-haptics";
+import { router, useLocalSearchParams } from "expo-router";
+import { StatusBar } from "expo-status-bar";
 import { useEffect, useState } from "react";
-import { Platform, Pressable, View, type ViewStyle } from "react-native";
+import { type LayoutChangeEvent, Platform, Pressable, StyleSheet, View, type ViewStyle } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, {
-  Easing, FadeIn, runOnJS, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSpring, withTiming, ZoomOut,
+  Easing, useAnimatedReaction, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withTiming, type SharedValue,
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { BrandMark, GiftIcon, QrIcon, StampIcon, StoreIcon } from "@/components/Icons";
-import { GradientText } from "@/components/GradientText";
+import Svg, { Ellipse, Path } from "react-native-svg";
+import { scheduleOnRN } from "react-native-worklets";
+import { InkTrail, INTRO_END, LAUNCH, OPEN, PLATE_R, PRESS, Reveal, T0 } from "@/components/aumi/Intro";
+import { AnimatedMark, AumiLockup, BOX } from "@/components/aumi/Mark";
+import { BTN, SCENE } from "@/components/aumi/paths";
+import { Burst, Floaters, GIFT_AT, GiftBox, ShopCards, Stamper, STOPS, SWAP, wave } from "@/components/aumi/Story";
+import { useAumiSounds } from "@/components/aumi/sound";
+import { E, seg, track, type Seg } from "@/components/aumi/timeline";
 import { T } from "@/components/T";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Press } from "@/components/ui";
-import { toAr } from "@/lib/card-design";
+import { onboarding } from "@/lib/launch";
 import { useTheme } from "@/theme/theme";
+import type { Mode } from "@/theme/tokens";
 
-const SEEN = "onb_seen";
-const TOTAL = 5;
-const seen = {
-  get: async () => (Platform.OS === "web" ? globalThis.localStorage?.getItem(SEEN) : await SecureStore.getItemAsync(SEEN)),
-  set: () => (Platform.OS === "web" ? globalThis.localStorage?.setItem(SEEN, "1") : SecureStore.setItemAsync(SEEN, "1").catch(() => {})),
+const LIGHT = {
+  sky: ["#cfe6e8", "#eef3f0"], sun: { x: 195, y: 214, r: 136, color: "#fde8e0" }, far: "#bcdadd", far2: "#a5ccd1", ground: "#e2ddd2", dot: "#163a44",
+  story: { ribbon: "#163a44", tool: "#163a44", toolNeck: "#3f8592" },
+};
+const DARK: typeof LIGHT = {
+  sky: ["#17343c", "#1d414b"], sun: { x: 195, y: 226, r: 172, color: "#f6e9e0" }, far: "#1b3b44", far2: "#22464f", ground: "#0f2229", dot: "#ffffff",
+  story: { ribbon: "#3f8592", tool: "#3f8592", toolNeck: "#6fb8c4" },
 };
 
-/** ثلاث شاشات: ترحيب بسيط، شلون يشتغل التطبيق، وتسجيل الزبون (ودخول المتجر بجملة صغيرة تحته) */
+const PAGES = [
+  { title: "زياراتك صارت هدايا", text: "مطعم، مقهى، عيادة، صالون… كل بطاقاتك بمكان واحد على موبايلك.", cta: "يلا نبدي" },
+  { title: "كل زيارة ختم", text: "امسح رمز المكان، والموظف يختملك من موبايله.", cta: "التالي" },
+  { title: "كمّل أختامك واستلم هديتك", text: "خصم أو خدمة مجانية أو هدية. سجّل برقمك وابدأ.", cta: "سجّل برقم هاتفك" },
+];
+
+const S0 = 0.36; // مقياس المحفظة بالمشهد
+const REST = { x: -33, y: -36 };
+const S1 = 0.21; // مقياسها بالافتتاحية
+
+/** الافتتاحية (أول مرة بس) ثم ثلاث صفحات بمشهد واحد متواصل.
+ *  ماكو أي كلام عن إنشاء حساب متجر: التطبيق ما يبيع اشتراكات (شرط App Store). */
 export default function Welcome() {
-  const { mode } = useTheme();
+  const { mode, c } = useTheme();
+  const p = mode === "dark" ? DARK : LIGHT;
   const insets = useSafeAreaInsets();
-  const [step, setStep] = useState(0);
-  const [dir, setDir] = useState(1);
-  useEffect(() => { seen.get().then((v) => v && setStep(2)); }, []);
+  const reduced = useReducedMotion();
+  const { intro: wantIntro } = useLocalSearchParams<{ intro?: string }>();
+  const withIntro = wantIntro === "1" && !reduced;
 
-  const go = (n: number) => {
-    if (n < 0 || n > 2) return;
-    setDir(n > step ? 1 : -1);
-    setStep(n);
-    if (n === 2) seen.set();
-  };
+  const [size, setSize] = useState({ w: 0, h: 0 });
+  const [sheetH, setSheetH] = useState(0);
+  const [heights, setHeights] = useState([0, 0, 0]);
+  const textH = heights.every(Boolean) ? Math.max(...heights) : 0;
+  const [page, setPage] = useState(withIntro ? 0 : -1); // -1: بعدنا نقرا إذا شافها قبل
+  const [opening, setOpening] = useState(withIntro);
 
-  // عربي: السحب لليسار = التالي
-  const swipe = Gesture.Pan().activeOffsetX([-20, 20]).onEnd((e) => {
-    if (e.translationX < -60) runOnJS(go)(step + 1);
-    else if (e.translationX > 60) runOnJS(go)(step - 1);
+  const t = useSharedValue(withIntro ? 0 : INTRO_END);
+  const story = useSharedValue(0);
+  const amb = useSharedValue(0);
+  const forward = useSharedValue(false);
+  const audible = useSharedValue(false);
+  const sound = useAumiSounds();
+
+  useEffect(() => {
+    if (withIntro) return;
+    onboarding.seen().then((seen) => {
+      const n = seen ? 2 : 0;
+      story.set(STOPS[n]);
+      setPage(n);
+    });
+  }, [withIntro, story]);
+
+  const ready = size.w > 0 && sheetH > 0 && textH > 0 && page >= 0;
+  useEffect(() => {
+    if (!ready || !withIntro) return;
+    // الصوت والحركة يبدون سوا
+    return sound.whenReady("intro", () => {
+      sound.play("intro");
+      t.set(withTiming(INTRO_END, { duration: INTRO_END * 1000, easing: Easing.linear }, (ok) => { if (ok) scheduleOnRN(setOpening, false); }));
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, withIntro, t]);
+  useEffect(() => {
+    if (!reduced) amb.set(withRepeat(withTiming(1, { duration: 4800, easing: Easing.linear }), -1, false));
+  }, [reduced, amb]);
+
+  // هزة وحدة: لحظة ما ينزل الختم الخامس
+  useAnimatedReaction(() => story.get() > GIFT_AT + 0.08, (now, before) => {
+    if (now && before === false && forward.get()) scheduleOnRN(buzz);
   });
 
+  // صوت الهدية يبدي أول ما يعبر المشهد محطة الصفحة الثانية، حتى لو الزبون مستعجل
+  useAnimatedReaction(() => story.get() > STOPS[1] + 0.001, (now, before) => {
+    if (now && before === false && audible.get()) scheduleOnRN(sound.play, "gift");
+  });
+
+  const go = (n: number) => {
+    if (n < 0 || n > 2 || n === page) return;
+    const fwd = n > page;
+    forward.set(fwd);
+    setPage(n);
+    if (n === 2) onboarding.done();
+    if (reduced) return story.set(STOPS[n]);
+    const cur = story.get();
+    // خطوة لقدام بسرعتها الطبيعية وبصوتها. الرجوع والتخطي أسرع وبدون صوت
+    const step = fwd && n === page + 1;
+    audible.set(step);
+    if (!step) sound.stop();
+    else if (cur < 0.05) sound.play("stamps");
+    story.set(withTiming(STOPS[n], { duration: (Math.abs(STOPS[n] - cur) * 1000) / (step ? 1 : 2.6), easing: Easing.linear }));
+  };
+  const swipe = Gesture.Pan().enabled(!opening).activeOffsetX([-20, 20]).onEnd((e) => {
+    // عربي: الصفحة الجاية على اليسار، فالسحب لليمين يجيبها
+    if (e.translationX > 60 || e.velocityX > 700) scheduleOnRN(go, page + 1);
+    else if (e.translationX < -60 || e.velocityX < -700) scheduleOnRN(go, page - 1);
+  });
+
+  // قياسات المشهد
+  const { w, h } = size;
+  const small = h > 0 && h < 700;
+  const top = insets.top + (small ? 54 : 64);
+  const areaH = Math.max(120, h - sheetH - top);
+  const f = Math.min(w / 390, areaH / 400) || 0.001;
+  const stageX = (w - 390 * f) / 2;
+  const stageY = top + (areaH - 400 * f) / 2;
+  const g = Math.max(w / 390, h / 844) || 0.001;
+  const k = S0 * f;
+
   return (
-    <View style={{
-      flex: 1, paddingTop: 14 + insets.top, paddingHorizontal: 22, paddingBottom: 22 + insets.bottom, overflow: "hidden",
-      backgroundImage: mode === "dark" ? "linear-gradient(170deg, #17343c 0%, #10262d 50%, #0a1a1f 100%)" : "linear-gradient(170deg, #1f4a55 0%, #143640 50%, #0d262d 100%)",
-    } as ViewStyle}>
-      {/* التوهجات */}
-      {/* filter: blur ما يشتغل بالآيفون ويطلع دوائر حادة، فالتوهج تدرج دائري */}
-      <View pointerEvents="none" style={{
-        position: "absolute", inset: 0,
-        backgroundImage: "radial-gradient(320px 320px at 0% 4%, rgba(242,154,124,0.24), transparent 70%), radial-gradient(300px 300px at 100% 78%, rgba(111,184,196,0.16), transparent 70%)",
-      } as ViewStyle} />
-
-      {/* الرأس */}
-      <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 9 }}>
-          <View style={{ width: 34, height: 34, borderRadius: 12, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.1)" }}>
-            <BrandMark size={18} color="#efc26a" />
-          </View>
-          <T size={18} w={800} color="#fff">ختّومة</T>
-        </View>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-          {step < 2 && (
-            <Pressable onPress={() => go(2)} style={{ paddingVertical: 8, paddingHorizontal: 10 }}>
-              <T size={14} w={600} color="rgba(255,255,255,0.6)">تخطي</T>
-            </Pressable>
-          )}
-          <ThemeToggle dark />
-        </View>
-      </View>
-
-      {/* الشاشة */}
-      <GestureDetector gesture={swipe}>
-        <View style={{ flex: 1, justifyContent: "center" }}>
-          <Animated.View key={step} entering={slideIn(dir)}>
-            {step === 0 && <Hello />}
-            {step === 1 && <How />}
-            {step === 2 && <Join />}
-          </Animated.View>
-        </View>
-      </GestureDetector>
-
-      {step === 2 && <JoinActions />}
-      {step < 2 && (
-        <View style={{ gap: 18 }}>
-          <View style={{ flexDirection: "row", justifyContent: "center", gap: 6 }}>
-            {[0, 1, 2].map((i) => <Dot key={i} on={i === step} />)}
-          </View>
-          <Press onPress={() => go(step + 1)} scale={0.97} haptic style={{
-            minHeight: 58, borderRadius: 20, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 10,
-            backgroundImage: "linear-gradient(180deg, #f3a98f, #f29a7c)", boxShadow: "inset 0px 1px 0px rgba(255,255,255,0.35), 0px 12px 24px -14px rgba(236,133,101,0.9)",
-          } as ViewStyle}>
-            <T size={18} w={700} color="#3a160a">{step === 0 ? "يلا نبدي" : "التالي"}</T>
-            <View style={{ width: 30, height: 30, borderRadius: 999, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(58,22,10,0.12)" }}>
-              <T size={16} w={700} color="#3a160a" lh={1.2}>←</T>
-            </View>
-          </Press>
+    <View style={{ flex: 1, overflow: "hidden", backgroundColor: p.sky[0] }} onLayout={(e: LayoutChangeEvent) => setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
+      <StatusBar style={mode === "dark" ? "light" : "dark"} />
+      {opening && (
+        <View style={[StyleSheet.absoluteFill, LAUNCH[mode].bg]}>
+          {ready && <InkTrail t={t} w={w} h={h} g={g} slot={LAUNCH[mode].slot} />}
+          {ready && <Reveal t={t} x={w / 2 + REVEAL.x * g} y={h / 2 + REVEAL.y * g} w={w} h={h} sky={p.sky[0]} />}
         </View>
       )}
-    </View>
-  );
-}
 
-function slideIn(dir: number) {
-  return () => {
-    "worklet";
-    return {
-      initialValues: { opacity: 0, transform: [{ translateX: dir * -60 }] },
-      animations: { opacity: withTiming(1, { duration: 260 }), transform: [{ translateX: withSpring(0, { stiffness: 260, damping: 30 }) }] },
-    };
-  };
-}
+      {ready && <SkyFade t={t} h={h - sheetH + 36} k={p} />}
+      {ready && mode === "dark" && <Shops t={t} w={w} h={h - sheetH + 36} k={p} />}
+      {ready && <Sun t={t} plate={opening && !!LAUNCH[mode].plate} color={p.sun.color} w={w} h={h} g={g} x={stageX + p.sun.x * f} y={stageY + p.sun.y * f} r={p.sun.r * f} />}
+      {ready && mode === "light" && <Shops t={t} w={w} h={h - sheetH + 36} k={p} />}
 
-function Dot({ on }: { on: boolean }) {
-  const st = useAnimatedStyle(() => ({ width: withSpring(on ? 22 : 7, { stiffness: 420, damping: 34 }), opacity: withTiming(on ? 1 : 0.35) }), [on]);
-  return <Animated.View style={[{ height: 7, borderRadius: 9, backgroundColor: "#fff" }, st]} />;
-}
-
-/** ١. ترحيب بسيط */
-function Hello() {
-  return (
-    <View style={{ alignItems: "center", gap: 6 }}>
-      <View style={{ width: 132, height: 132, alignItems: "center", justifyContent: "center", marginBottom: 26 }}>
-        {[0, 1, 2].map((i) => <Ring key={i} delay={i * 1000} />)}
-        <Animated.View entering={FadeIn.springify().stiffness(260).damping(16)} style={{
-          width: 112, height: 112, borderRadius: 36, alignItems: "center", justifyContent: "center",
-          backgroundImage: "linear-gradient(150deg, rgba(255,255,255,0.14), rgba(255,255,255,0.04))",
-          boxShadow: "inset 0px 1px 0px rgba(255,255,255,0.2), 0px 24px 50px -20px rgba(0,0,0,0.6)",
-        } as ViewStyle}>
-          <BrandMark size={54} color="#f2c46d" />
-        </Animated.View>
-      </View>
-      <Animated.View entering={FadeIn.delay(200)}>
-        <T display size={40} lh={1.18} color="#fff" align="center">زياراتك</T>
-        <GradientText display size={40} lh={1.18} align="center" gradient="linear-gradient(90deg, #f6b49c, #f2c46d)">صارت هدايا</GradientText>
-      </Animated.View>
-      <Animated.View entering={FadeIn.delay(300)} style={{ maxWidth: 300, marginTop: 8 }}>
-        <T size={16} lh={1.7} color="rgba(226,240,242,0.72)" align="center">بطاقات الولاء مال محلاتك المفضلة، كلها بمكان واحد على موبايلك.</T>
-      </Animated.View>
-    </View>
-  );
-}
-
-function Ring({ delay }: { delay: number }) {
-  const p = useSharedValue(0);
-  useEffect(() => { p.value = withDelay(delay, withRepeat(withTiming(1, { duration: 3000, easing: Easing.out(Easing.ease) }), -1, false)); }, [delay, p]);
-  const st = useAnimatedStyle(() => ({ opacity: 0.35 * (1 - p.value), transform: [{ scale: 1 + 0.5 * p.value }] }));
-  return <Animated.View pointerEvents="none" style={[{ position: "absolute", inset: 0, borderRadius: 40, borderWidth: 1.5, borderColor: "rgba(242,196,109,0.5)" }, st]} />;
-}
-
-/** ٢. شلون يشتغل: بطاقة تنختم قدامك، وثلاث خطوات */
-function How() {
-  const [n, setN] = useState(0);
-  useEffect(() => {
-    const t = setInterval(() => setN((v) => (v >= TOTAL + 3 ? 0 : v + 1)), 560);
-    return () => clearInterval(t);
-  }, []);
-  const filled = Math.min(n, TOTAL);
-  const done = n >= TOTAL;
-  const steps: [React.ReactNode, string, string][] = [
-    [<QrIcon key="q" size={18} color="#f6b49c" />, "امسح رمز المحل", "تلگاه عالكاونتر، وتنضم ببطاقته بثانية"],
-    [<StampIcon key="s" size={18} color="#f6b49c" />, "اجمع أختامك", "كل زيارة ختم، والكاشير يختملك من موبايله"],
-    [<GiftIcon key="g" size={18} color="#f6b49c" />, "استلم هديتك", "تكمل الأختام، وهديتك تنتظرك بالمحل"],
-  ];
-  return (
-    <View style={{ gap: 16 }}>
-      <View style={{
-        borderRadius: 24, padding: 18, gap: 18, marginBottom: 8,
-        backgroundImage: "linear-gradient(150deg, rgba(255,255,255,0.12), rgba(255,255,255,0.04))",
-        boxShadow: "inset 0px 1px 0px rgba(255,255,255,0.16), inset 0px 0px 0px 1px rgba(255,255,255,0.07), 0px 24px 50px -26px rgba(0,0,0,0.6)",
-      } as ViewStyle}>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-          <View style={{ width: 42, height: 42, borderRadius: 14, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(242,154,124,0.18)" }}>
-            <StoreIcon size={20} color="#f6b49c" />
-          </View>
-          <View style={{ flex: 1 }}>
-            <T size={16} w={700} color="#fff">بطاقة الولاء</T>
-            <T size={12} color="rgba(255,255,255,0.6)">كل ٥ أختام = هدية</T>
-          </View>
-          <View style={{ paddingVertical: 4, paddingHorizontal: 10, borderRadius: 999, backgroundColor: "rgba(0,0,0,0.2)" }}>
-            <T size={13} color="rgba(255,255,255,0.8)"><T size={15} w={700} color="#fff">{toAr(filled)}</T> من {toAr(TOTAL)}</T>
-          </View>
-        </View>
-        <View style={{ flexDirection: "row", justifyContent: "center", gap: 12, paddingHorizontal: 6 }}>
-          {Array.from({ length: TOTAL }, (_, i) => {
-            const on = i < filled;
-            const last = i === TOTAL - 1;
-            return (
-              <View key={i} style={{ width: 46, height: 46, borderRadius: 999, alignItems: "center", justifyContent: "center", borderWidth: 1.5, borderStyle: last ? "solid" : "dashed", borderColor: last ? "#e6b04a" : "rgba(255,255,255,0.3)" }}>
-                {!on && last && <GiftIcon size={14} color="#e6b04a" />}
-                {on && (
-                  <Animated.View entering={inkIn} exiting={ZoomOut.duration(200)} style={{
-                    position: "absolute", inset: -1, borderRadius: 999, alignItems: "center", justifyContent: "center",
-                    ...(last ? { backgroundImage: "linear-gradient(135deg, #f2c46d, #e6b04a)", boxShadow: "0px 0px 0px 4px rgba(230,176,74,0.22)" } : { backgroundColor: "#f29a7c", boxShadow: "0px 4px 10px -3px rgba(0,0,0,0.4)" }),
-                  } as ViewStyle}>
-                    {last ? <GiftIcon size={15} color="#3a2605" /> : <StampIcon size={14} color="#3a160a" />}
-                  </Animated.View>
-                )}
+      <GestureDetector gesture={swipe}>
+        <View style={{ flex: 1 }}>
+          {ready && (
+            <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ position: "absolute", left: 0, top: 0, right: 0, bottom: 0, direction: "ltr" }}>
+              <View style={{ position: "absolute", left: stageX, top: stageY, width: 390 * f, height: 400 * f }}>
+                <Shadow t={t} story={story} f={f} />
+                <Floaters intro={t} at={OPEN + 1.12} amb={amb} f={f} />
+                <ShopCards t={story} f={f} />
               </View>
-            );
-          })}
-        </View>
-        {done && (
-          <Animated.View entering={FadeIn.springify().stiffness(420).damping(18)} style={{
-            position: "absolute", bottom: -16, alignSelf: "center", flexDirection: "row", alignItems: "center", gap: 6,
-            paddingVertical: 7, paddingHorizontal: 14, borderRadius: 999, backgroundColor: "#fff", boxShadow: "0px 10px 24px -10px rgba(0,0,0,0.6)",
-          } as ViewStyle}>
-            <GiftIcon size={15} color="#e6b04a" />
-            <T size={13} w={800} color="#3a2605">هديتك جاهزة</T>
-          </Animated.View>
-        )}
-      </View>
-
-      <T display size={24} color="#fff" style={{ marginTop: 6 }}>شلون يشتغل؟</T>
-      <View style={{ gap: 10 }}>
-        {steps.map(([ic, t, d], i) => (
-          <Animated.View key={i} entering={FadeIn.delay(150 + i * 80)} style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 12, paddingHorizontal: 14, borderRadius: 18, backgroundColor: "rgba(255,255,255,0.06)", boxShadow: "inset 0px 0px 0px 1px rgba(255,255,255,0.07)" } as ViewStyle}>
-            <View style={{ width: 40, height: 40, borderRadius: 13, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(242,154,124,0.16)" }}>{ic}</View>
-            <View style={{ flex: 1 }}>
-              <T size={15} w={700} color="#fff">{t}</T>
-              <T size={13} color="rgba(226,240,242,0.62)" style={{ marginTop: 2 }}>{d}</T>
+              <Wallet t={t} story={story} amb={amb} k={k} f={f} g={g} x={stageX + (REST.x + S0 * BOX.x) * f} y={stageY + (REST.y + S0 * BOX.y) * f} w={w} h={h} mode={mode} />
+              <View style={{ position: "absolute", left: stageX, top: stageY, width: 390 * f, height: 400 * f }}>
+                <Stamper t={story} f={f} k={p.story} />
+                <GiftBox t={story} amb={amb} f={f} k={p.story} />
+                <Burst t={story} f={f} />
+              </View>
             </View>
-          </Animated.View>
-        ))}
-      </View>
-    </View>
-  );
-}
+          )}
 
-const inkIn = () => {
-  "worklet";
-  const sp = { stiffness: 600, damping: 16 };
-  return {
-    initialValues: { opacity: 0, transform: [{ scale: 2.2 }, { rotate: "-25deg" }] },
-    animations: { opacity: withTiming(1, { duration: 120 }), transform: [{ scale: withSpring(1, sp) }, { rotate: withSpring("0deg", sp) }] },
-  };
-};
+          {/* الرأس */}
+          <Rise t={t} at={OPEN + 1.05} style={{ position: "absolute", top: insets.top + (small ? 6 : 14), left: 20, right: 20, flexDirection: "row", alignItems: "center", justifyContent: "space-between", zIndex: 3 }}>
+            <AumiLockup size={small ? 34 : 38} onDark={mode === "dark"} />
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+              {page < 2 && (
+                <Pressable accessibilityRole="button" onPress={() => go(2)} hitSlop={8} style={{ minHeight: 44, justifyContent: "center", paddingHorizontal: 10 }}>
+                  <T size={15} w={600} color={mode === "dark" ? "#a6b5b8" : "#2d5c67"}>تخطي</T>
+                </Pressable>
+              )}
+              <ThemeToggle dark={mode === "dark"} />
+            </View>
+          </Rise>
 
-/** ٣. التطبيق للزبون: بطاقات بالجيب وعنوان. الزر والدخول للمتجر تحت (JoinActions).
- *  ماكو أي كلام عن إنشاء حساب متجر: التطبيق ما يبيع اشتراكات (شرط App Store). */
-function Join() {
-  return (
-    <View style={{ alignItems: "center" }}>
-      <View style={{ width: 290, height: 190, alignItems: "center", justifyContent: "center", marginBottom: 22 }}>
-        <View style={[cardBox, { transform: [{ rotate: "-8deg" }, { translateX: -26 }, { translateY: 14 }], opacity: 0.75, backgroundImage: "linear-gradient(140deg, #6b3d2e, #3e2218)" } as ViewStyle]} />
-        <View style={[cardBox, { transform: [{ rotate: "6deg" }, { translateX: 24 }, { translateY: 6 }], opacity: 0.85, backgroundImage: "linear-gradient(140deg, #2f6f63, #1b4a42)" } as ViewStyle]} />
-        <Animated.View entering={FadeIn.springify().stiffness(260).damping(18)} style={[cardBox, {
-          justifyContent: "space-between",
-          backgroundImage: "linear-gradient(140deg, #2e5e69, #1a3d46)",
-          boxShadow: "inset 0px 1px 0px rgba(255,255,255,0.2), inset 0px 0px 0px 1px rgba(255,255,255,0.1), 0px 24px 40px -20px rgba(0,0,0,0.6)",
-        } as ViewStyle]}>
-          <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-            <T size={15} w={700} color="#fff">مقهى الشط</T>
-            <T size={12} color="rgba(255,255,255,0.7)"><T size={14} w={700} color="#fff">{toAr(3)}</T> من {toAr(5)}</T>
-          </View>
-          <View style={{ flexDirection: "row", justifyContent: "center", gap: 8 }}>
-            {Array.from({ length: 5 }, (_, i) => {
-              const last = i === 4;
-              return i < 3 ? (
-                <Animated.View key={i} entering={FadeIn.delay(380 + i * 140).springify().stiffness(600).damping(16)} style={{ width: 30, height: 30, borderRadius: 999, alignItems: "center", justifyContent: "center", backgroundColor: "#f29a7c" }}>
-                  <StampIcon size={13} color="#3a160a" />
-                </Animated.View>
-              ) : (
-                <View key={i} style={{ width: 30, height: 30, borderRadius: 999, alignItems: "center", justifyContent: "center", borderWidth: 1.5, borderStyle: last ? "solid" : "dashed", borderColor: last ? "#e6b04a" : "rgba(255,255,255,0.4)" }}>
-                  {last && <GiftIcon size={12} color="#e6b04a" />}
+          {/* الورقة السفلية */}
+          <Sheet t={t} h={sheetH} onLayout={(e) => setSheetH(e.nativeEvent.layout.height)} style={{ backgroundColor: c.paper, paddingTop: small ? 18 : 26, paddingBottom: (small ? 8 : 16) + insets.bottom }}>
+            <View style={{ height: textH || undefined }}>
+              {PAGES.map((x, i) => (
+                <PageText key={i} i={i} t={t} story={story} current={i === page} onHeight={(v) => setHeights((o) => (Math.abs(o[i] - v) < 0.5 ? o : o.map((x, j) => (j === i ? v : x))))}>
+                  <T display size={small ? 24 : 26.5} lh={1.5} align="center" accessibilityRole="header">{x.title}</T>
+                  <T tone="ink2" size={small ? 15 : 16} align="center" style={{ marginTop: 4, maxWidth: 320 }}>{x.text}</T>
+                </PageText>
+              ))}
+            </View>
+            <Rise t={t} at={OPEN + 1.12} style={{ flexDirection: "row", justifyContent: "center", marginTop: small ? 2 : 8, marginBottom: small ? 0 : 6 }}>
+              {PAGES.map((x, i) => (
+                <Pressable key={i} accessibilityRole="button" accessibilityLabel={x.title} accessibilityState={{ selected: i === page }} onPress={() => go(i)} hitSlop={{ top: 8, bottom: 8 }} style={{ paddingVertical: 12, paddingHorizontal: 5 }}>
+                  <Dot on={i === page} color={p.dot} />
+                </Pressable>
+              ))}
+            </Rise>
+            <Rise t={t} at={OPEN + 1.19}>
+              <Press accessibilityRole="button" accessibilityLabel={PAGES[Math.max(0, page)].cta} onPress={() => { if (page < 2) return go(page + 1); sound.stop(); router.push("/login" as never); }} scale={0.97} haptic style={{
+                minHeight: small ? 52 : 58, borderRadius: 20, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 10,
+                backgroundImage: "linear-gradient(180deg, #f3a98f, #f29a7c)", boxShadow: "inset 0px 1px 0px rgba(255,255,255,0.35), 0px 12px 24px -14px rgba(236,133,101,0.9)",
+              } as ViewStyle}>
+                <View style={{ alignItems: "center", justifyContent: "center" }}>
+                  {PAGES.map((x, i) => <CtaLabel key={i} i={i} story={story} sizer={i === 2}>{x.cta}</CtaLabel>)}
                 </View>
-              );
-            })}
-          </View>
-        </Animated.View>
-      </View>
-      <Animated.View entering={FadeIn.delay(200)}>
-        <T display size={32} lh={1.35} color="#fff" align="center">أختامك وهداياك</T>
-        <GradientText display size={32} lh={1.35} align="center" gradient="linear-gradient(90deg, #f6b49c, #f2c46d)">كلها بجيبك</GradientText>
-      </Animated.View>
-      <Animated.View entering={FadeIn.delay(300)} style={{ maxWidth: 310, marginTop: 8 }}>
-        <T size={15} lh={1.7} color="rgba(226,240,242,0.72)" align="center">سجّل برقم هاتفك وابدأ تجمع أختامك من محلاتك المفضلة.</T>
-      </Animated.View>
+                <View style={{ width: 30, height: 30, borderRadius: 999, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(58,22,10,0.12)" }}>
+                  <T size={16} w={700} color="#3a160a" lh={1.2}>←</T>
+                </View>
+              </Press>
+            </Rise>
+            <Rise t={t} at={OPEN + 1.26}>
+              <Pressable accessibilityRole="button" onPress={() => { sound.stop(); router.push("/staff-login" as never); }} style={{ minHeight: 44, marginTop: 6, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 4 }}>
+                <T size={14} tone="ink2">عندك حساب متجر؟</T>
+                <T size={14} w={600} style={{ textDecorationLine: "underline" }}>سجّل دخولك</T>
+              </Pressable>
+            </Rise>
+          </Sheet>
+        </View>
+      </GestureDetector>
     </View>
   );
 }
 
-const cardBox: ViewStyle = { position: "absolute", width: 250, height: 150, borderRadius: 22, padding: 16 };
+const buzz = () => { if (Platform.OS !== "web") Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {}); };
 
-/** زر الزبون، وتحته جملة صغيرة لدخول حساب متجر موجود (مو إنشاء) */
-function JoinActions() {
+/** مكان الشعار وقت الافتتاحية (لوحة 390×844 ومركزها نص الشاشة) */
+const L1 = { x: -132.7, y: -172 };
+const REVEAL = { x: L1.x + BTN.x * S1, y: L1.y + BTN.y * S1 };
+
+/** المحفظة: تنبني بنص الشاشة، وبعدين نفسها تكبر وتصير محفظة المشهد */
+function Wallet({ t, story, amb, k, f, g, x, y, w, h, mode }: {
+  t: SharedValue<number>; story: SharedValue<number>; amb: SharedValue<number>; k: number; f: number; g: number;
+  x: number; y: number; w: number; h: number; mode: Mode;
+}) {
+  const word = useSharedValue(1);
+  useAnimatedReaction(() => t.get(), (v) => { word.set(1 - seg(v, OPEN + 0.36, 0.2, E.linear)); });
+  const st = useAnimatedStyle(() => {
+    const v = t.get();
+    const a = seg(v, T0 + 0.12, 0.7, E.inOut);
+    const b = seg(v, OPEN + 0.5, 0.85, E.morph);
+    const s = (S1 * g) / k;
+    const px = w / 2 + (-BTN.x * S1 + (L1.x + BTN.x * S1) * a + BOX.x * S1) * g;
+    const py = h / 2 + (-BTN.y * S1 + (L1.y + BTN.y * S1) * a + BOX.y * S1) * g;
+    const q = 1 - b;
+    const drop = 1150 * k * seg(story.get(), SWAP[0] + 0.34, 0.6, E.in);
+    const float = -16 * k * wave(amb.get(), 0) * b;
+    return { transform: [{ translateX: (px - x) * q }, { translateY: (py - y) * q + drop + float }, { scale: 1 + (s - 1) * q }] };
+  });
   return (
-    <Animated.View entering={FadeIn.delay(150)} style={{ gap: 14 }}>
-      <Press onPress={() => router.push("/login" as never)} scale={0.97} haptic style={{
-        minHeight: 60, borderRadius: 20, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 10,
-        backgroundImage: "linear-gradient(180deg, #f3a98f, #f29a7c)", boxShadow: "inset 0px 1px 0px rgba(255,255,255,0.35), 0px 12px 24px -14px rgba(236,133,101,0.9)",
-      } as ViewStyle}>
-        <T size={18} w={700} color="#3a160a">سجّل برقم هاتفك</T>
-        <View style={{ width: 30, height: 30, borderRadius: 999, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(58,22,10,0.12)" }}>
-          <T size={16} w={700} color="#3a160a" lh={1.2}>←</T>
-        </View>
-      </Press>
-      <View style={{ flexDirection: "row", justifyContent: "center", gap: 14 }}>
-        {["مجاني", "رمز على واتساب", "بدون كلمة سر"].map((t) => (
-          <T key={t} size={13} color="rgba(226,240,242,0.62)">✓ {t}</T>
-        ))}
-      </View>
-      <Pressable onPress={() => router.push("/staff-login" as never)} hitSlop={10} style={{ flexDirection: "row", justifyContent: "center", gap: 4, paddingVertical: 4 }}>
-        <T size={14} color="rgba(226,240,242,0.6)">عندك حساب متجر؟</T>
-        <T size={14} w={600} color="#fff" style={{ textDecorationLine: "underline", textDecorationColor: "rgba(255,255,255,0.35)" }}>سجّل دخولك</T>
-      </Pressable>
+    <Animated.View style={[{ position: "absolute", left: x, top: y, transformOrigin: [0, 0, 0] }, st]}>
+      <AnimatedMark k={k} t={t} t0={T0} press={PRESS} wordColor={LAUNCH[mode].word} wordDy={LAUNCH[mode].wordDy} word={word} />
     </Animated.View>
   );
+}
+
+/** خلفية السماء تبين بعد ما تغطي دوائر الانفتاح الشاشة */
+function SkyFade({ t, h, k }: { t: SharedValue<number>; h: number; k: typeof LIGHT }) {
+  const st = useAnimatedStyle(() => ({ opacity: seg(t.get(), OPEN + 0.84, 0.4, E.linear) }));
+  return <Animated.View pointerEvents="none" style={[{ position: "absolute", left: 0, right: 0, top: 0, height: h, backgroundImage: `linear-gradient(180deg, ${k.sky[0]}, ${k.sky[1]})` } as ViewStyle, st]} />;
+}
+
+function Shops({ t, w, h, k }: { t: SharedValue<number>; w: number; h: number; k: typeof LIGHT }) {
+  const st = useAnimatedStyle(() => {
+    const p = seg(t.get(), OPEN + 0.78, 0.8, E.out);
+    return { opacity: p, transform: [{ translateY: 70 * (1 - p) }] };
+  });
+  return (
+    <View pointerEvents="none" style={{ position: "absolute", left: 0, right: 0, top: 0, height: h, overflow: "hidden" }}>
+      <Animated.View style={[StyleSheet.absoluteFill, st]}>
+        <Svg width={w} height={h} viewBox="0 0 390 420" preserveAspectRatio="xMidYMax slice">
+          <Path d={SCENE.far} fill={k.far} />
+          <Path d={SCENE.awnings} fill={k.far2} />
+          <Path d={SCENE.doors} fill={k.far2} fillOpacity={0.7} />
+          <Path d={SCENE.ground} fill={k.ground} />
+        </Svg>
+      </Animated.View>
+    </View>
+  );
+}
+
+/** القرص ورا المحفظة. بالليل يبدي كدائرة الشعار بالافتتاحية، وبعدين نفسه يكبر ويصير خلفية المشهد */
+function Sun({ t, plate, color, w, h, g, x, y, r }: { t: SharedValue<number>; plate: boolean; color: string; w: number; h: number; g: number; x: number; y: number; r: number }) {
+  const st = useAnimatedStyle(() => {
+    const v = t.get();
+    const on = plate ? seg(v, T0 + 0.02, 0.45, E.out) : seg(v, OPEN + 0.34, 0.4, E.out);
+    const m = seg(v, T0 + 0.12, 0.7, E.inOut); // يمشي ويا الشعار من مكان الطبّاگة
+    const b = seg(v, OPEN + 0.5, 0.85, E.morph);
+    const cx = w / 2 - (BTN.x - 632) * S1 * g * (1 - m);
+    const cy = h / 2 + ((L1.y + 622 * S1) * m - (BTN.y - 622) * S1 * (1 - m)) * g;
+    const s0 = (PLATE_R * g) / r;
+    return { opacity: on > 0 ? 1 : 0, transform: [{ translateX: (cx - x) * (1 - b) }, { translateY: (cy - y) * (1 - b) }, { scale: Math.max(0.04, on) * (s0 + (1 - s0) * b) }] };
+  });
+  return (
+    <View pointerEvents="none" style={{ position: "absolute", left: 0, top: 0, right: 0, bottom: 0, direction: "ltr" }}>
+      <Animated.View style={[{ position: "absolute", left: x - r, top: y - r, width: 2 * r, height: 2 * r, borderRadius: r, backgroundColor: color }, st]} />
+    </View>
+  );
+}
+
+const SH_S: Seg[] = [[SWAP[0] + 0.4, 0.5, 0.5, E.inOut], [SWAP[1] + 0.6, 0.5, 0.8, E.inOut]];
+const SH_O: Seg[] = [[SWAP[0] + 0.4, 0.5, 0.06, E.inOut], [SWAP[1] + 0.6, 0.5, 0.16, E.inOut]];
+function Shadow({ t, story, f }: { t: SharedValue<number>; story: SharedValue<number>; f: number }) {
+  const st = useAnimatedStyle(() => ({ opacity: track(story.get(), 0.16, SH_O) * seg(t.get(), OPEN + 1, 0.4, E.linear), transform: [{ scaleX: track(story.get(), 1, SH_S) }] }));
+  return (
+    <Animated.View style={[{ position: "absolute", left: 75 * f, top: 373 * f }, st]}>
+      <Svg width={240 * f} height={22 * f} viewBox="-120 -11 240 22"><Ellipse cx={0} cy={0} rx={120} ry={11} fill="#0c2328" /></Svg>
+    </Animated.View>
+  );
+}
+
+function Sheet({ t, h, style, onLayout, children }: { t: SharedValue<number>; h: number; style: ViewStyle; onLayout: (e: LayoutChangeEvent) => void; children: React.ReactNode }) {
+  const st = useAnimatedStyle(() => ({ opacity: h ? 1 : 0, transform: [{ translateY: (h * 1.08 + 20) * (1 - seg(t.get(), OPEN + 0.6, 0.7, E.out)) }] }));
+  return (
+    <Animated.View onLayout={onLayout} style={[{ position: "absolute", left: 0, right: 0, bottom: 0, zIndex: 2, borderTopLeftRadius: 32, borderTopRightRadius: 32, paddingHorizontal: 24, boxShadow: "0px -14px 40px -26px rgba(12,35,40,0.4)" }, style, st]}>
+      {children}
+    </Animated.View>
+  );
+}
+
+/** دخول هادئ من تحت وقت الافتتاحية */
+function Rise({ t, at, style, children }: { t: SharedValue<number>; at: number; style?: ViewStyle; children: React.ReactNode }) {
+  const st = useAnimatedStyle(() => { const p = seg(t.get(), at, 0.5, E.out); return { opacity: p, transform: [{ translateY: 18 * (1 - p) }] }; });
+  return <Animated.View style={[style, st]}>{children}</Animated.View>;
+}
+
+function PageText({ i, t, story, current, onHeight, children }: { i: number; t: SharedValue<number>; story: SharedValue<number>; current: boolean; onHeight: (h: number) => void; children: React.ReactNode }) {
+  const st = useAnimatedStyle(() => {
+    const x = story.get();
+    const inn = i === 0 ? 1 : seg(x, SWAP[i - 1] + 0.22, 0.42, E.out);
+    const out = i === 2 ? 0 : seg(x, SWAP[i], 0.22, E.in);
+    const first = i === 0 ? seg(t.get(), OPEN + 0.96, 0.5, E.out) : 1;
+    return { opacity: inn * (1 - out) * first, transform: [{ translateX: -34 * (1 - inn) + 26 * out }, { translateY: 18 * (1 - first) }] };
+  });
+  return (
+    <Animated.View onLayout={(e) => onHeight(e.nativeEvent.layout.height)} accessibilityElementsHidden={!current} importantForAccessibility={current ? "auto" : "no-hide-descendants"} aria-hidden={!current}
+      style={[{ position: "absolute", top: 0, left: 0, right: 0, alignItems: "center" }, st]}>
+      {children}
+    </Animated.View>
+  );
+}
+
+function CtaLabel({ i, story, sizer, children }: { i: number; story: SharedValue<number>; sizer: boolean; children: string }) {
+  const st = useAnimatedStyle(() => {
+    const x = story.get();
+    const inn = i === 0 ? 1 : seg(x, SWAP[i - 1] + 0.16, 0.26, E.out);
+    const out = i === 2 ? 0 : seg(x, SWAP[i], 0.18, E.outSoft);
+    return { opacity: inn * (1 - out), transform: [{ translateY: 12 * (1 - inn) - 12 * out }] };
+  });
+  return (
+    <Animated.View aria-hidden style={[sizer ? null : { position: "absolute" }, st]}>
+      <T size={18} w={700} color="#3a160a" numberOfLines={1}>{children}</T>
+    </Animated.View>
+  );
+}
+
+function Dot({ on, color }: { on: boolean; color: string }) {
+  const st = useAnimatedStyle(() => ({ width: withTiming(on ? 24 : 7, { duration: 280, easing: Easing.bezier(0.23, 1, 0.32, 1) }), opacity: withTiming(on ? 1 : 0.25, { duration: 200 }) }), [on]);
+  return <Animated.View style={[{ height: 7, borderRadius: 9, backgroundColor: color }, st]} />;
 }

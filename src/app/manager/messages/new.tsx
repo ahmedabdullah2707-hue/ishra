@@ -24,7 +24,7 @@ type Data = {
   reminder: ReminderSettings;
 };
 const TO = ["all", "inactive", "near_reward", "unredeemed"] as const;
-const LENGTH: [number, string][] = [[3, "٣ أيام"], [7, "أسبوع"], [14, "أسبوعين"], [30, "شهر"]];
+const LENGTH: [number, string][] = [[3, "3 أيام"], [7, "أسبوع"], [14, "أسبوعين"], [30, "شهر"]];
 const HINT: Record<Audience, string> = {
   all: "كل اللي عندهم بطاقة بمحلك",
   inactive: "يوصلهم تذكير تلقائي",
@@ -36,9 +36,9 @@ function ideas(to: Audience, name: string, reward: string): [string, string][] {
   switch (to) {
     case "all": return [
       ["منتج جديد", "جربوا [اسم المنتج] الجديد! متوفر من اليوم."],
-      ["عرض محدود", "خصم ٢٠٪ على كل الطلبات لحد نهاية الأسبوع."],
+      ["عرض محدود", "خصم 20% على كل الطلبات لحد نهاية الأسبوع."],
       ["مناسبة", "عيد سعيد! هديتكم ختم إضافي بزيارتكم الجاية."],
-      ["تغيير الدوام", "دوامنا الجديد من ٨ الصبح لـ ١٢ بالليل."],
+      ["تغيير الدوام", "دوامنا الجديد من 8 الصبح لـ 12 بالليل."],
     ];
     case "inactive": return [["اشتقنالك", `اشتقنالك! زورنا هالأسبوع وخذ ختم هدية على بطاقتك في ${name}.`], ["رجعتك تفرحنا", "صار وكت ما شفناك. عدنا أشياء جديدة تستاهل تجربها."]];
     case "near_reward": return [["باقي ختم", `باقيلك ختم واحد وتاخذ ${reward}! نشوفك قريب.`]];
@@ -183,14 +183,14 @@ function Composer({ merchant, initialTo, counts: initialCounts, quota, reminder 
     >
       {/* ١. لمن */}
       <Card style={sec}>
-        <Step i="١" t="لمن ترسل؟" />
+        <Step i="1" t="لمن ترسل؟" />
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
           {(Object.keys(AUD) as Audience[]).map((a) => {
             const on = to === a;
             return (
               <Press key={a} onPress={() => pick(a)} scale={0.97} style={{
                 width: "48%", flexGrow: 1, gap: 4, alignItems: "flex-start", paddingTop: 14, paddingHorizontal: 12, paddingBottom: 12, borderRadius: 16,
-                backgroundColor: on ? c.coralSoft : mode === "dark" ? "#132a30" : c.cream,
+                backgroundColor: on ? c.coralSoft : mode === "dark" ? c.cream2 : c.cream,
                 boxShadow: on ? `0px 0px 0px 2px ${c.coral}` : `0px 0px 0px 1px ${c.lineSoft}`,
               } as ViewStyle}>
                 <View style={{ marginBottom: 4 }}><Ic k={a} size={34} r={10} /></View>
@@ -232,11 +232,11 @@ function Composer({ merchant, initialTo, counts: initialCounts, quota, reminder 
 
       {/* ٢. الرسالة */}
       <Card style={sec}>
-        <Step i="٢" t="شنو تگول؟" />
+        <Step i="2" t="شنو تگول؟" />
         {isAuto ? (
           <>
             <ChipRow items={ideas("inactive", merchant.name, merchant.reward).map(([t, b]) => [t, remMsg === b, () => setRemMsg(b)])} />
-            <Field label={<T size={14} w={500} tone="ink2">الرسالة <T size={13} tone="ink2">{toAr(remMsg.length)}/٢٠٠</T></T>}>
+            <Field label={<T size={14} w={500} tone="ink2">الرسالة <T size={13} tone="ink2">{toAr(remMsg.length)}/200</T></T>}>
               <Input area multiline maxLength={200} value={remMsg} onChangeText={setRemMsg} />
               <T size={13} tone="ink2">العنوان يطلع لحاله: «{remTitle}»</T>
             </Field>
@@ -256,7 +256,7 @@ function Composer({ merchant, initialTo, counts: initialCounts, quota, reminder 
 
       {/* ٣. الهدية */}
       <Card style={sec}>
-        <Step i="٣" t={isAll ? "هدية؟" : "هدية تشجعهم يجون"} opt />
+        <Step i="3" t={isAll ? "هدية؟" : "هدية تشجعهم يجون"} opt />
         <GiftPicker
           type={gt} setType={isAuto ? setRemType : setGiftType} allowStamps={!isAll}
           bonus={gb} setBonus={isAuto ? setRemBonus : setBonus}
@@ -271,14 +271,14 @@ function Composer({ merchant, initialTo, counts: initialCounts, quota, reminder 
             <Chips value={length} onChange={setLength} options={LENGTH} />
           </Field>
         ) : null}
-        {!isAll && <T size={13} tone="ink2">{isAuto ? `يوصل بين ١٠ الصبح و٨ بالليل، مرة وحدة كل ${PERIOD_LABEL[period]}. تشوف بالرسائل كم واحد رجع.` : "تشوف بعدين كم واحد منهم رجع بسبب هالعرض."}</T>}
+        {!isAll && <T size={13} tone="ink2">{isAuto ? `يوصل بين 10 الصبح و8 بالليل، مرة وحدة كل ${PERIOD_LABEL[period]}. تشوف بالرسائل كم واحد رجع.` : "تشوف بعدين كم واحد منهم رجع بسبب هالعرض."}</T>}
       </Card>
 
       {/* المعاينة */}
       <View style={{ gap: 8 }}>
         <T size={13} tone="ink2">هيج توصل للزبون</T>
         <View style={{ borderRadius: 34, paddingTop: 28, paddingHorizontal: 14, paddingBottom: 60, minHeight: 260, backgroundImage: "linear-gradient(160deg, #1f3b33, #0b1512 70%)", boxShadow: "inset 0px 0px 0px 8px #101614, 0px 20px 40px -24px rgba(0,0,0,.6)" } as ViewStyle}>
-          <T display size={46} w={400} color="#fff" align="center" lh={1.3} style={{ marginBottom: 18, opacity: 0.9, fontFamily: "NotoNaskhArabic_400Regular" }}>٩:٤١</T>
+          <T display size={46} w={400} color="#fff" align="center" lh={1.3} style={{ marginBottom: 18, opacity: 0.9, fontFamily: "Alexandria_600SemiBold" }}>9:41</T>
           <View style={{ flexDirection: "row", gap: 10, alignItems: "flex-start", padding: 12, borderRadius: 20, backgroundColor: "rgba(255,255,255,.86)", backdropFilter: "blur(12px)" } as ViewStyle}>
             <View style={{ width: 34, height: 34, borderRadius: 9, backgroundColor: merchant.color, alignItems: "center", justifyContent: "center", overflow: "hidden" }}>
               <Logo text={merchant.logoText} name={merchant.name} size={16} />
@@ -383,7 +383,7 @@ function GiftPicker({ type, setType, allowStamps, bonus, setBonus, item, setItem
           </Field>
           <View style={{
             flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 12, paddingHorizontal: 14, borderRadius: 16,
-            backgroundColor: mode === "dark" ? "#132a30" : c.cream, backgroundImage: `linear-gradient(135deg, ${c.amberBg}, transparent)`,
+            backgroundColor: mode === "dark" ? c.cream2 : c.cream, backgroundImage: `linear-gradient(135deg, ${c.amberBg}, transparent)`,
             boxShadow: `inset 0px 0px 0px 1.5px ${alpha(c.gold, 0.45)}`,
           } as ViewStyle}>
             <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: c.gold, alignItems: "center", justifyContent: "center" }}>

@@ -9,8 +9,8 @@ export const MAX_LIBRARY = 12;
 
 export type RewardKind = "free_item" | "discount" | "gift" | "other";
 export const REWARD_KINDS: { key: RewardKind; label: string; emoji: string; example: string }[] = [
-  { key: "free_item", label: "منتج مجاني", emoji: "☕", example: "قهوة مجانية" },
-  { key: "discount", label: "خصم", emoji: "٪", example: "خصم ٢٠٪ على الطلب" },
+  { key: "free_item", label: "منتج مجاني", emoji: "🎁", example: "وجبة مجانية" },
+  { key: "discount", label: "خصم", emoji: "%", example: "خصم 20% على الطلب" },
   { key: "gift", label: "هدية", emoji: "🎁", example: "كوب حراري هدية" },
   { key: "other", label: "أخرى", emoji: "✨", example: "حلويات مجانية ويه الطلب" },
 ];
@@ -104,7 +104,7 @@ export type CardLook = {
   stampInk: string;
   image: string | null;
   milestones: Milestone[];
-  stageLabel: string | null; // "البطاقة ٢ من ٦"
+  stageLabel: string | null; // "البطاقة 2 من 6"
 };
 
 export function lookFor(stage: Stage | null, brandColor: string, count = 1): CardLook {
@@ -121,8 +121,8 @@ export function lookFor(stage: Stage | null, brandColor: string, count = 1): Car
   };
 }
 
-/** أرقام عربية بدون الاعتماد على Intl (Hermes ما يضمن ar-IQ) */
-export const toAr = (n: number | string) => String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[+d]).replace(/,/g, "٬");
+/** الأرقام إنگليزية بكل التطبيق (قرار 2026-12-25). الاسم بقى حتى ما تتغير كل الشاشات */
+export const toAr = (n: number | string) => String(n);
 
 /** الجائزة الجاية للزبون بهالبطاقة */
 export function nextMilestone(ms: Milestone[], stamps: number) {

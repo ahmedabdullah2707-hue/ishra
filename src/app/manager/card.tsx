@@ -35,12 +35,13 @@ type Data = { merchant: Merchant; signupBonus: number; onFinish: "loop" | "repea
 
 const ORD = ["الأولى", "الثانية", "الثالثة", "الرابعة", "الخامسة", "السادسة", "السابعة", "الثامنة", "التاسعة", "العاشرة", "الحادية عشرة", "الثانية عشرة"];
 const QUICK: { label: string; kind: RewardKind; icon: PrizeIconKey }[] = [
-  { label: "قهوة مجانية", kind: "free_item", icon: "coffee" },
+  { label: "وجبة مجانية", kind: "free_item", icon: "burger" },
+  { label: "خدمة مجانية", kind: "free_item", icon: "gift" },
   { label: "مشروب مجاني", kind: "free_item", icon: "drink" },
   { label: "حلو مجاني", kind: "free_item", icon: "cake" },
-  { label: "وجبة مجانية", kind: "free_item", icon: "burger" },
-  { label: "خصم ١٠٪", kind: "discount", icon: "percent" },
-  { label: "خصم ٢٥٪", kind: "discount", icon: "percent" },
+  { label: "قهوة مجانية", kind: "free_item", icon: "coffee" },
+  { label: "خصم 10%", kind: "discount", icon: "percent" },
+  { label: "خصم 25%", kind: "discount", icon: "percent" },
   { label: "هدية", kind: "gift", icon: "gift" },
 ];
 let seq = 0;
@@ -257,11 +258,12 @@ function CardDesigner({ data, onSaved }: { data: Data; onSaved: () => void }) {
     ["prizes", "الجوائز", (col) => <GiftIcon size={20} color={col} />],
     ["look", "الشكل", (col) => <PaletteIcon size={20} color={col} />],
   ];
-  const rowBg = theme === "dark" ? "#132a30" : c.cream;
+  const rowBg = theme === "dark" ? c.cream2 : c.cream;
 
   return (
     <DashScreen
       title="تصميم البطاقة"
+      back={["/manager/more", "رجوع"]}
       top={`${view}-${sel}`}
       bottom={dirty ? 200 : 120}
       footer={dirty ? (
@@ -332,7 +334,7 @@ function CardDesigner({ data, onSaved }: { data: Data; onSaved: () => void }) {
                     <LibRow key={x.k} x={x} bad={problem?.i === i} merchant={merchant} logoText={logoText} onOpen={() => open(i)} bg={rowBg}
                       action={
                         <Press disabled={dis} onPress={() => (mode === "one" ? makeOnly(i) : toggleAt(i))} scale={0.95} style={{ paddingVertical: 8, paddingHorizontal: 12, borderRadius: 999, backgroundColor: c.coralSoft, opacity: dis ? 0.45 : 1 }}>
-                          <T size={12.5} w={700} color={theme === "dark" ? c.coral : c.coral2} lh={1.4}>{mode === "one" ? "استعملها" : "+ للسلسلة"}</T>
+                          <T size={12.5} w={700} color={c.coral2} lh={1.4}>{mode === "one" ? "استعملها" : "+ للسلسلة"}</T>
                         </Press>
                       }
                     />
@@ -345,7 +347,7 @@ function CardDesigner({ data, onSaved }: { data: Data; onSaved: () => void }) {
                 <View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: c.coral, alignItems: "center", justifyContent: "center" }}>
                   <T size={16} lh={1.1} color={c.onCoral}>+</T>
                 </View>
-                <T size={14} w={700} color={theme === "dark" ? c.coral : c.coral2}>بطاقة جديدة</T>
+                <T size={14} w={700} color={c.coral2}>بطاقة جديدة</T>
               </Press>
             )}
           </Card>
@@ -359,7 +361,7 @@ function CardDesigner({ data, onSaved }: { data: Data; onSaved: () => void }) {
             </Press>
             <View style={{ flex: 1, minWidth: 0, gap: 1 }}>
               <T size={16} w={700} numberOfLines={1}>{st.name}</T>
-              <T size={12} w={600} color={st.active ? (theme === "dark" ? c.coral : c.coral2) : c.ink3}>
+              <T size={12} w={600} color={st.active ? (c.coral2) : c.ink3}>
                 {!st.active ? "مسودة" : mode === "series" && seqLen > 1 ? `${toAr(sel + 1)} من ${toAr(seqLen)} بالسلسلة` : "يشوفها الزبون"}
               </T>
             </View>

@@ -444,7 +444,7 @@ function Console({ initial, reload }: { initial: StaffActivity; reload: () => Pr
         )}
 
         <T display w={700} size={19} lh={1.3} style={{ marginTop: 26, marginBottom: 12 }}>
-          {manager ? "عمليات المحل (آخر ٤٨ ساعة)" : "عملياتي"}{manager && act.today.flagged > 0 ? ` · ⚠ ${act.today.flagged} للمراجعة اليوم` : ""}
+          {manager ? "عمليات المحل (آخر 48 ساعة)" : "عملياتي"}{manager && act.today.flagged > 0 ? ` · ⚠ ${act.today.flagged} للمراجعة اليوم` : ""}
         </T>
         <View style={{ gap: 10 }}>
           {act.recent.length === 0 && <Tile><T size={13} tone="ink2">ماكو عمليات بعد.</T></Tile>}
@@ -503,9 +503,7 @@ function CtStat({ v, l }: { v: number; l: string }) {
   return (
     <View style={{ alignItems: "center", paddingEnd: 0, paddingStart: 14, borderStartWidth: 1, borderColor: c.line }}>
       {/* بالموقع الرقم يورث قاعدة ".ct-stat span" فيطلع صغير ورمادي؛ نطابقه */}
-      <View style={{ height: 22 * 1.1, justifyContent: "center" }}>
-        <T display w={700} size={11} tone="ink2" lh={1.1}><CountUp value={v} /></T>
-      </View>
+      <T display size={20} w={700}><CountUp value={v} /></T>
       <T size={11} tone="ink2" numberOfLines={1}>{l}</T>
     </View>
   );
@@ -562,7 +560,7 @@ function GiftPanel({ gift, busy, onGive, onBack }: { gift: GiftInfo; busy: boole
   return (
     <Animated.View entering={upDelay(0, 12)} style={{ marginTop: 16, gap: 12 }}>
       <View style={{ borderRadius: 26, overflow: "hidden", backgroundColor: c.paper, boxShadow: `${c.shadow}, 0px 0px 0px 1px ${c.lineSoft}` } as ViewStyle}>
-        <View style={{ alignItems: "center", gap: 6, paddingTop: 22, paddingHorizontal: 18, paddingBottom: 20, backgroundImage: c.hero, filter: gift.status === "ready" ? undefined : "saturate(0.35)" } as ViewStyle}>
+        <View style={{ alignItems: "center", gap: 6, paddingTop: 22, paddingHorizontal: 18, paddingBottom: 20, backgroundImage: c.gift, filter: gift.status === "ready" ? undefined : "saturate(0.35)" } as ViewStyle}>
           <View style={{ paddingVertical: 5, paddingHorizontal: 12, borderRadius: 999, backgroundColor: st[0] }}>
             <T size={12.5} w={700} color={st[1]} lh={1.4}>{gift.status === "ready" ? "✓ " : ""}{label}</T>
           </View>

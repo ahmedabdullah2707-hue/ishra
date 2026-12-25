@@ -23,7 +23,7 @@ export function Ring({ value, max, size = 64, label, labelSize = 12, display }: 
         <Circle cx={32} cy={32} r={r} fill="none" stroke={c.cream2} strokeWidth={6} />
         <ACircle cx={32} cy={32} r={r} fill="none" stroke={c.gold2} strokeWidth={6} strokeLinecap="round" strokeDasharray={len} animatedProps={props} />
       </Svg>
-      <T size={labelSize} w={700} display={display} lh={1.2}>{label ?? `${Math.round(p * 100)}٪`}</T>
+      <T size={labelSize} w={700} display={display} lh={1.2}>{label ?? `${Math.round(p * 100)}%`}</T>
     </View>
   );
 }

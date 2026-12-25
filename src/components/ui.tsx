@@ -58,11 +58,11 @@ export function Btn({ children, kind = "primary", sm, disabled, loading, onPress
   const { c, mode } = useTheme();
   const dis = disabled || loading;
   const v: Record<BtnKind, { bg: string; color: string; shadow?: string }> = {
-    primary: { bg: `linear-gradient(180deg, ${colorMix(c.coral, 85, "#ffffff", 15)}, ${c.coral})`, color: c.onCoral, shadow: "inset 0px 1px 0px rgba(255,255,255,0.35), 0px 12px 24px -14px rgba(236,133,101,0.9)" },
+    primary: { bg: `linear-gradient(180deg, ${colorMix(c.coral, 88, "#ffffff", 12)}, ${c.coral})`, color: c.onCoral, shadow: "inset 0px 1px 0px rgba(255,255,255,0.35), 0px 12px 24px -14px rgba(200,96,66,0.75)" },
     secondary: { bg: c.cream2, color: c.ink },
     ghost: { bg: "transparent", color: c.brandText },
-    accent: { bg: `linear-gradient(180deg, ${c.gold2}, ${c.gold})`, color: "#2b1d07", shadow: "0px 8px 20px -10px rgba(201,148,74,0.8)" },
-    light: { bg: mode === "dark" ? "#e9e7e2" : "#fffefc", color: mode === "dark" ? "#15181b" : "#123039" },
+    accent: { bg: `linear-gradient(180deg, ${c.gold2}, ${c.gold})`, color: "#2b1d07", shadow: "0px 8px 20px -10px rgba(180,126,40,0.7)" },
+    light: { bg: mode === "dark" ? "#f4f2ee" : "#fffdf9", color: "#163a44" },
     glass: { bg: "rgba(255,255,255,0.12)", color: "#fff", shadow: "inset 0px 0px 0px 1px rgba(255,255,255,0.18)" },
     danger: { bg: c.dangerBg, color: c.danger },
   };
@@ -230,6 +230,9 @@ export function Segmented<V extends string>({ value, onChange, options }: { valu
   );
 }
 
+/** الورقة ما تعبر مكانها، حتى ما تبين فتحة جوّاها */
+const SHEET = { stiffness: 360, damping: 36, mass: 1, overshootClamping: true };
+
 /* ---------------- .sheet: ورقة سفلية تنسحب لتحت حتى تنغلق ---------------- */
 export function Sheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title?: string; children: React.ReactNode }) {
   const { c } = useTheme();
@@ -241,24 +244,24 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
     if (open) {
       setMounted(true);
       fade.value = withTiming(1, { duration: 200 });
-      y.value = withSpring(0, { stiffness: 360, damping: 34 });
+      y.value = withSpring(0, SHEET);
     } else if (mounted) {
       fade.value = withTiming(0, { duration: 200 });
-      y.value = withSpring(800, { stiffness: 400, damping: 40 }, (f) => { if (f) runOnJS(setMounted)(false); });
+      y.value = withSpring(800, SHEET, (f) => { if (f) runOnJS(setMounted)(false); });
     }
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
   const pan = Gesture.Pan()
     .onChange((e) => { y.value = Math.max(0, y.value + e.changeY * (y.value + e.changeY < 0 ? 0 : 1)); })
     .onEnd((e) => {
       if (y.value > 110 || e.velocityY > 600) runOnJS(onClose)();
-      else y.value = withSpring(0, { stiffness: 360, damping: 34 });
+      else y.value = withSpring(0, SHEET);
     });
   const sheetSt = useAnimatedStyle(() => ({ transform: [{ translateY: y.value }] }));
   const scrimSt = useAnimatedStyle(() => ({ opacity: fade.value }));
   if (!mounted) return null;
   return (
     <Modal transparent visible animationType="none" onRequestClose={onClose} statusBarTranslucent>
-      <Animated.View style={[{ position: "absolute", inset: 0, backgroundColor: "rgba(10,20,15,0.45)" }, scrimSt]}>
+      <Animated.View style={[{ position: "absolute", inset: 0, backgroundColor: "rgba(8,24,29,0.55)" }, scrimSt]}>
         <RNPressable style={{ flex: 1 }} onPress={onClose} />
       </Animated.View>
       <Animated.View style={[{
@@ -318,7 +321,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
       <View pointerEvents="box-none" style={{ position: "absolute", top: 10 + insets.top, left: 14, right: 14, alignItems: "center", gap: 8, zIndex: 80 }}>
         {list.map((t) => (
           <Animated.View key={t.id} entering={ZoomIn.springify().stiffness(420).damping(34)} exiting={FadeOut.duration(200)} layout={LinearTransition}
-            style={{ maxWidth: 440, width: "100%", flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 12, paddingHorizontal: 14, borderRadius: 18, backgroundColor: t.kind === "error" ? "#3a1410" : c.forest900, borderWidth: 1, borderColor: c.dockStroke, boxShadow: c.shadowLg } as ViewStyle}>
+            style={{ maxWidth: 440, width: "100%", flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 12, paddingHorizontal: 14, borderRadius: 18, backgroundColor: t.kind === "error" ? "#6d1d14" : c.forest900, borderWidth: 1, borderColor: c.dockStroke, boxShadow: c.shadowLg } as ViewStyle}>
             <View style={{ width: 30, height: 30, borderRadius: 999, backgroundColor: "rgba(255,255,255,0.12)", alignItems: "center", justifyContent: "center" }}>
               {t.kind === "error" ? <T w={700} color="#fff" align="center">!</T> : t.kind === "ok" ? <CheckIcon size={18} color="#fff" /> : <SparkleIcon size={18} color="#fff" />}
             </View>
@@ -390,10 +393,11 @@ export function PageBar({ title, back, action, dark, alwaysTitle }: { title?: st
   });
   const lineSt = useAnimatedStyle(() => ({ opacity: y ? Math.min(1, Math.max(0, y.value / 60)) : 0 }));
   return (
-    <View style={[{
+    <View style={{
       flexDirection: "row", alignItems: "center", gap: 10, paddingTop: 14, paddingBottom: 10, marginHorizontal: -18, paddingHorizontal: 18, zIndex: 20,
-    }, dark ? null : ({ backgroundColor: alpha(c.cream, 0.88), backdropFilter: "saturate(1.4) blur(14px)" } as ViewStyle)]}>
-      {!dark && <Animated.View pointerEvents="none" style={[{ position: "absolute", inset: 0, borderBottomWidth: 1, borderColor: c.line } as ViewStyle, lineSt]} />}
+    }}>
+      {/* الخلفية تبين ويا التمرير بس، حتى ما يطلع مستطيل ورا زر الرجوع */}
+      {!dark && <Animated.View pointerEvents="none" style={[{ position: "absolute", inset: 0, backgroundColor: alpha(c.cream, 0.94), borderBottomWidth: 1, borderColor: c.line } as ViewStyle, lineSt]} />}
       <IconBtn dark={dark} label="رجوع" onPress={() => (router.canGoBack() ? router.back() : back && router.replace(back as never))}>
         <ArrowIcon back size={22} color={dark ? "#fff" : undefined} />
       </IconBtn>

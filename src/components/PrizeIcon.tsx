@@ -40,7 +40,7 @@ const P: Record<PrizeIconKey, React.ReactNode> = {
   scissors: (<><Circle cx={6.5} cy={17} r={2.5} /><Circle cx={17.5} cy={17} r={2.5} /><Path d="M8.5 15.5L18 4M15.5 15.5L6 4" /></>),
 };
 
-export const defaultPrizeIcon = (kind?: string): PrizeIconKey => (kind === "discount" ? "percent" : kind === "gift" ? "gift" : kind === "other" ? "star" : "coffee");
+export const defaultPrizeIcon = (kind?: string): PrizeIconKey => (kind === "discount" ? "percent" : kind === "gift" ? "gift" : kind === "other" ? "star" : "gift");
 
 export function PrizeIcon({ icon, size = 18, color = "#000" }: { icon?: string | null; size?: number; color?: string }) {
   const k = (icon && icon in P ? icon : "gift") as PrizeIconKey;

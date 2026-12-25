@@ -65,9 +65,9 @@ export default function Staff() {
                   <T size={13} tone="ink2" style={{ writingDirection: "ltr", textAlign: "right" }}>{s.phone}</T>
                 </View>
                 <View>
-                  <T size={13}>آخر ٧ أيام: <T size={13} w={700}>{s.stamps7}</T> ختم · حد يومي {s.dailyLimit}</T>
+                  <T size={13}>آخر 7 أيام: <T size={13} w={700}>{s.stamps7}</T> ختم · حد يومي {s.dailyLimit}</T>
                   <View style={{ flexDirection: "row", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
-                    <T size={13} tone="ink2">{s.phoneShare}٪ بدون QR</T>
+                    <T size={13} tone="ink2">{s.phoneShare}% بدون QR</T>
                     {s.flagged7 > 0 && <Tag kind="flag">⚠ {s.flagged7} للمراجعة</Tag>}
                   </View>
                 </View>
@@ -109,7 +109,7 @@ export default function Staff() {
           <T w={700}>موظف جديد</T>
           <Field label="الاسم"><Input sm value={form.name} onChangeText={(v) => setForm({ ...form, name: v })} /></Field>
           <Field label="رقم الهاتف"><Input sm ltr keyboardType="phone-pad" value={form.phone} onChangeText={(v) => setForm({ ...form, phone: v })} placeholder="0770 123 4567" /></Field>
-          <Field label="كلمة المرور (٨ أحرف، أرقام وحروف)"><Input sm ltr secureTextEntry autoComplete="new-password" value={form.password} onChangeText={(v) => setForm({ ...form, password: v })} /></Field>
+          <Field label="كلمة المرور (8 أحرف، أرقام وحروف)"><Input sm ltr secureTextEntry autoComplete="new-password" value={form.password} onChangeText={(v) => setForm({ ...form, password: v })} /></Field>
           <Field label="الصلاحية">
             <Select sm value={form.role} onChange={(v) => setForm({ ...form, role: v })} title="الصلاحية"
               options={[["cashier", "كاشير — يضيف أختام ويسلم مكافآت"], ["manager", "مدير — كل شي + اللوحة والإلغاء"]]} />

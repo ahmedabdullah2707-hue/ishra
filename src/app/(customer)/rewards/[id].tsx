@@ -1,4 +1,4 @@
-/** هديتي: تذكرة الهدية والرمز المخفي يفتح بسحبة عند الكاشير (نفس GiftView بالموقع) */
+/** هديتي: تذكرة الهدية والرمز المخفي يفتح بسحبة عند الموظف (نفس GiftView بالموقع) */
 import * as Haptics from "expo-haptics";
 import { useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
@@ -52,7 +52,7 @@ function GiftView({ gift, qr }: { gift: Gift; qr: string | null }) {
   const [open, setOpen] = useState(false);
   const left = daysLeft(gift.expiresAt);
 
-  // لما الكود مفتوح نتابع: إذا الكاشير سلّمها تنقلب الصفحة لحالها
+  // لما الكود مفتوح نتابع: إذا الموظف سلّمها تنقلب الصفحة لحالها
   useEffect(() => {
     if (!open || status !== "ready") return;
     const t = setInterval(async () => {
@@ -80,7 +80,7 @@ function GiftView({ gift, qr }: { gift: Gift; qr: string | null }) {
     <>
       <Animated.View entering={ticketIn} style={{ marginTop: 8, borderRadius: 28, overflow: "hidden", backgroundColor: c.paper, boxShadow: `${c.shadow}, 0px 0px 0px 1px ${c.lineSoft}` } as ViewStyle}>
         {/* الوجه الأخضر */}
-        <View style={{ gap: 8, paddingTop: 20, paddingHorizontal: 20, paddingBottom: 22, backgroundImage: c.hero, overflow: "hidden", filter: dim ? "saturate(0.4)" : undefined } as ViewStyle}>
+        <View style={{ gap: 8, paddingTop: 20, paddingHorizontal: 20, paddingBottom: 22, backgroundImage: c.gift, overflow: "hidden", filter: dim ? "saturate(0.4)" : undefined } as ViewStyle}>
           <View pointerEvents="none" style={{ position: "absolute", end: -60, top: -60, width: 220, height: 220, borderRadius: 110, backgroundImage: "radial-gradient(closest-side, rgba(230,176,74,.35), transparent)" } as ViewStyle} />
           <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
             <View style={{ width: 38, height: 38, borderRadius: 11, backgroundColor: gift.merchant.color, alignItems: "center", justifyContent: "center", overflow: "hidden" }}>
@@ -124,7 +124,7 @@ function GiftView({ gift, qr }: { gift: Gift; qr: string | null }) {
             </Animated.View>
           ) : open && qr ? (
             <Animated.View key="qr" entering={qrIn} exiting={FadeOut.duration(150)} style={{ alignItems: "center", gap: 10 }}>
-              <T size={13} w={700} color={c.coral2}>ورّي هالرمز للكاشير</T>
+              <T size={13} w={700} color={c.coral2}>ورّي هالرمز للموظف</T>
               <View style={{ width: 230, aspectRatio: 1, padding: 14, borderRadius: 20, backgroundColor: "#fff", boxShadow: `0px 0px 0px 1px ${c.lineSoft}, 0px 14px 30px -18px rgba(0,0,0,.5)` } as ViewStyle}>
                 <SvgXml xml={qr} width="100%" height="100%" />
               </View>
@@ -137,7 +137,7 @@ function GiftView({ gift, qr }: { gift: Gift; qr: string | null }) {
             <Animated.View key="closed" entering={FadeIn} exiting={FadeOut.duration(150)} style={{ alignItems: "center", gap: 6, paddingTop: 20, paddingHorizontal: 4, paddingBottom: 4 }}>
               <Veil />
               <T w={700}>الرمز مخفي</T>
-              <T size={13} tone="ink3" style={{ marginBottom: 14 }}>افتحه بس لما توصل للكاشير</T>
+              <T size={13} tone="ink3" style={{ marginBottom: 14 }}>افتحه بس لما توصل للموظف</T>
               <SwipeOpen onOpen={() => setOpen(true)} />
             </Animated.View>
           )}
@@ -146,7 +146,7 @@ function GiftView({ gift, qr }: { gift: Gift; qr: string | null }) {
 
       {status === "ready" && (
         <View style={{ gap: 8, marginTop: 16 }}>
-          {["روح للمحل واطلب هديتك", "اسحب وافتح الرمز يم الكاشير", "الكاشير يمسحه ويسلّمك هديتك"].map((t, i) => (
+          {["روح للمحل واطلب هديتك", "اسحب وافتح الرمز يم الموظف", "الموظف يمسحه ويسلّمك هديتك"].map((t, i) => (
             <View key={i} style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 12, paddingHorizontal: 14, borderRadius: 16, backgroundColor: c.paper, boxShadow: `0px 0px 0px 1px ${c.lineSoft}` } as ViewStyle}>
               <View style={{ width: 26, height: 26, borderRadius: 13, backgroundImage: c.hero, alignItems: "center", justifyContent: "center" } as ViewStyle}>
                 <T size={12.5} w={700} color="#fff" lh={1.2}>{toAr(i + 1)}</T>

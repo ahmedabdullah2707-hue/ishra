@@ -5,12 +5,13 @@ import { View, type ViewStyle } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withSpring, withTiming } from "react-native-reanimated";
 import { AreaChart, Delta, Funnel, RangeTabs } from "@/components/charts";
 import { DashScreen, dash } from "@/components/DashShell";
-import { ClockIcon, MegaphoneIcon, QrIcon, UsersIcon } from "@/components/Icons";
+import { CardsIcon, MegaphoneIcon, QrIcon, UsersIcon } from "@/components/Icons";
 import { CountUp } from "@/components/Stats";
 import { T } from "@/components/T";
-import { Btn, Card, Item, Press, SecH, Skel } from "@/components/ui";
+import { Slots } from "@/components/Hero";
+import { Card, Item, Press, SecH, Skel } from "@/components/ui";
 import { fmtWeekday } from "@/lib/api";
-import { PERIOD_LABEL, type Period } from "@/lib/reminder-periods";
+import type { Period } from "@/lib/reminder-periods";
 import { useTheme } from "@/theme/theme";
 
 type Home = {
@@ -23,10 +24,9 @@ type Home = {
   cashiers: number;
 };
 
-const MONTHS = ["ك٢", "شباط", "آذار", "نيسان", "أيار", "حزيران", "تموز", "آب", "أيلول", "ت١", "ت٢", "ك١"];
 const label = (d: string) => {
   const [, m, day] = d.split("-").map(Number);
-  return `${day} ${MONTHS[m - 1]}`;
+  return `${day}/${m}`;
 };
 
 export default function ManagerHome() {
@@ -54,12 +54,13 @@ export default function ManagerHome() {
   const left = d.quota.limit - d.quota.used;
   const shortcuts = [
     { href: "/manager/messages/new", tone: "coral", icon: (col: string) => <MegaphoneIcon size={20} color={col} />, t: "أرسل عرض", dd: left > 0 ? `باقيلك ${left} هالأسبوع` : "خلصت رسائل هالأسبوع" },
-    { href: "/manager/messages", tone: "sky", icon: (col: string) => <ClockIcon size={20} color={col} />, t: "التذكير التلقائي", dd: d.reminder.enabled ? `شغّال · بعد ${PERIOD_LABEL[d.reminder.period]}` : "مطفي" },
-    { href: "/manager/more/staff", tone: "mint", icon: (col: string) => <UsersIcon size={20} color={col} />, t: "الموظفين", dd: d.cashiers ? `${d.cashiers} ${d.cashiers === 1 ? "كاشير" : "كاشيرية"}` : "ضيف كاشير" },
+    { href: "/manager/card", tone: "sky", icon: (col: string) => <CardsIcon size={20} color={col} />, t: "تصميم البطاقة", dd: "الأختام والجوائز" },
+    { href: "/manager/more/staff", tone: "mint", icon: (col: string) => <UsersIcon size={20} color={col} />, t: "الموظفين", dd: d.cashiers ? (d.cashiers === 1 ? "موظف واحد" : `${d.cashiers} موظفين`) : "ضيف موظف" },
     { href: "/manager/more/poster", tone: "amber", icon: (col: string) => <QrIcon size={20} color={col} />, t: "رمز QR لمحلك", dd: "رابط محلك بالتطبيق" },
   ];
+  // كروت هادئة: اللون بالأيقونة بس، حتى يبقى «اختم لزبون» الزر القوي الوحيد
   const tone: Record<string, [string, string]> = { coral: [c.coralSoft, c.coral2], sky: [c.skyBg, c.sky], mint: [c.mintBg, c.mint], amber: [c.amberBg, c.amber] };
-  const greet = new Date().getHours() < 12 ? "صباح الخير 👋" : "مساء الخير 👋";
+  const greet = new Date().getHours() < 12 ? "صباح الخير" : "مساء الخير";
   const today = d.daily.at(-1)?.visits ?? 0;
   const yesterday = d.daily.at(-2)?.visits ?? 0;
 
@@ -89,7 +90,7 @@ export default function ManagerHome() {
             <Card>
               <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
                 <T w={700}>الأختام والجوائز</T>
-                <T size={13} tone="ink2">آخر ٣٠ يوم</T>
+                <T size={13} tone="ink2">آخر 30 يوم</T>
               </View>
               <Funnel steps={[{ label: "أختام", value: d.funnel.stamps }, { label: "جوائز طلعت", value: d.funnel.issued }, { label: "جوائز انستلمت", value: d.funnel.redeemed }]} />
               {k.open_rewards > 0 && (
@@ -105,23 +106,21 @@ export default function ManagerHome() {
   );
 }
 
-/** الكارت الرئيسي: رقم اليوم كبير ومقارنته بأمس، رقمين ثانويين، وزر الختم */
+/** الكارت الرئيسي: رقم اليوم كبير ومقارنته بأمس، رقمين ثانويين */
 function TodayHero({ greet, date, today, yesterday, week, weekDelta, customers, newMonth }: { greet: string; date: string; today: number; yesterday: number; week: number; weekDelta: number | null; customers: number; newMonth: number }) {
-  const { mode } = useTheme();
+  const { c, mode } = useTheme();
   const dark = mode === "dark";
-  const lc = "rgba(226, 240, 242, .6)";
+  const lc = "rgba(232, 243, 245, .84)";
   return (
     <Animated.View entering={heroIn} style={{
       overflow: "hidden", borderRadius: 28, padding: 20, gap: 16,
-      backgroundImage: dark
-        ? "radial-gradient(120% 90% at 100% 0%, rgba(111, 184, 196, .16), transparent 55%), linear-gradient(160deg, #1c3d46 0%, #17323a 55%, #132a31 100%)"
-        : "radial-gradient(120% 90% at 100% 0%, rgba(111, 184, 196, .22), transparent 55%), linear-gradient(160deg, #1f4a55 0%, #173a44 50%, #112d35 100%)",
+      backgroundImage: c.hero,
       boxShadow: dark
         ? "0px 0px 0px 1px rgba(255, 255, 255, .06), 0px 24px 48px -26px rgba(0, 0, 0, .7), inset 0px 1px 0px rgba(255, 255, 255, .08)"
-        : "0px 24px 48px -26px rgba(12, 35, 40, .65), inset 0px 1px 0px rgba(255, 255, 255, .1)",
+        : "0px 24px 48px -26px rgba(20, 48, 43, .6), inset 0px 1px 0px rgba(255, 255, 255, .1)",
     } as ViewStyle}>
-      <Orb size={220} color="rgba(111, 184, 196, .18)" style={{ top: -90, start: -60 }} dx={[0, -30, 10, 0]} dy={[0, 20, -10, 0]} dur={18000} />
-      <Orb size={200} color="rgba(111, 184, 196, .1)" style={{ bottom: -110, end: -70 }} dx={[0, 25, -15, 0]} dy={[0, -15, 10, 0]} dur={22000} />
+      <Slots opacity={0.12} />
+      <Orb size={260} color="rgba(242, 154, 124, .2)" style={{ top: -150, start: 40 }} dx={[0, -14, 8, 0]} dy={[0, 8, -4, 0]} dur={18000} />
       <View style={{ flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: 10, flexWrap: "wrap" }}>
         <T display w={700} size={22} lh={1.3} color="#fff">{greet}</T>
         <T size={13} color={lc}>{date}</T>
@@ -132,14 +131,14 @@ function TodayHero({ greet, date, today, yesterday, week, weekDelta, customers, 
           <T size={12} color={lc} numberOfLines={1}>زيارات اليوم</T>
           <T display w={700} size={52} lh={1} color="#fff" style={{ marginTop: 4 }}><CountUp value={today} /></T>
         </View>
-        <View style={{ alignItems: "flex-end", gap: 2, paddingVertical: 10, paddingHorizontal: 14, borderRadius: 16, backgroundColor: "rgba(255, 255, 255, .06)", boxShadow: "inset 0px 0px 0px 1px rgba(255, 255, 255, .08)" } as ViewStyle}>
+        <View style={{ alignItems: "flex-end", gap: 2, paddingVertical: 10, paddingHorizontal: 14, borderRadius: 16, backgroundColor: "rgba(8, 24, 29, .3)", boxShadow: "inset 0px 0px 0px 1px rgba(255, 255, 255, .08)" } as ViewStyle}>
           <T size={12} color={lc}>أمس</T>
           <T display w={700} size={22} lh={1.1} color="rgba(255, 255, 255, .85)"><CountUp value={yesterday} /></T>
           {today > 0 && <Delta onHero value={yesterday > 0 ? ((today - yesterday) / yesterday) * 100 : null} />}
         </View>
       </View>
 
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 16, paddingVertical: 12, paddingHorizontal: 14, borderRadius: 18, backgroundColor: "rgba(255, 255, 255, .06)", boxShadow: "inset 0px 0px 0px 1px rgba(255, 255, 255, .08)" } as ViewStyle}>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 16, paddingVertical: 12, paddingHorizontal: 14, borderRadius: 18, backgroundColor: "rgba(8, 24, 29, .3)", boxShadow: "inset 0px 0px 0px 1px rgba(255, 255, 255, .08)" } as ViewStyle}>
         <View style={{ flex: 1, gap: 2 }}>
           <T size={12} color={lc} numberOfLines={1}>هالأسبوع</T>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
@@ -153,18 +152,14 @@ function TodayHero({ greet, date, today, yesterday, week, weekDelta, customers, 
           <View style={{ flexDirection: "row", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
             <T display w={700} size={22} lh={1.1} color="#fff"><CountUp value={customers} /></T>
             {newMonth > 0 && (
-              <View style={{ paddingVertical: 1, paddingHorizontal: 6, borderRadius: 999, backgroundColor: "rgba(127, 216, 176, .15)" }}>
-                <T size={11} w={700} color="#8fe0bc" lh={1.4}>+{newMonth} جديد</T>
+              <View style={{ paddingVertical: 1, paddingHorizontal: 6, borderRadius: 999, backgroundColor: "rgba(168, 226, 205, .17)" }}>
+                <T size={11} w={700} color="#b4e6d3" lh={1.4}>+{newMonth} جديد</T>
               </View>
             )}
           </View>
         </View>
       </View>
 
-      <Btn onPress={() => router.push("/cashier")} style={{ minHeight: 54, borderRadius: 18, boxShadow: "0px 12px 26px -14px rgba(242, 154, 124, .75), inset 0px 1px 0px rgba(255, 255, 255, .35)" } as ViewStyle}
-        icon={(col) => <QrIcon size={20} color={col} />}>
-        <T size={17} w={700} color="#3a160a">اختم لزبون</T>
-      </Btn>
     </Animated.View>
   );
 }
@@ -189,9 +184,9 @@ function VisitsHero({ daily }: { daily: { day: string; visits: number }[] }) {
             <T display w={700} size={34} lh={1.1}><CountUp value={total} /></T>
             <Delta value={delta} />
           </View>
-          <T size={13} tone="ink2">مقارنة بالـ{n === 7 ? "أسبوع" : n === 30 ? "شهر" : "٣ أشهر"} اللي قبله</T>
+          <T size={13} tone="ink2">مقارنة بالـ{n === 7 ? "أسبوع" : n === 30 ? "شهر" : "3 أشهر"} اللي قبله</T>
         </View>
-        <RangeTabs value={range} onChange={setRange} options={[["7", "أسبوع"], ["30", "شهر"], ["90", "٣ أشهر"]]} />
+        <RangeTabs value={range} onChange={setRange} options={[["7", "أسبوع"], ["30", "شهر"], ["90", "3 أشهر"]]} />
       </View>
       <AreaChart data={data} unit="زيارة" tone="light" />
     </Card>

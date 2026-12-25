@@ -133,7 +133,7 @@ export function LoyaltyCard(p: Props) {
       [40, style === "retro" && on, () => Object.assign(s, { bg: "transparent", bw: 2.5, bs: "solid", bc: stampInk, color: stampInk })],
       [50, light && style === "retro" && on, () => Object.assign(s, { bg: "transparent", color: stampInk, bc: stampInk })],
       // :root[data-theme="dark"] .stamp.on → أعلى من (0,3,0) وأقل من (0,4,0)
-      [35, dark && on, () => Object.assign(s, { bg: "#ece9e2", bc: "#ece9e2" })],
+      [35, dark && on && !giftOn, () => Object.assign(s, { bg: "#ece9e2", bc: "#ece9e2" })],
       [30, hot, () => (s.shadow = `0px 0px 0px 3px ${gold2}, 0px 0px 18px ${gold2}`)],
       [99, bonus && on, () => Object.assign(s, { bg: c.gold, bc: "#ffe2a3", color: "#2b1d07", shadow: "0px 0px 0px 2px rgba(255,226,163,0.35), 0px 0px 16px rgba(230,176,74,0.75)" })],
     ];
@@ -169,7 +169,7 @@ export function LoyaltyCard(p: Props) {
         <View style={{ flex: 1, minWidth: 0 }}>
           <T display={style !== "minimal"} w={style === "minimal" ? 600 : 700} size={19} lh={1.3} color={ink} numberOfLines={1} style={tShadow ?? undefined}>{p.name}</T>
           {/* .sub العامة تعطي لون ink-2 و .loyalty .sub تغير الحجم والشفافية بس (نفس الموقع) */}
-          <T size={13} color={c.ink2} style={[{ opacity: 0.85, marginTop: 2 }, tShadow ?? {}]} numberOfLines={1}>{subtitle}</T>
+          <T size={13} color={ink} style={[{ opacity: 0.85, marginTop: 2 }, tShadow ?? {}]} numberOfLines={1}>{subtitle}</T>
         </View>
         {style === "bold" ? (
           <T display size={38} w={800} lh={1.1} color={ink} align="left">
@@ -179,7 +179,7 @@ export function LoyaltyCard(p: Props) {
         ) : (
           p.rewardsCount > 0 && (
             <Animated.View entering={popIn(0, false, 0)} style={{ backgroundColor: c.gold, borderRadius: 999, paddingVertical: 3, paddingHorizontal: 10 }}>
-              <T size={13} w={600} color="#2b1d07" lh={1.4}>🎁 {p.rewardsCount > 1 ? p.rewardsCount : "جاهزة"}</T>
+              <T size={13} w={600} color="#2b1d07" lh={1.4}>{p.rewardsCount > 1 ? `${p.rewardsCount} هدايا` : "هدية جاهزة"}</T>
             </Animated.View>
           )
         )}

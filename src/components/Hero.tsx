@@ -16,6 +16,23 @@ export function Dots({ gap = 16, opacity = 0.07 }: { gap?: number; opacity?: num
   );
 }
 
+/** نقشة الافتتاحية: خانات أختام منقطة، متداخلة صفوفها. خفيفة حتى ما تزاحم الكلام */
+export function Slots({ gap = 54, opacity = 0.16 }: { gap?: number; opacity?: number }) {
+  const r = gap * 0.315;
+  const row = gap * 0.92;
+  const at: [number, number][] = [[gap / 2, row / 2], [0, row * 1.5], [gap, row * 1.5]];
+  return (
+    <Svg pointerEvents="none" style={{ position: "absolute", inset: 0, opacity }} width="100%" height="100%">
+      <Defs>
+        <Pattern id={`sl${gap}`} width={gap} height={row * 2} patternUnits="userSpaceOnUse">
+          {at.map(([x, y], i) => <Circle key={i} cx={x} cy={y} r={r} fill="none" stroke="#dceef0" strokeWidth={1.3} strokeDasharray="3.500 4.500" />)}
+        </Pattern>
+      </Defs>
+      <Rect width="100%" height="100%" fill={`url(#sl${gap})`} />
+    </Svg>
+  );
+}
+
 /** .hero-green: رأس بترولي بزوايا سفلية دائرية، يمتد لحافة الشاشة */
 export function HeroGreen({ children, style, top = 0 }: { children: React.ReactNode; style?: StyleProp<ViewStyle>; top?: number }) {
   const { c } = useTheme();
@@ -24,7 +41,7 @@ export function HeroGreen({ children, style, top = 0 }: { children: React.ReactN
       marginHorizontal: -18, paddingHorizontal: 18, paddingTop: 20 + top, paddingBottom: 54,
       backgroundImage: c.hero, overflow: "hidden", borderBottomLeftRadius: 36, borderBottomRightRadius: 36,
     } as ViewStyle, style]}>
-      <Dots />
+      <Slots />
       {children}
     </View>
   );

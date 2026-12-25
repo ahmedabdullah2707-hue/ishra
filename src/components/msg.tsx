@@ -8,8 +8,8 @@ export type Audience = "all" | "inactive" | "near_reward" | "unredeemed";
 export type ReminderSettings = { enabled: boolean; period: Period; message: string; bonusStamps: number; maxPerAbsence: number; gift: { kind: string; title: string; details?: string | null; validDays: number; stamps?: number } | null };
 
 export function useAud() {
-  const { c, mode } = useTheme();
-  const tone = { coral: [c.coralSoft, mode === "dark" ? c.coral : c.coral2], sky: [c.skyBg, c.sky], amber: [c.amberBg, c.amber], mint: [c.mintBg, c.mint] } as const;
+  const { c } = useTheme();
+  const tone = { coral: [c.coralSoft, c.coral2], sky: [c.skyBg, c.sky], amber: [c.amberBg, c.amber], mint: [c.mintBg, c.mint] } as const;
   const AUD: Record<Audience, { label: string; tone: keyof typeof tone; icon: (col: string) => React.ReactNode }> = {
     all: { label: "كل الزبائن", tone: "coral", icon: (col) => <MegaphoneIcon size={18} color={col} /> },
     inactive: { label: "الغايبين", tone: "sky", icon: (col) => <ClockIcon size={18} color={col} /> },

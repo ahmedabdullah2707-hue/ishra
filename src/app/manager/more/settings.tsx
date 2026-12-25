@@ -13,7 +13,7 @@ import { useTheme } from "@/theme/theme";
 
 type F = { name: string; category: string; color: string; logoText: string; stampsRequired: number; rewardText: string; signupBonus: number; cooldownMinutes: number; rewardValidDays: number };
 const COLORS = ["#0f5c4d", "#1d4f8a", "#6d28d9", "#9a3412", "#b42318", "#a16207", "#334155", "#be185d"];
-const ICONS = ["☕", "🍔", "🌯", "🍕", "🍰", "🧃", "🛍️", "✂️", "💈", "🍦"];
+const ICONS = ["☕", "🍔", "🦷", "💆", "🩺", "🌯", "🍕", "🍰", "🧃", "🛍️", "✂️", "💈", "🍦"];
 
 export default function Settings() {
   const [f, setF] = useState<F | null>(null);
@@ -85,7 +85,7 @@ function Form({ initial }: { initial: F }) {
                 </View>
               </Press>
               <View style={{ flex: 1, gap: 6 }}>
-                <T size={13} tone="ink2">صورة مربعة (٢٥٦×٢٥٦ أو أكبر). تطلع على البطاقة وبكل مكان.</T>
+                <T size={13} tone="ink2">صورة مربعة (256×256 أو أكبر). تطلع على البطاقة وبكل مكان.</T>
                 <Chips value={ICONS.includes(f.logoText) ? f.logoText : null} onChange={(i) => set("logoText", i)} options={ICONS.map((i) => [i, i] as [string, string])} size={18} />
                 <T size={13} tone="ink2">أو اختار رمز إذا ما عندك شعار</T>
               </View>
@@ -97,11 +97,11 @@ function Form({ initial }: { initial: F }) {
           <T w={700}>قواعد البرنامج</T>
           <Field label="أقل وقت بين ختمين لنفس الزبون">
             <Select sm value={String(f.cooldownMinutes)} onChange={(v) => set("cooldownMinutes", Number(v))} title="أقل وقت بين ختمين"
-              options={[[0, "بدون حد"], [30, "نص ساعة"], [60, "ساعة"], [180, "٣ ساعات"], [720, "١٢ ساعة"], [1440, "يوم كامل"]].map(([v, l]) => [String(v), String(l)] as [string, string])} />
+              options={[[0, "بدون حد"], [30, "نص ساعة"], [60, "ساعة"], [180, "3 ساعات"], [720, "12 ساعة"], [1440, "يوم كامل"]].map(([v, l]) => [String(v), String(l)] as [string, string])} />
           </Field>
           <Field label="صلاحية المكافأة">
             <Select sm value={String(f.rewardValidDays)} onChange={(v) => set("rewardValidDays", Number(v))} title="صلاحية المكافأة"
-              options={[[30, "شهر"], [60, "شهرين"], [90, "٣ أشهر"], [180, "٦ أشهر"], [365, "سنة"]].map(([v, l]) => [String(v), String(l)] as [string, string])} />
+              options={[[30, "شهر"], [60, "شهرين"], [90, "3 أشهر"], [180, "6 أشهر"], [365, "سنة"]].map(([v, l]) => [String(v), String(l)] as [string, string])} />
           </Field>
           <Press onPress={() => router.navigate("/manager/card")} scale={0.98} style={{ flexDirection: "row", alignItems: "center", gap: 12, padding: 14, borderRadius: 18, backgroundColor: c.cream2 }}>
             <T size={24} lh={1.3}>🃏</T>

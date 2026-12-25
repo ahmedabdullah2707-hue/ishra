@@ -4,52 +4,64 @@
  */
 export type Mode = "light" | "dark";
 
+/**
+ * لوحة AUMI Card (2026-12-25): ألوان الشعار والافتتاحية، ويا العنابي من بطاقة المطعم بيها.
+ * - بترولي (forest / hero / dock): الإطار والتنقل والروابط، لون المحفظة.
+ * - مرجاني (coral): الزر الرئيسي والمختار، لون الطبّاگة.
+ * - ذهبي (gold): الختم والجائزة والتقدم. عنابي (gift): كل شي يخص الهدايا.
+ * - سماوي (sky1..skyNear): سماء الافتتاحية ورا رأس الصفحات.
+ * coral2 = مرجاني غامق للنصوص، لأن المرجاني نفسه ما ينقري على الفاتح.
+ */
 const light = {
-  forest950: "#0c2328", forest900: "#123039", forest800: "#163a44", forest700: "#1f4c57", forest500: "#3f8592", forest100: "#dceef0", forest50: "#edf6f7",
-  cream: "#f4f2ee", cream2: "#ebe7e0", paper: "#fffefc", line: "#e6e0d6", lineSoft: "rgba(40, 60, 66, 0.08)",
-  ink: "#1a1d1f", ink2: "#5c6367", ink3: "#959a9c",
-  gold: "#c9952e", gold2: "#e6b04a", goldSoft: "#f8ecd2",
-  coral: "#f29a7c", coral2: "#ec8565", onCoral: "#3a160a", coralSoft: "#fde8e0",
-  sky: "#4f8fe6", skyBg: "rgba(79, 143, 230, 0.13)",
-  mint: "#2e9a6e", mintBg: "rgba(46, 154, 110, 0.13)",
-  rose: "#d0647d", roseBg: "rgba(208, 100, 125, 0.13)",
-  amber: "#c9952e", amberBg: "rgba(230, 176, 74, 0.16)",
-  chart: "#2e9a6e",
-  brandText: "#163a44", brandTint: "#e6f2f3",
-  hero: "linear-gradient(150deg, #1f4a55 0%, #153842 55%, #0f2b33 100%)",
-  dockBg: "#0f2b33", dockStroke: "rgba(255, 255, 255, 0.05)",
-  press: "rgba(26, 29, 31, 0.05)",
-  glow1: "rgba(242, 154, 124, 0.12)", glow2: "rgba(31, 76, 87, 0.1)",
-  skelA: "#ebe7e0", skelB: "#f6f4f0",
-  danger: "#b4321f", dangerBg: "#fbe9e5", ok: "#2e8a6a", okBg: "#ddf3ea", warn: "#7a4b00", warnBg: "#fbf0d9",
-  shadowSm: "0px 1px 2px rgba(40, 30, 10, 0.05)",
-  shadow: "0px 1px 2px rgba(40, 30, 10, 0.04), 0px 12px 32px -14px rgba(40, 30, 10, 0.2)",
+  forest950: "#143540", forest900: "#163a44", forest800: "#163a44", forest700: "#1f5663", forest500: "#3f8592", forest100: "#dcebed", forest50: "#edf5f5",
+  cream: "#f6f2ea", cream2: "#ebe5d9", paper: "#fffdf9", line: "#e2dacb", lineSoft: "rgba(22, 58, 68, 0.09)",
+  ink: "#17282e", ink2: "#51636a", ink3: "#56676c",
+  gold: "#d39a31", gold2: "#e9b754", goldSoft: "#f9ecd0",
+  coral: "#f29a7c", coral2: "#a13d2c", onCoral: "#3a160a", coralSoft: "#fce4da",
+  sky: "#2f6796", skyBg: "rgba(47, 103, 150, 0.13)",
+  mint: "#24705f", mintBg: "rgba(36, 112, 95, 0.13)",
+  rose: "#96384a", roseBg: "rgba(150, 56, 74, 0.13)",
+  amber: "#875a10", amberBg: "rgba(230, 176, 74, 0.24)",
+  chart: "#3f8592",
+  brandText: "#1f5663", brandTint: "#dfedef",
+  hero: "radial-gradient(80% 100% at 100% 0%, rgba(111, 184, 196, 0.26), transparent 68%), linear-gradient(160deg, #20505d 0%, #163a44 55%, #113039 100%)",
+  gift: "radial-gradient(90% 120% at 100% 0%, rgba(242, 154, 124, 0.24), transparent 62%), linear-gradient(155deg, #8d3d49 0%, #7a2f3b 50%, #61232e 100%)",
+  sky1: "#cbe4e7", sky2: "#e4eeec", skyFar: "#bcdadd", skyNear: "#a9d0d5",
+  dockBg: "#163a44", dockStroke: "rgba(255, 255, 255, 0.07)",
+  press: "rgba(23, 40, 46, 0.05)",
+  glow1: "rgba(203, 228, 231, 0.6)", glow2: "rgba(242, 154, 124, 0.1)",
+  skelA: "#ebe5d9", skelB: "#f5f1e8",
+  danger: "#b3281b", dangerBg: "#fbe4df", ok: "#1f6e5c", okBg: "#dcece4", warn: "#744b08", warnBg: "#faecca",
+  shadowSm: "0px 1px 2px rgba(22, 58, 68, 0.07)",
+  shadow: "0px 1px 2px rgba(22, 58, 68, 0.05), 0px 12px 32px -14px rgba(22, 58, 68, 0.24)",
   shadowLg: "0px 24px 60px -20px rgba(12, 35, 40, 0.5)",
   stampOn: "#ffffff",
 };
 
 const dark: typeof light = {
-  forest950: "#0a181c", forest900: "#10232a", forest800: "#24505b", forest700: "#6fb8c4", forest500: "#86c6d0", forest100: "#173039", forest50: "#142a31",
-  cream: "#0f1f24", cream2: "#1b3139", paper: "#16292f", line: "#24404a", lineSoft: "rgba(255, 255, 255, 0.06)",
-  ink: "#e9eff0", ink2: "#a6b5b8", ink3: "#74878b",
-  gold: "#e6b04a", gold2: "#efc26a", goldSoft: "rgba(230, 176, 74, 0.14)",
-  coral: "#f29a7c", coral2: "#f4a98d", onCoral: "#3a160a", coralSoft: "rgba(242, 154, 124, 0.14)",
-  sky: "#8dbaf7", skyBg: "rgba(141, 186, 247, 0.14)",
-  mint: "#7fd8b0", mintBg: "rgba(127, 216, 176, 0.14)",
-  rose: "#f2a4b5", roseBg: "rgba(242, 164, 181, 0.14)",
-  amber: "#efc26a", amberBg: "rgba(239, 194, 106, 0.14)",
-  chart: "#7fd8b0",
-  brandText: "#8fd0da", brandTint: "rgba(111, 184, 196, 0.14)",
-  hero: "linear-gradient(150deg, #22444d 0%, #1a363e 55%, #142c33 100%)",
-  dockBg: "#0b181c", dockStroke: "rgba(255, 255, 255, 0.07)",
-  press: "rgba(255, 255, 255, 0.05)",
-  glow1: "rgba(242, 154, 124, 0.06)", glow2: "rgba(111, 184, 196, 0.07)",
-  skelA: "#172b31", skelB: "#1e363d",
-  danger: "#f4a08f", dangerBg: "rgba(244, 160, 143, 0.14)", ok: "#7fd8b0", okBg: "rgba(127, 216, 176, 0.14)", warn: "#efc26a", warnBg: "rgba(239, 194, 106, 0.14)",
-  shadowSm: "0px 0px 0px 1px rgba(255, 255, 255, 0.05)",
-  shadow: "0px 0px 0px 1px rgba(255, 255, 255, 0.05), 0px 14px 30px -18px rgba(0, 0, 0, 0.7)",
-  shadowLg: "0px 0px 0px 1px rgba(255, 255, 255, 0.06), 0px 26px 50px -20px rgba(0, 0, 0, 0.75)",
-  stampOn: "#ece9e2",
+  forest950: "#143540", forest900: "#24505b", forest800: "#2c6673", forest700: "#7fc0cb", forest500: "#9bced7", forest100: "#1f4049", forest50: "#1a363e",
+  cream: "#12292f", cream2: "#284952", paper: "#1b373f", line: "#355963", lineSoft: "rgba(233, 243, 244, 0.08)",
+  ink: "#f1f5f3", ink2: "#bccbcd", ink3: "#a5b7ba",
+  gold: "#e6b04a", gold2: "#efc26a", goldSoft: "rgba(230, 176, 74, 0.17)",
+  coral: "#f29a7c", coral2: "#f7b8a1", onCoral: "#3a160a", coralSoft: "rgba(242, 154, 124, 0.17)",
+  sky: "#9cc6ea", skyBg: "rgba(156, 198, 234, 0.15)",
+  mint: "#8fd3bd", mintBg: "rgba(143, 211, 189, 0.15)",
+  rose: "#f3a9b6", roseBg: "rgba(243, 169, 182, 0.15)",
+  amber: "#efc26a", amberBg: "rgba(239, 194, 106, 0.16)",
+  chart: "#7fc0cb",
+  brandText: "#a0d6df", brandTint: "rgba(127, 192, 203, 0.17)",
+  hero: "radial-gradient(80% 100% at 100% 0%, rgba(111, 184, 196, 0.22), transparent 68%), linear-gradient(160deg, #2a5d6a 0%, #214c58 55%, #1b404a 100%)",
+  gift: "radial-gradient(90% 120% at 100% 0%, rgba(242, 154, 124, 0.24), transparent 62%), linear-gradient(155deg, #8d3d49 0%, #772e3a 50%, #5f222d 100%)",
+  sky1: "#1d4550", sky2: "#173740", skyFar: "#22505c", skyNear: "#2a5d6a",
+  dockBg: "#0c1f25", dockStroke: "rgba(233, 243, 244, 0.1)",
+  press: "rgba(233, 243, 244, 0.06)",
+  glow1: "rgba(111, 184, 196, 0.1)", glow2: "rgba(242, 154, 124, 0.06)",
+  skelA: "#1f3e46", skelB: "#284952",
+  danger: "#ffab9a", dangerBg: "rgba(255, 130, 108, 0.16)", ok: "#8fd3bd", okBg: "rgba(143, 211, 189, 0.15)", warn: "#efc26a", warnBg: "rgba(239, 194, 106, 0.15)",
+  shadowSm: "0px 0px 0px 1px rgba(233, 243, 244, 0.06)",
+  shadow: "0px 0px 0px 1px rgba(233, 243, 244, 0.06), 0px 14px 30px -18px rgba(0, 0, 0, 0.7)",
+  shadowLg: "0px 0px 0px 1px rgba(233, 243, 244, 0.08), 0px 26px 50px -20px rgba(0, 0, 0, 0.75)",
+  stampOn: "#f4f2ee",
 };
 
 export const palettes = { light, dark };
@@ -57,14 +69,14 @@ export type Colors = typeof light;
 
 export const radius = { sm: 12, md: 20, lg: 28, pill: 999 };
 
-/** الخطوط نفسها: IBM Plex Sans Arabic للنص و Noto Naskh Arabic للعناوين */
+/** الخطوط نفسها: IBM Plex Sans Arabic للنص و Alexandria للعناوين والأرقام الكبيرة (قريب من خط الشعار) */
 export const font = {
   regular: "IBMPlexSansArabic_400Regular",
   medium: "IBMPlexSansArabic_500Medium",
   semibold: "IBMPlexSansArabic_600SemiBold",
   bold: "IBMPlexSansArabic_700Bold",
-  display: "NotoNaskhArabic_700Bold",
-  displaySemi: "NotoNaskhArabic_600SemiBold",
+  display: "Alexandria_700Bold",
+  displaySemi: "Alexandria_600SemiBold",
 };
 
 /** وزن الخط → اسم الملف (React Native ما يركّب الوزن على خط مخصص) */

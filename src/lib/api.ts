@@ -42,9 +42,9 @@ export function timeAgo(iso: string | null): string {
 }
 
 const MONTHS = ["كانون الثاني", "شباط", "آذار", "نيسان", "أيار", "حزيران", "تموز", "آب", "أيلول", "تشرين الأول", "تشرين الثاني", "كانون الأول"];
-const toArD = (n: number) => String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[+d]);
+const toArD = (n: number) => String(n);
 
-/** تاريخ عراقي بدون الاعتماد على Intl: "١٦ كانون الأول" (latn = أرقام إنگليزية) */
+/** تاريخ عراقي بدون الاعتماد على Intl: "16 كانون الأول" (latn = أرقام إنگليزية) */
 export function fmtDate(iso: string, latn = false) {
   const d = new Date(iso);
   // نفس ar-IQ-u-nu-latn: علامة اتجاه (RLM) قبل كل فاصل حتى يتقرى من اليمين
@@ -53,7 +53,7 @@ export function fmtDate(iso: string, latn = false) {
 }
 
 const DAYS = ["الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
-/** "الخميس، ١٠ كانون الأول" (مثل ar-IQ weekday long) */
+/** "الخميس، 10 كانون الأول" (مثل ar-IQ weekday long) */
 export function fmtWeekday(d = new Date()) {
   return `${DAYS[d.getDay()]}، ${fmtDate(d.toISOString())}`;
 }

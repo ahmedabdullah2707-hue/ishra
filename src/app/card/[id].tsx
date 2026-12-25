@@ -1,6 +1,6 @@
 /**
  * بطاقة الزبون (نفس CardView بالموقع): وجه للأختام وظهر لرمز QR ينقلب،
- * متابعة حية للختم من الكاشير (ينطبع الختم وحدة ورا الثانية، والهدية بالذهبي)، احتفال بالمكافأة، والسجل.
+ * متابعة حية للختم من الموظف (ينطبع الختم وحدة ورا الثانية، والهدية بالذهبي)، احتفال بالمكافأة، والسجل.
  */
 import * as Haptics from "expo-haptics";
 import { useLocalSearchParams } from "expo-router";
@@ -13,15 +13,15 @@ import Animated, {
 } from "react-native-reanimated";
 import Svg, { Circle, Line, SvgXml, Text as SvgText } from "react-native-svg";
 import { Image } from "expo-image";
-import { Confetti } from "@/components/Confetti";
+import { CompleteMoment, type Won } from "@/components/CompleteMoment";
 import { ArrowIcon, ClockIcon, GiftIcon, QrIcon, SparkleIcon, StampIcon } from "@/components/Icons";
 import { Logo } from "@/components/Logo";
-import { PrizeIcon, defaultPrizeIcon } from "@/components/PrizeIcon";
+import { PrizeIcon, defaultPrizeIcon, type PrizeIconKey } from "@/components/PrizeIcon";
 import { Dots } from "@/components/Hero";
 import { MRow, RowTitle, Shine, Thumb } from "@/components/rows";
 import { StampGlyph } from "@/components/StampGlyph";
 import { T } from "@/components/T";
-import { Btn, Card, Item, PageBar, Screen, Segmented, Sheet, Skel, Tag } from "@/components/ui";
+import { Btn, Card, Item, PageBar, Screen, Segmented, Skel, Tag } from "@/components/ui";
 import { api, fmtDate, timeAgo } from "@/lib/api";
 import { lookFor, toAr } from "@/lib/card-design";
 import type { Summary } from "@/lib/types";
@@ -29,11 +29,11 @@ import { splitBg } from "@/components/LoyaltyCard";
 import { useTheme } from "@/theme/theme";
 
 type HistoryRow = { id: string; kind: string; created_at: string; amount: number; voided: boolean };
-const KIND: Record<string, [string, string]> = {
-  signup_bonus: ["هدية الانضمام", "🎉"],
-  campaign_bonus: ["هدية عرض العودة", "✨"],
-  stamp: ["ختم جديد", "☕"],
-  redeem: ["استلام مكافأة", "🎁"],
+const KIND: Record<string, [string, PrizeIconKey | "stamp"]> = {
+  signup_bonus: ["هدية الانضمام", "gift"],
+  campaign_bonus: ["هدية عرض العودة", "star"],
+  stamp: ["ختم جديد", "stamp"],
+  redeem: ["استلام هدية", "ticket"],
 };
 
 const buzz = (n = 1) => {
@@ -79,9 +79,9 @@ function CardView({ initial, history, autoQr }: { initial: Summary; history: His
   const [fresh, setFresh] = useState<{ from: number; to: number; gifts: number } | null>(null);
   const [giftNote, setGiftNote] = useState(0);
   const [gold, setGold] = useState(false);
-  const [won, setWon] = useState<{ title: string; newCard: string | null } | null>(null);
+  const [won, setWon] = useState<Won | null>(null);
+  const sRef = useRef(initial);
   const [tab, setTab] = useState<"info" | "log">("info");
-  const [party, setParty] = useState(0);
   const prev = useRef({ stamps: initial.stamps, rewards: initial.rewards.length, cards: initial.cardsDone, bonus: initial.offer?.bonus ?? 0 });
   const flippedRef = useRef(flipped);
   flippedRef.current = flipped;
@@ -111,7 +111,7 @@ function CardView({ initial, history, autoQr }: { initial: Summary; history: His
     return () => clearInterval(t);
   }, []);
 
-  // متابعة البطاقة: أول ما يختم الكاشير، البطاقة تنقلب وينطبع الختم
+  // متابعة البطاقة: أول ما يختم الموظف، البطاقة تنقلب وينطبع الختم
   useEffect(() => {
     let stop = false;
     let timer: ReturnType<typeof setTimeout>;
@@ -128,13 +128,17 @@ function CardView({ initial, history, autoQr }: { initial: Summary; history: His
           if (n.rewards.length > p.rewards || newCard) {
             setFresh(null);
             setFlipped(false);
-            setSlam((x) => x + 1);
-            if (Platform.OS !== "web") Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+            // البطاقة اللي كملت، قبل ما تتبدل بالجديدة
+            const before = sRef.current;
+            const beforeLook = lookFor(before.stage, before.merchant.color, before.stageCount);
             const prize = n.rewards.length > p.rewards ? n.rewards[n.rewards.length - 1]?.text ?? n.rewardText : null;
             setTimeout(() => {
-              setParty((x) => x + 1);
-              setWon({ title: prize ?? "", newCard: newCard && n.stage && n.stageCount > 1 ? n.stage.name : newCard ? "بطاقة جديدة" : null });
-            }, 500);
+              setWon({
+                title: prize ?? before.rewardText, icon: beforeLook.milestones.find((m) => m.title === prize)?.icon, done: n.cardsDone,
+                card: { name: before.merchant.name, color: before.merchant.color, logoText: before.merchant.logoText, stampsRequired: before.stampsRequired, look: beforeLook },
+                newCard: newCard && n.stage && n.stageCount > 1 ? n.stage.name : newCard ? "بطاقة جديدة" : null,
+              });
+            }, 350);
           } else if (n.stamps > p.stamps) {
             setFlipped(false);
             setSlam((x) => x + 1);
@@ -146,6 +150,7 @@ function CardView({ initial, history, autoQr }: { initial: Summary; history: His
           }
           if (n.stamps !== p.stamps || n.rewards.length !== p.rewards || newCard) loadQr();
           prev.current = { stamps: n.stamps, rewards: n.rewards.length, cards: n.cardsDone, bonus: n.offer?.bonus ?? 0 };
+          sRef.current = n;
           setS(n);
         }
       }
@@ -182,9 +187,9 @@ function CardView({ initial, history, autoQr }: { initial: Summary; history: His
   }, [flipped, rot]);
   const frontSt = useAnimatedStyle(() => ({ transform: [{ perspective: 1400 }, { rotateY: `${rot.value}deg` }] }));
   const backSt = useAnimatedStyle(() => ({ transform: [{ perspective: 1400 }, { rotateY: `${rot.value - 180}deg` }] }));
-  // على الويب backface-visibility ما يكفي ويا perspective بالـ transform، فنخفي الوجه المقلوب بالشفافية
-  const frontVis = useAnimatedStyle(() => ({ opacity: Platform.OS === "web" ? (rot.value < 90 ? 1 : 0) : 1 }));
-  const backVis = useAnimatedStyle(() => ({ opacity: Platform.OS === "web" ? (rot.value >= 90 ? 1 : 0) : 1 }));
+  // backface-visibility ما تخفي العناصر المتحركة داخل الوجه بالآيفون، فنخفي الوجه المقلوب كله بالشفافية
+  const frontVis = useAnimatedStyle(() => ({ opacity: rot.value < 90 ? 1 : 0 }));
+  const backVis = useAnimatedStyle(() => ({ opacity: rot.value >= 90 ? 1 : 0 }));
   const [faceH, setFaceH] = useState(0);
 
   const topBg = look.image ? null : splitBg(look.bg);
@@ -245,7 +250,7 @@ function CardView({ initial, history, autoQr }: { initial: Summary; history: His
                 <View style={{ flexDirection: "row", flexWrap: "wrap", rowGap: 12, columnGap: 16 }}>
                   <KV k="الجائزة الجاية" v={s.rewardText} />
                   <KV k="الأختام" v={<><Bump key={s.stamps}>{s.stamps}</Bump> / {s.stampsRequired}</>} />
-                  <KV k="الباقي" v={remaining === 0 ? "مكتملة 🎉" : `${remaining} ${remaining === 1 ? "ختم" : "أختام"}`} />
+                  <KV k="الباقي" v={remaining === 0 ? "مكتملة" : `${remaining} ${remaining === 1 ? "ختم" : "أختام"}`} />
                   <KV k="آخر زيارة" v={timeAgo(s.lastStampAt)} />
                 </View>
                 <SlideToReveal onDone={() => setFlipped(true)} resetKey={flipped ? 1 : 0} />
@@ -259,7 +264,7 @@ function CardView({ initial, history, autoQr }: { initial: Summary; history: His
             } as ViewStyle, backSt, backVis]}>
               <View style={{ padding: 22, width: "100%", alignItems: "center" }}>
                 <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 10, alignSelf: "stretch" }}>
-                  <T display w={700} size={19}>اعرضه على الكاشير</T>
+                  <T display w={700} size={19}>اعرضه على الموظف</T>
                   <TimerRing left={left} />
                 </View>
                 <View accessibilityLabel="رمز QR" style={{ width: "100%", maxWidth: 220, aspectRatio: 1, backgroundColor: "#fff", borderRadius: 18, padding: 8 }}>
@@ -286,7 +291,7 @@ function CardView({ initial, history, autoQr }: { initial: Summary; history: His
         {s.offer && (
           <Animated.View entering={FadeIn.duration(300)} exiting={FadeOut} style={{
             marginTop: 16, overflow: "hidden", borderRadius: 24, padding: 20, paddingEnd: 84, gap: 4,
-            backgroundImage: c.hero, boxShadow: `${c.shadow}, 0px 0px 0px 1px ${c.dockStroke}`,
+            backgroundImage: c.gift, boxShadow: `${c.shadow}, 0px 0px 0px 1px ${c.dockStroke}`,
           } as ViewStyle}>
             <Shine />
             <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
@@ -312,7 +317,7 @@ function CardView({ initial, history, autoQr }: { initial: Summary; history: His
                     <Swing><Thumb bg={c.goldSoft}><GiftIcon size={30} color={c.gold} /></Thumb></Swing>
                     <View style={{ flex: 1 }}>
                       <RowTitle>{r.text}</RowTitle>
-                      <T size={13} tone="ink2">اطلبها من الكاشير · لغاية {fmtDate(r.expiresAt, true)}</T>
+                      <T size={13} tone="ink2">اطلبها من الموظف · لغاية {fmtDate(r.expiresAt, true)}</T>
                     </View>
                   </MRow>
                 </Animated.View>
@@ -328,9 +333,9 @@ function CardView({ initial, history, autoQr }: { initial: Summary; history: His
           <Animated.View key="info" entering={upIn} style={{ marginTop: 12 }}>
             <Card style={{ gap: 6 }}>
               {([
-                [<QrIcon key="a" size={22} color={c.brandText} />, "اعرض البطاقة عند الدفع", "اسحب الزر حتى يطلع الرمز، والكاشير يمسحه."],
+                [<QrIcon key="a" size={22} color={c.brandText} />, "اعرض البطاقة عند الدفع", "اسحب الزر حتى يطلع الرمز، والموظف يمسحه."],
                 [<StampIcon key="b" size={22} color={c.brandText} />, "تاخذ ختم بكل زيارة", `كل ${s.stampsRequired} أختام تطلعلك ${s.rewardText}.`],
-                [<GiftIcon key="c" size={22} color={c.brandText} />, "استلم هديتك", "المكافأة تظهر هنا، واطلبها من الكاشير بزيارتك الجاية."],
+                [<GiftIcon key="c" size={22} color={c.brandText} />, "استلم هديتك", "المكافأة تظهر هنا، واطلبها من الموظف بزيارتك الجاية."],
               ] as const).map(([ic, t, d], i) => (
                 <Animated.View key={i} entering={slideIn(i, 20, 60)} style={{ flexDirection: "row", gap: 14, alignItems: "center", paddingVertical: 10 }}>
                   <View style={{ width: 42, height: 42, borderRadius: 14, backgroundColor: c.brandTint, alignItems: "center", justifyContent: "center" }}>{ic}</View>
@@ -351,7 +356,9 @@ function CardView({ initial, history, autoQr }: { initial: Summary; history: His
                 {history.map((h, i) => (
                   <Item key={h.id} i={i} style={{ opacity: h.voided ? 0.5 : 1 }}>
                     <View style={{ flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: c.paper, borderRadius: 18, padding: 14, boxShadow: `${c.shadowSm}, 0px 0px 0px 1px ${c.lineSoft}` } as ViewStyle}>
-                      <T size={22} lh={1.3}>{KIND[h.kind]?.[1] ?? "•"}</T>
+                      <View style={{ width: 38, height: 38, borderRadius: 12, backgroundColor: c.brandTint, alignItems: "center", justifyContent: "center" }}>
+                        {KIND[h.kind]?.[1] === "stamp" ? <StampIcon size={20} color={c.brandText} /> : <PrizeIcon icon={KIND[h.kind]?.[1]} size={20} color={c.brandText} />}
+                      </View>
                       <View style={{ flex: 1, flexDirection: "row", alignItems: "center", flexWrap: "wrap" }}>
                         <T style={{ textDecorationLine: h.voided ? "line-through" : "none" }}>
                           {KIND[h.kind]?.[0] ?? h.kind}
@@ -372,27 +379,7 @@ function CardView({ initial, history, autoQr }: { initial: Summary; history: His
         )}
       </Screen>
 
-      <Sheet open={!!won} onClose={() => setWon(null)}>
-        <View style={{ alignItems: "center", gap: 12, paddingBottom: 8 }}>
-          <WonGift />
-          <T display w={700} size={28} lh={1.25} align="center">مبروك!</T>
-          {won?.title ? (
-            <T tone="ink2" align="center">حصلت على <T w={700}>{won.title}</T>. اطلبها من الكاشير هسه أو بزيارتك الجاية.</T>
-          ) : null}
-          {won?.newCard && (
-            <Animated.View entering={upIn500} style={{ alignSelf: "stretch", flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: c.goldSoft, borderRadius: 18, padding: 14 }}>
-              <T size={28} lh={1.3}>🃏</T>
-              <View style={{ flex: 1 }}>
-                <T w={700}>كملت البطاقة!</T>
-                <T size={13} tone="ink2">انفتحتلك {won.newCard}{s.cardsDone > 0 ? ` · خلصت ${toAr(s.cardsDone)} ${s.cardsDone === 1 ? "بطاقة" : "بطاقات"} لحد هسه` : ""}</T>
-              </View>
-            </Animated.View>
-          )}
-          <Btn kind="accent" onPress={() => setWon(null)} style={{ alignSelf: "stretch" }}>تمام 🎉</Btn>
-        </View>
-      </Sheet>
-
-      <Confetti fire={party} colors={[s.merchant.color, "#e5b873", "#c9944a", "#fffcf6"]} />
+      <CompleteMoment won={won} onClose={() => setWon(null)} />
     </View>
   );
 }
@@ -555,16 +542,6 @@ function Swing({ children }: { children: React.ReactNode }) {
   return <Animated.View style={st}>{children}</Animated.View>;
 }
 
-function WonGift() {
-  const s = useSharedValue(0), r = useSharedValue(-30);
-  useEffect(() => {
-    s.value = withSequence(withTiming(1.25, { duration: 350 }), withTiming(1, { duration: 350 }));
-    r.value = withSequence(withTiming(10, { duration: 350 }), withTiming(0, { duration: 350 }));
-  }, [s, r]);
-  const st = useAnimatedStyle(() => ({ transform: [{ scale: s.value }, { rotate: `${r.value}deg` }] }));
-  return <Animated.View style={st}><T size={76} lh={1.1}>🎁</T></Animated.View>;
-}
-
 function GiftNote({ n, onDone }: { n: number; onDone: () => void }) {
   const { c } = useTheme();
   useEffect(() => {
@@ -576,7 +553,7 @@ function GiftNote({ n, onDone }: { n: number; onDone: () => void }) {
       zIndex: 5, alignSelf: "center", marginBottom: 12, paddingVertical: 8, paddingHorizontal: 14, borderRadius: 999, backgroundColor: c.gold,
       boxShadow: "0px 10px 24px -10px rgba(230,176,74,0.9), 0px 0px 0px 3px rgba(255,255,255,0.6)",
     } as ViewStyle}>
-      <T size={13.5} w={700} color="#2b1d07" lh={1.4}>🎁 +{n === 1 ? "ختم" : `${toAr(n)} أختام`} هدية من العرض</T>
+      <T size={13.5} w={700} color="#2b1d07" lh={1.4}>+{n === 1 ? "ختم" : `${toAr(n)} أختام`} هدية من العرض</T>
     </Animated.View>
   );
 }
@@ -698,10 +675,6 @@ const qrIn = () => {
 const upIn = () => {
   "worklet";
   return { initialValues: { opacity: 0, transform: [{ translateY: 10 }] }, animations: { opacity: withTiming(1, { duration: 250 }), transform: [{ translateY: withSpring(0, { stiffness: 300, damping: 26 }) }] } };
-};
-const upIn500 = () => {
-  "worklet";
-  return { initialValues: { opacity: 0, transform: [{ translateY: 14 }] }, animations: { opacity: withDelay(500, withTiming(1, { duration: 250 })), transform: [{ translateY: withDelay(500, withSpring(0)) }] } };
 };
 const bumpIn = () => {
   "worklet";

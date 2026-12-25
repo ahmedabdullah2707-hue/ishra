@@ -107,7 +107,7 @@ function MerchantView({ m, loggedIn }: { m: Merchant; loggedIn: boolean }) {
         <T display w={700} size={19} lh={1.3} style={{ marginTop: 26, marginBottom: 12 }}>كيف تجمع الأختام</T>
         <Card style={{ gap: 6 }}>
           {([
-            [<QrIcon key="1" size={22} color={c.brandText} />, "اعرض بطاقتك عند الدفع", "الكاشير يمسح الرمز من موبايلك، أو تقول له رقمك."],
+            [<QrIcon key="1" size={22} color={c.brandText} />, "اعرض بطاقتك عند الدفع", "الموظف يمسح الرمز من موبايلك، أو تقول له رقمك."],
             [<StampIcon key="2" size={22} color={c.brandText} />, "ختم بكل زيارة", `تحتاج ${required} أختام حتى تكمل البطاقة.`],
             [<GiftIcon key="3" size={22} color={c.brandText} />, "استلم المكافأة", `${m.reward_text} عليك بالزيارة الجاية.`],
           ] as const).map(([ic, t, dd], i) => (
