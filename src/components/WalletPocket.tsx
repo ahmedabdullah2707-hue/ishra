@@ -5,10 +5,10 @@
 import { useEffect, useState } from "react";
 import { View, type ViewStyle } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue, withDelay, withTiming } from "react-native-reanimated";
-import Svg, { Circle, Defs, LinearGradient, Path, Stop } from "react-native-svg";
+import Svg, { Circle, ClipPath, Defs, G, LinearGradient, Path, Stop } from "react-native-svg";
 import { ARRIVE, DUR, EASE } from "@/theme/motion";
 import { useTheme } from "@/theme/theme";
-import { T } from "./T";
+import { BTN, CARDS, GIFT, STRAP, WALLET } from "./aumi/paths";
 import { Press } from "./ui";
 
 /** المحفظة أعرض من البطاقات شوية حتى تبين محتويتها */
@@ -17,11 +17,13 @@ const OUT = 7;
 const DIP = 9;
 const R = 26;
 const TAB_W = 96, TAB_H = 54;
+/** حجم الشعار المحفور */
+const ART = 96;
 
 /** لون الجلد: بترولي دائماً (لون محفظة الشعار)، وبالليل أفتح درجة حتى ينفصل عن الصفحة */
 const SKIN = {
-  light: { top: "#22596a", bottom: "#163a44", back: "#0f2f39", tab: "#1b4a57", line: "rgba(246,242,234,0.34)" },
-  dark: { top: "#2f6b79", bottom: "#1f4c58", back: "#183c46", tab: "#2a616e", line: "rgba(246,242,234,0.32)" },
+  light: { top: "#22596a", bottom: "#163a44", back: "#0f2f39", tab: "#1b4a57", line: "rgba(246,242,234,0.34)", dent: ["#0d2c36", "#173f4c"], deep: "rgba(2,14,19,0.75)", rim: "rgba(214,238,243,0.34)", raised: "#1d4f5e" },
+  dark: { top: "#2f6b79", bottom: "#1f4c58", back: "#183c46", tab: "#2a616e", line: "rgba(246,242,234,0.32)", dent: ["#153d49", "#21515f"], deep: "rgba(3,18,24,0.7)", rim: "rgba(214,238,243,0.36)", raised: "#285f6c" },
 };
 
 const edge = (w: number, y: number, x: number) => `C${x + (w - 2 * x) * 0.3} ${y} ${w * 0.34} ${y + DIP} ${w / 2} ${y + DIP}S${x + (w - 2 * x) * 0.7} ${y} ${w - x}`;
@@ -55,16 +57,53 @@ export function WalletPocket({ on, top, height, onOpen }: { on: boolean; top: nu
                 </Defs>
                 <Path d={body} fill="url(#skin)" />
                 <Path d={stitch} fill="none" stroke={s.line} strokeWidth={1.4} strokeDasharray="7 6" strokeLinecap="round" />
+                <Engraved x={w / 2} y={ty + TAB_H / 2} size={ART} skin={s} />
                 <Path d={`${tab}Z`} fill={s.tab} />
                 <Path d={tab} fill="none" stroke="rgba(246,242,234,0.5)" strokeWidth={2} />
                 <Circle cx={w - TAB_W + 30} cy={ty + TAB_H / 2} r={12} fill="#f29a7c" />
                 <Circle cx={w - TAB_W + 30} cy={ty + TAB_H / 2} r={6.5} fill="none" stroke="rgba(120,48,28,0.35)" strokeWidth={1.5} />
               </Svg>
             )}
-            <T size={15} w={700} color="#f6f2ea" align="center" style={{ marginTop: 12, marginRight: TAB_W - 20 }}>افتح المحفظة</T>
           </View>
         </Press>
       </Animated.View>
     </>
+  );
+}
+
+const MARK_SHAPES = [...CARDS, WALLET, STRAP];
+/**
+ * الشعار مضغوط بالجلد: قاع أغمق، ظل تحت الحافة العليا، وخيط ضوء على الحافة السفلى (الضوء من فوق).
+ * بدون فلاتر SVG حتى يطلع نفس الشي بالآيفون والأندرويد والمتصفح.
+ */
+function Engraved({ x, y, size, skin }: { x: number; y: number; size: number; skin: (typeof SKIN)["light"] }) {
+  const k = size / 722; // لوحة الشعار 722×722 تبدي من (270، 258)
+  const px = 1 / k; // بكسل واحد بوحدات الشعار
+  const gift = `translate(${GIFT.x} ${GIFT.y}) rotate(${GIFT.rotate})`;
+  return (
+    <G transform={`translate(${x - size / 2 - 270 * k} ${y - size / 2 - 258 * k}) scale(${k})`}>
+      <Defs>
+        <LinearGradient id="dent" gradientUnits="userSpaceOnUse" x1="0" y1="270" x2="0" y2="971"><Stop offset="0" stopColor={skin.dent[0]} /><Stop offset="1" stopColor={skin.dent[1]} /></LinearGradient>
+        {MARK_SHAPES.map((d, i) => <ClipPath key={i} id={`dent${i}`}><Path d={d} /></ClipPath>)}
+      </Defs>
+      {MARK_SHAPES.map((d, i) => (
+        <G key={i}>
+          <Path d={d} fill={skin.rim} transform={`translate(0 ${1.3 * px})`} />
+          <Path d={d} fill="url(#dent)" />
+          <G clipPath={`url(#dent${i})`}>
+            <Path d={d} fill="none" stroke={skin.deep} strokeWidth={3 * px} transform={`translate(0 ${0.6 * px})`} opacity={0.45} />
+            <Path d={d} fill="none" stroke={skin.deep} strokeWidth={1.6 * px} transform={`translate(0 ${0.5 * px})`} />
+          </G>
+          <Path d={d} fill="none" stroke={skin.rim} strokeWidth={0.5 * px} opacity={0.5} />
+        </G>
+      ))}
+      {/* الهدية والطبّاگة بقوا بمستوى الجلد وسط الحفر */}
+      <G transform={gift}>
+        <Path d={GIFT.lid} fill={skin.raised} />
+        <Path d={GIFT.box} fill={skin.raised} />
+        <Path d={GIFT.bow} fill="none" stroke={skin.raised} strokeWidth={13} strokeLinejoin="round" />
+      </G>
+      <Circle cx={BTN.x} cy={BTN.y} r={BTN.r} fill={skin.raised} />
+    </G>
   );
 }
