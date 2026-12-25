@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>AUMI Card</title>
+    <meta name="description" content="كل بطاقات الولاء لمحلاتك المفضلة بمكان واحد" />
+    <meta name="theme-color" content="#f6f2ea" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="AUMI Card" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <style>
+      html, body { height: 100%; margin: 0; background: #f6f2ea; }
+      html.dark, html.dark body { background: #12292f; }
+      body { overflow: hidden; overscroll-behavior-y: none; -webkit-tap-highlight-color: transparent; }
+      #root { display: flex; height: 100%; max-width: 480px; margin: 0 auto; }
+    </style>
+    <!-- لون الصفحة قبل ما يتحمل التطبيق، حتى ما تومض أبيض بالليل -->
+    <script>
+      try {
+        var m = localStorage.getItem("lp_theme") || "system";
+        if (m === "dark" || m === "glass" || m === "olive" || (m === "system" && matchMedia("(prefers-color-scheme: dark)").matches)) {
+          document.documentElement.classList.add("dark");
+          document.querySelector('meta[name="theme-color"]').content = "#12292f";
+        }
+      } catch (e) {}
+    </script>
+  <link rel="icon" href="/favicon.ico"/></head>
+  <body>
+    <noscript>فعّل JavaScript بالمتصفح حتى يشتغل التطبيق.</noscript>
+    <div id="root"></div>
+  <script src="/_expo/static/js/web/__expo-metro-runtime-6e3724ee93cf01d4fc4eda69f1d718fc.js" defer></script><script src="/_expo/static/js/web/__common-7911c18103959cf921bdde1f45a17285.js" defer></script><script src="/_expo/static/js/web/entry-b1566f859766f77f20ae6313e1c4ef05.js" defer></script>
+</body>
+</html>
