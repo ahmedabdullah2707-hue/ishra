@@ -6,6 +6,7 @@ import Animated, { interpolate, useAnimatedStyle, useSharedValue, withDelay, wit
 import { scheduleOnRN } from "react-native-worklets";
 import { flight, useFlight, type Flight } from "@/lib/flight";
 import { DUR, EASE, MOVE } from "@/theme/motion";
+import { walletNote } from "@/lib/wallet-store";
 import { useTheme } from "@/theme/theme";
 import { Dots } from "./Hero";
 import { LoyaltyCard, splitBg } from "./LoyaltyCard";
@@ -91,7 +92,7 @@ function Fly({ f }: { f: Flight }) {
         <Animated.View style={[{ position: "absolute", top: 0, left: 0, right: 0, direction: "rtl" } as ViewStyle, inner]}>
           <LoyaltyCard
             still name={f.card.merchant.name} color={f.card.merchant.color} logoText={f.card.merchant.logoText} stamps={f.card.stamps} stampsRequired={f.card.stampsRequired}
-            rewardText={f.card.rewardText} rewardsCount={f.card.rewards} subtitle={f.card.offer ? "عندك عرض خاص" : undefined} look={look}
+            rewardText={f.card.rewardText} rewardsCount={f.card.rewards} subtitle={walletNote(f.card, f.peek)} look={look}
           />
         </Animated.View>
         {f.face != null && <Animated.View style={[{ position: "absolute", top: 0, left: 0, width: f.from.w, direction: "rtl" } as ViewStyle, face]}>{f.face}</Animated.View>}

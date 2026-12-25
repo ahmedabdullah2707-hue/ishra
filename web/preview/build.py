@@ -4,14 +4,15 @@ src,out=map(pathlib.Path,sys.argv[1:3]);here=pathlib.Path(__file__).parent
 shutil.rmtree(out,ignore_errors=True);(out/'js').mkdir(parents=True);(out/'a').mkdir()
 ren={}
 for f in sorted((src/'_expo/static/js/web').glob('*.js')):
-    ren['/_expo/static/js/web/'+f.name]='js/'+re.sub(r'[^\w.-]','',f.name)
+    ren['/_expo/static/js/web/'+f.name]='js/'+(re.sub(r'\W','',f.name.rsplit('-',1)[0]) or 'x')+'.js'
 for f in sorted((src/'assets').rglob('*')):
     if not f.is_file():continue
     p='/'+str(f.relative_to(src))
     if f.suffix=='.m4a':
-        n='a/'+f.name[:-4]+'.mp3';subprocess.run(['ffmpeg','-v','error','-y','-i',f,'-b:a','128k',out/n],check=True)
+        n='a/'+f.name.split('.')[0]+'.mp3';subprocess.run(['ffmpeg','-v','error','-y','-i',f,'-b:a','128k',out/n],check=True)
+    elif 'expo-router' in p or re.search('100Thin|200Extra|900Black',p):continue  # ما تنطلب بالتجربة
     else:
-        n='a/'+re.sub(r'[^\w.-]','',f.name);shutil.copy(f,out/n)
+        n='a/'+f.name.split('.')[0]+f.suffix;shutil.copy(f,out/n)
     ren[p]=n
 for k,v in list(ren.items()):
     if not k.startswith('/_expo'):continue

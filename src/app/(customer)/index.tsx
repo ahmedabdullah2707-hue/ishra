@@ -3,9 +3,9 @@ import { router, useFocusEffect } from "expo-router";
 import * as Haptics from "expo-haptics";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AppState, Platform, RefreshControl, View, type ViewStyle } from "react-native";
-import Animated, { FadeOut, LinearTransition, useReducedMotion } from "react-native-reanimated";
+import Animated, { LinearTransition, useReducedMotion } from "react-native-reanimated";
 import { GiftArt, SkyHeader } from "@/components/Art";
-import { ArrowIcon, GridIcon, LayersIcon, QrIcon } from "@/components/Icons";
+import { ArrowIcon, QrIcon, WalletIcon } from "@/components/Icons";
 import { AumiMark } from "@/components/aumi/Mark";
 import { Logo } from "@/components/Logo";
 import { LoyaltyCard } from "@/components/LoyaltyCard";
@@ -15,12 +15,13 @@ import { T } from "@/components/T";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Item, Press, Screen, Skel, useToast } from "@/components/ui";
 import { VEIL } from "@/components/CardFlight";
+import { WalletPocket } from "@/components/WalletPocket";
 import { api } from "@/lib/api";
 import { prefetchCard } from "@/lib/card-data";
 import { flight, measure, useFlight } from "@/lib/flight";
 import { setToken } from "@/lib/session";
 import type { Note, WalletCard } from "@/lib/types";
-import { wallet } from "@/lib/wallet-store";
+import { wallet, walletNote } from "@/lib/wallet-store";
 import { useTheme } from "@/theme/theme";
 import { DUR, EASE, enter } from "@/theme/motion";
 
@@ -90,7 +91,8 @@ export default function HomeScreen() {
   const name = me.name;
   const ready = cards.reduce((n, x) => n + x.rewards, 0);
   const nearest = [...cards].filter((x) => x.rewards === 0).sort((a, b) => a.stampsRequired - a.stamps - (b.stampsRequired - b.stamps))[0];
-  const useStack = stacked && cards.length > 2;
+  const useStack = stacked && cards.length > 1;
+  const lastH = heights[cards[cards.length - 1]?.id] ?? CARD_H;
 
   async function open(id: string) {
     if (flight.get()) return; // ضغطتين ورا بعض كانت تفتح الصفحة مرتين
@@ -101,8 +103,8 @@ export default function HomeScreen() {
     const from = reduced ? null : await measure(slots.current[id]);
     if (!from) return go();
     // بالرصة يبين من البطاقة رأسها بس، فالرحلة تبدي من الجزء اللي يبين
-    const peek = useStack && i < cards.length - 1;
-    flight.open(cards[i], peek ? { ...from, h: PEEK } : from, peek);
+    const peek = useStack;
+    flight.open(cards[i], peek ? { ...from, h: i === cards.length - 1 ? PEEK - LIP / 2 : PEEK } : from, peek);
     setTimeout(go, VEIL);
   }
 
@@ -155,13 +157,14 @@ export default function HomeScreen() {
           <T display size={19} lh={1.3}>
             بطاقاتي {cards.length > 0 && <T size={13} w={500} tone="ink2">({cards.length})</T>}
           </T>
-          {cards.length > 2 && (
-            <Press onPress={() => setStacked(!stacked)} scale={0.9} accessibilityLabel={useStack ? "فرش البطاقات" : "رص البطاقات"} style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-              <Animated.View key={String(useStack)} exiting={FadeOut.duration(120)} style={enter.scale()}>
-                {useStack ? <GridIcon size={18} color={c.brandText} /> : <LayersIcon size={18} color={c.brandText} />}
-              </Animated.View>
-              <T size={13} w={600} color={c.brandText}>{useStack ? "فرش" : "رص"}</T>
-            </Press>
+          {/* الفتح من الجيب نفسه، وهنا بس الإرجاع */}
+          {cards.length > 1 && !useStack && (
+            <Animated.View style={enter.fade(120)}>
+              <Press onPress={() => setStacked(true)} scale={0.9} style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+                <WalletIcon size={18} color={c.brandText} />
+                <T size={13} w={600} color={c.brandText}>رجّعها للمحفظة</T>
+              </Press>
+            </Animated.View>
           )}
         </View>
 
@@ -172,8 +175,8 @@ export default function HomeScreen() {
             <Item i={2}><T tone="ink2" align="center">امسح رمز المحل، أو قول للموظف رقم هاتفك.</T></Item>
           </View>
         ) : (
-          <View>
-            {/* margin-top: 8 بالموقع ينطوي ويا هامش العنوان (12) */}
+          <View style={{ zIndex: 0, paddingBottom: useStack ? BELOW : 0 }}>
+            {cards.length > 1 && <WalletPocket on={useStack} top={cards.length * PEEK - LIP} height={Math.max(140, lastH - PEEK + BELOW + LIP)} onOpen={() => setStacked(false)} />}
             {cards.map((x, i) => (
               <Slot
                 key={x.id} i={i} stacked={useStack}
@@ -186,7 +189,7 @@ export default function HomeScreen() {
                   <LoyaltyCard
                     name={x.merchant.name} color={x.merchant.color} logoText={x.merchant.logoText}
                     stamps={x.stamps} stampsRequired={x.stampsRequired} rewardText={x.rewardText} rewardsCount={x.rewards}
-                    subtitle={x.offer ? "عندك عرض خاص" : undefined} look={x.look}
+                    subtitle={walletNote(x, useStack)} look={x.look}
                   />
                 </Press>
               </Slot>
@@ -222,6 +225,10 @@ function Strip({ gift, art, title, text, onPress }: { gift?: boolean; art: React
 
 /** كم يبين من كل بطاقة بالرصة: الشعار والاسم والسطر اللي تحته بس، بدون الأختام وخط التذكرة وثقوبها */
 const PEEK = 78;
+/** كم تطلع حافة الجيب على آخر بطاقة، حتى ما تبين رؤوس الأختام من النزلة */
+const LIP = 11;
+/** كم ينزل الجيب تحت آخر بطاقة */
+const BELOW = 16;
 /** طول البطاقة قبل ما تنقاس (البطاقة العادية بعرض الآيفون) */
 const CARD_H = 228;
 
