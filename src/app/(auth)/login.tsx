@@ -9,7 +9,7 @@ import { ArrowIcon, PhoneIcon, ShieldIcon, UserIcon } from "@/components/Icons";
 import { T } from "@/components/T";
 import { Alert, Btn, Card, IconBtn, Input, Screen, useToast } from "@/components/ui";
 import { api } from "@/lib/api";
-import { setToken } from "@/lib/session";
+import { saveCustomer } from "@/lib/session";
 import { alpha } from "@/lib/color";
 import { useTheme } from "@/theme/theme";
 
@@ -70,7 +70,7 @@ export default function Login() {
       setCode("");
       return fail(r.error);
     }
-    if (r.data.token) await setToken("customer", r.data.token);
+    await saveCustomer(r.data.token);
     if (r.data.needsName) go("name");
     else finish();
   }

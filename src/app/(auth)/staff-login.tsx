@@ -8,7 +8,7 @@ import { ArrowIcon, ShieldIcon, StampIcon } from "@/components/Icons";
 import { T } from "@/components/T";
 import { Alert, Btn, Card, Field, IconBtn, Input, Screen } from "@/components/ui";
 import { api } from "@/lib/api";
-import { setToken } from "@/lib/session";
+import { saveStaff } from "@/lib/session";
 import { useTheme } from "@/theme/theme";
 
 export const BLOCKED = "الحساب غير مفعّل، تواصل مع الإدارة";
@@ -35,7 +35,7 @@ export default function StaffLogin() {
       // المحل موقوف: رسالة محايدة بلا أي كلام عن اشتراك أو دفع (شرط App Store)
       return setError(r.status === 402 ? BLOCKED : r.error);
     }
-    if (r.data.token) await setToken("staff", r.data.token);
+    await saveStaff(r.data.role, r.data.token);
     router.replace((r.data.role === "manager" ? "/manager" : "/cashier") as never);
   }
 

@@ -2,7 +2,7 @@
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import Constants from "expo-constants";
-import { Linking, View, type ViewStyle } from "react-native";
+import { Linking, Platform, View, type ViewStyle } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue, withDelay, withSpring, withTiming } from "react-native-reanimated";
 import { HeroGreen } from "@/components/Hero";
 import { BellIcon, ChevronIcon, EditIcon, GiftIcon, LogoutIcon, ShieldIcon, SparkleIcon, WalletIcon, AlertIcon } from "@/components/Icons";
@@ -226,8 +226,9 @@ function PushSetting() {
   const on = state === "on";
   const hint: Record<PushState, string> = {
     loading: "…",
-    unsupported: "الإشعارات تشتغل بتطبيق الآيفون والأندرويد.",
-    denied: "الإشعارات ممنوعة من إعدادات الموبايل. فعّلها من الإعدادات ← AUMI Card.",
+    unsupported: Platform.OS === "web" ? "هذا المتصفح ما يدعم الإشعارات. جرّب كروم أو سفاري." : "الإشعارات ما تشتغل على هذا الجهاز.",
+    "ios-install": "ضيف التطبيق للشاشة الرئيسية من زر المشاركة بسفاري، وافتحه من هناك وفعّلها.",
+    denied: Platform.OS === "web" ? "الإشعارات ممنوعة بالمتصفح. فعّلها من إعدادات الموقع." : "الإشعارات ممنوعة من إعدادات الموبايل. فعّلها من الإعدادات ← AUMI Card.",
     off: "توصلك العروض والتذكيرات حتى لو التطبيق مسكّر.",
     on: "مفعّلة على هذا الجهاز.",
   };

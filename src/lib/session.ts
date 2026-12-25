@@ -24,6 +24,16 @@ export async function setToken(k: Kind, v: string | null) {
   else await SecureStore.deleteItemAsync(KEY[k]);
 }
 
+/**
+ * بالويب الجلسة كوكي httpOnly يحطها السيرفر (ما يوصلها أي سكربت)، فنحفظ هنا علامة بس «هذا الجهاز داخل».
+ * علامة الموظف بشكل توكن (دور + انتهاء) حتى staffRole يقراها مثل الموبايل. السيرفر يتحقق من الكوكي، مو من العلامة.
+ */
+const WEB = Platform.OS === "web";
+const STAFF_HOURS = 14; // نفس عمر جلسة الموظف بالسيرفر
+export const saveCustomer = (token?: string) => (WEB ? setToken("customer", "web") : token ? setToken("customer", token) : undefined);
+export const saveStaff = (role: "cashier" | "manager", token?: string) =>
+  WEB ? setToken("staff", `web.${btoa(JSON.stringify({ role, exp: Math.floor(Date.now() / 1000) + STAFF_HOURS * 3600 }))}.`) : token ? setToken("staff", token) : undefined;
+
 /** دور الموظف المحفوظ (كاشير/مدير) حتى نفتح الشاشة الصحيحة */
 export async function staffRole(): Promise<"cashier" | "manager" | null> {
   const t = await getToken("staff");

@@ -1,10 +1,13 @@
 import { Redirect } from "expo-router";
 import { useEffect, useState } from "react";
-import { View } from "react-native";
+import { Platform, View } from "react-native";
 import { LAUNCH } from "@/components/aumi/Intro";
 import { launchCover, onboarding, takeColdStart } from "@/lib/launch";
-import { getToken, staffRole } from "@/lib/session";
+import { getToken, saveCustomer, staffRole } from "@/lib/session";
+import { api } from "@/lib/api";
 import { useTheme } from "@/theme/theme";
+
+const CHECKED = "aumi_cookie_checked";
 
 /** البوابة: زبون مسجّل → الرئيسية، موظف → شاشته، غيرهم → الترحيب.
  *  أول فتحة للتطبيق: الافتتاحية الكاملة للجديد، والقصيرة للي مستعمله قبل. */
@@ -13,7 +16,13 @@ export default function Gate() {
   const [to, setTo] = useState<string | null>(null);
   useEffect(() => {
     (async () => {
-      const [customer, role, seen] = await Promise.all([getToken("customer"), staffRole(), onboarding.seen()]);
+      let [customer, role, seen] = await Promise.all([getToken("customer"), staffRole(), onboarding.seen()]);
+      // زبون الموقع القديم: عنده كوكي شغّال بس ماكو علامة. نسأل السيرفر مرة وحدة حتى ما يسجل من جديد
+      if (Platform.OS === "web" && !customer && !role && !localStorage.getItem(CHECKED)) {
+        const r = await api("/api/app/home");
+        if (r.ok) { await saveCustomer(); customer = "web"; }
+        if (r.ok || r.status === 401) localStorage.setItem(CHECKED, "1");
+      }
       const cold = takeColdStart();
       const home = customer ? "/(customer)" : role === "manager" ? "/manager" : role === "cashier" ? "/cashier" : null;
       if (cold && (home || seen)) launchCover.show();

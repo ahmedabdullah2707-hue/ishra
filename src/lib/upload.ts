@@ -28,9 +28,12 @@ export async function pickAndUpload(w: number, h: number): Promise<{ id: string;
   if (iw < w * 0.75 || ih < h * 0.75) warn = `الصورة صغيرة (${iw}×${ih}) وممكن تطلع مشوشة. الأفضل ${w}×${h} أو أكبر.`;
   else if (Math.abs(iw / ih - w / h) > 0.06) warn = "قياس الصورة مختلف شوية، فقصّينا الأطراف حتى تطابق.";
 
-  const headers: Record<string, string> = { "content-type": "image/jpeg", "x-client": "app" };
-  const t = await getToken("staff");
-  if (t) headers["x-app-staff"] = t;
+  const headers: Record<string, string> = { "content-type": "image/jpeg" };
+  if (Platform.OS !== "web") {
+    headers["x-client"] = "app";
+    const t = await getToken("staff");
+    if (t) headers["x-app-staff"] = t;
+  }
   const r = await fetch(`${API_URL}/api/dashboard/media`, { method: "POST", body: blob, headers });
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(j.error || "ما انرفعت الصورة");

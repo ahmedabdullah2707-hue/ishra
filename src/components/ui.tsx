@@ -141,7 +141,8 @@ export const Input = forwardRef<any, TextInputProps & { ltr?: boolean; sm?: bool
       style={[{
         minHeight: area ? Math.max(90, rows * Math.round((sm ? 15 : 17) * 1.6) + 24 + 3) : sm ? 44 : 54, borderRadius: sm ? 12 : 16, borderWidth: 1.5,
         borderColor: focus ? c.forest700 : c.line, backgroundColor: c.paper,
-        paddingHorizontal: 16, paddingVertical: area ? 12 : 0, fontSize: sm ? 15 : 17, color: c.ink,
+        paddingHorizontal: 16, paddingVertical: area ? 12 : 0, fontSize: sm ? (Platform.OS === "web" ? 16 : 15) : 17, // أقل من 16 يخلي سفاري يكبّر الصفحة
+        color: c.ink,
         fontFamily: "IBMPlexSansArabic_400Regular",
         textAlign: ltr ? "left" : "right", writingDirection: ltr ? "ltr" : "rtl", letterSpacing: ltr ? 0.5 : 0,
         textAlignVertical: area ? "top" : "center",

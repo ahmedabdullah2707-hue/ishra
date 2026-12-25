@@ -7,6 +7,7 @@ import Animated, { Easing, useAnimatedStyle, useSharedValue, withRepeat, withSeq
 import { T } from "./T";
 import { Alert, Btn } from "./ui";
 import { useTheme } from "@/theme/theme";
+import "@/lib/scan-engine";
 
 export function Scanner({ onScan }: { onScan: (text: string) => void }) {
   const { c } = useTheme();
@@ -79,7 +80,7 @@ export function Scanner({ onScan }: { onScan: (text: string) => void }) {
       </View>
       {denied && (
         <>
-          <Alert>ما كدرنا نفتح الكاميرا. اسمح للتطبيق باستخدام الكاميرا من الإعدادات، أو استخدم رقم الهاتف.</Alert>
+          <Alert>ما كدرنا نفتح الكاميرا. اسمح باستخدام الكاميرا من الإعدادات، أو استخدم رقم الهاتف.</Alert>
         </>
       )}
       {perm && !perm.granted && perm.canAskAgain && <Btn kind="secondary" sm onPress={ask}>السماح بالكاميرا</Btn>}

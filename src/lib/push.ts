@@ -9,7 +9,9 @@ import { useCallback, useEffect, useState } from "react";
 import { Platform } from "react-native";
 import { api } from "./api";
 
-export type PushState = "loading" | "unsupported" | "denied" | "off" | "on";
+import { webPush } from "./web-push";
+
+export type PushState = "loading" | "unsupported" | "ios-install" | "denied" | "off" | "on";
 const KEY = "ishra_push_token";
 
 if (Platform.OS !== "web") {
@@ -29,7 +31,7 @@ export function usePush() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    if (Platform.OS === "web") return setState("unsupported");
+    if (Platform.OS === "web") { webPush.status().then(setState, () => setState("unsupported")); return; }
     (async () => {
       const p = await Notifications.getPermissionsAsync();
       const saved = await SecureStore.getItemAsync(KEY);
@@ -41,6 +43,7 @@ export function usePush() {
   const enable = useCallback(async () => {
     setBusy(true);
     try {
+      if (Platform.OS === "web") return setState(await webPush.enable());
       const p = await Notifications.requestPermissionsAsync();
       if (!p.granted) return setState(p.canAskAgain ? "off" : "denied");
       if (Platform.OS === "android") {
@@ -61,6 +64,11 @@ export function usePush() {
 
   const disable = useCallback(async () => {
     setBusy(true);
+    if (Platform.OS === "web") {
+      await webPush.disable().catch(() => {});
+      setState("off");
+      return setBusy(false);
+    }
     const t = await SecureStore.getItemAsync(KEY);
     if (t) await api("/api/push/app", { token: t }, "DELETE");
     await SecureStore.deleteItemAsync(KEY);
@@ -85,7 +93,7 @@ export function useNotificationTaps(open: (url: string) => void) {
 
 /** يشيل تسجيل الجهاز (عند الخروج أو حذف الحساب) */
 export async function forgetPushToken() {
-  if (Platform.OS === "web") return;
+  if (Platform.OS === "web") return webPush.disable();
   const t = await SecureStore.getItemAsync(KEY);
   if (t) await api("/api/push/app", { token: t }, "DELETE");
   await SecureStore.deleteItemAsync(KEY);

@@ -1,21 +1,25 @@
+import { Platform } from "react-native";
 import { API_URL } from "./config";
 import { getToken } from "./session";
 
 type Res<T> = { ok: true; data: T } | { ok: false; error: string; status: number };
 
-/** نفس api() بالموقع، بس يرسل الجلسة بهيدر بدل الكوكي */
+/** نفس api() بالموقع. الموبايل يرسل الجلسة بهيدر، والويب بالكوكي لحالها */
 export async function api<T = Record<string, unknown>>(
   url: string,
   data?: unknown,
   method: "POST" | "PATCH" | "GET" | "DELETE" = data === undefined ? "GET" : "POST",
 ): Promise<Res<T>> {
   try {
-    const [c, s] = await Promise.all([getToken("customer"), getToken("staff")]);
-    const headers: Record<string, string> = { "x-client": "app", accept: "application/json" };
+    const headers: Record<string, string> = { accept: "application/json" };
     if (data !== undefined) headers["content-type"] = "application/json";
-    if (c) headers["x-app-customer"] = c;
-    if (s) headers["x-app-staff"] = s;
-    const res = await fetch(API_URL + url, { method, headers, body: data !== undefined ? JSON.stringify(data) : undefined });
+    if (Platform.OS !== "web") {
+      const [c, s] = await Promise.all([getToken("customer"), getToken("staff")]);
+      headers["x-client"] = "app";
+      if (c) headers["x-app-customer"] = c;
+      if (s) headers["x-app-staff"] = s;
+    }
+    const res = await fetch(API_URL + url, { method, headers, cache: "no-store", body: data !== undefined ? JSON.stringify(data) : undefined });
     const json = await res.json().catch(() => ({}));
     // المحل موقوف: رسالة محايدة بدون أي كلام عن اشتراك أو دفع (شرط App Store)
     if (res.status === 402) return { ok: false, error: "الحساب غير مفعّل، تواصل مع الإدارة", status: 402 };
