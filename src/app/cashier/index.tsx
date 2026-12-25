@@ -9,7 +9,7 @@ import * as Haptics from "expo-haptics";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Modal, Platform, Pressable, View, type ViewStyle } from "react-native";
-import Animated, { FadeOut, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withSpring, withTiming } from "react-native-reanimated";
+import Animated, { FadeOut } from "react-native-reanimated";
 import { CameraIcon, ChartIcon, CheckIcon, GiftIcon, LogoutIcon, PhoneIcon, SparkleIcon, StampIcon, WifiOffIcon } from "@/components/Icons";
 import { LoyaltyCard } from "@/components/LoyaltyCard";
 import { Scanner } from "@/components/Scanner";
@@ -23,6 +23,7 @@ import { GIFT_PREFIX, SOURCE_LABEL, fmtCode } from "@/lib/gift-spec";
 import { staffOut } from "@/lib/session";
 import type { Summary } from "@/lib/types";
 import { useTheme } from "@/theme/theme";
+import { enter } from "@/theme/motion";
 
 type ActivityRow = {
   id: string; kind: "signup_bonus" | "stamp" | "redeem" | "void" | "campaign_bonus"; at: string; staffName: string | null; customer: string;
@@ -319,7 +320,7 @@ function Console({ initial, reload }: { initial: StaffActivity; reload: () => Pr
         </View>
 
         {msg && (
-          <Animated.View key={msg.text} entering={msgIn} exiting={FadeOut} style={{ marginTop: 14 }}>
+          <Animated.View key={msg.text} exiting={FadeOut} style={[enter.down(), { marginTop: 14 }]}>
             <Alert kind={msg.ok ? "ok" : "error"}>{msg.text}</Alert>
           </Animated.View>
         )}
@@ -340,19 +341,19 @@ function Console({ initial, reload }: { initial: StaffActivity; reload: () => Pr
 
             {mode === "qr" && online && (
               scanning ? (
-                <Animated.View key="cam" entering={zoomIn} exiting={FadeOut} style={{ gap: 12 }}>
+                <Animated.View key="cam" exiting={FadeOut} style={[enter.scale(), { gap: 12 }]}>
                   <Scanner key={scanKey} onScan={onScan} />
                   <Btn kind="secondary" onPress={() => setScanning(false)}>إيقاف الكاميرا</Btn>
                 </Animated.View>
               ) : (
-                <Animated.View key="start" entering={zoomIn}>
+                <Animated.View key="start" style={enter.scale()}>
                   <Press onPress={() => { setMsg(null); setScanKey((k) => k + 1); setScanning(true); }} scale={0.97}>
                     <Card style={{ alignItems: "center", gap: 10, paddingVertical: 34, paddingHorizontal: 18 }}>
-                      <Breathe>
+                      
                         <View style={{ width: 84, height: 84, borderRadius: 28, backgroundImage: c.hero, alignItems: "center", justifyContent: "center" } as ViewStyle}>
                           <CameraIcon size={40} color={c.gold2} />
                         </View>
-                      </Breathe>
+                      
                       <T size={18} w={700} align="center">امسح رمز الزبون أو الهدية</T>
                       <T size={13} tone="ink2" align="center">اضغط حتى تشتغل الكاميرا. تطفى لحالها بعد المسح.</T>
                     </Card>
@@ -514,15 +515,6 @@ function Tile({ children }: { children: React.ReactNode }) {
   return <View style={{ backgroundColor: c.paper, borderRadius: 18, padding: 14, boxShadow: `${c.shadowSm}, 0px 0px 0px 1px ${c.lineSoft}` } as ViewStyle}>{children}</View>;
 }
 
-function Breathe({ children }: { children: React.ReactNode }) {
-  const s = useSharedValue(1);
-  useEffect(() => {
-    s.value = withRepeat(withSequence(withTiming(1.06, { duration: 1000 }), withTiming(1, { duration: 1000 })), -1);
-  }, [s]);
-  const st = useAnimatedStyle(() => ({ transform: [{ scale: s.value }] }));
-  return <Animated.View style={st}>{children}</Animated.View>;
-}
-
 /** شاشة النجاح فوق كل شي: صح أو هدية، ويا سطر الأختام الهدية إذا موجود */
 function Success({ s, onClose }: { s: { text: string; gift: boolean; sub?: string } | null; onClose: () => void }) {
   const { c } = useTheme();
@@ -531,12 +523,12 @@ function Success({ s, onClose }: { s: { text: string; gift: boolean; sub?: strin
       <Pressable onPress={onClose} style={{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(10, 38, 28, 0.55)", backdropFilter: "blur(3px)" } as ViewStyle}>
         {s && (
           <View style={{ alignItems: "center", gap: 12 }}>
-            <Animated.View entering={discIn} style={{ width: 140, height: 140, borderRadius: 70, backgroundColor: c.forest800, alignItems: "center", justifyContent: "center", boxShadow: c.shadowLg } as ViewStyle}>
-              {s.gift ? <Animated.View entering={ZoomDelay}><T size={64} lh={1.2}>🎁</T></Animated.View> : <CheckIcon size={70} color={c.gold2} />}
+            <Animated.View style={[enter.scale(), { width: 140, height: 140, borderRadius: 70, backgroundColor: c.forest800, alignItems: "center", justifyContent: "center", boxShadow: c.shadowLg } as ViewStyle]}>
+              {s.gift ? <Animated.View style={enter.scale(0, 180)}><T size={64} lh={1.2}>🎁</T></Animated.View> : <CheckIcon size={70} color={c.gold2} />}
             </Animated.View>
-            <Animated.View entering={upDelay(250)}><T display w={700} size={22} color="#fff">{s.text}</T></Animated.View>
+            <Animated.View style={enter.up(0, 260)}><T display w={700} size={22} color="#fff">{s.text}</T></Animated.View>
             {s.sub && (
-              <Animated.View entering={subIn} style={{ paddingVertical: 8, paddingHorizontal: 16, borderRadius: 999, backgroundColor: c.gold, boxShadow: "0px 10px 24px -10px rgba(230,176,74,.9)" } as ViewStyle}>
+              <Animated.View style={[enter.up(0, 420), { paddingVertical: 8, paddingHorizontal: 16, borderRadius: 999, backgroundColor: c.gold, boxShadow: "0px 10px 24px -10px rgba(230,176,74,.9)" } as ViewStyle]}>
                 <T size={15} w={700} color="#2b1d07">{s.sub}</T>
               </Animated.View>
             )}
@@ -558,7 +550,7 @@ function GiftPanel({ gift, busy, onGive, onBack }: { gift: GiftInfo; busy: boole
     ["الكود", <T key="c" size={14} w={700} style={{ writingDirection: "ltr" }}>{fmtCode(gift.code)}</T>],
   ];
   return (
-    <Animated.View entering={upDelay(0, 12)} style={{ marginTop: 16, gap: 12 }}>
+    <Animated.View style={[enter.up(), { marginTop: 16, gap: 12 }]}>
       <View style={{ borderRadius: 26, overflow: "hidden", backgroundColor: c.paper, boxShadow: `${c.shadow}, 0px 0px 0px 1px ${c.lineSoft}` } as ViewStyle}>
         <View style={{ alignItems: "center", gap: 6, paddingTop: 22, paddingHorizontal: 18, paddingBottom: 20, backgroundImage: c.gift, filter: gift.status === "ready" ? undefined : "saturate(0.35)" } as ViewStyle}>
           <View style={{ paddingVertical: 5, paddingHorizontal: 12, borderRadius: 999, backgroundColor: st[0] }}>
@@ -593,31 +585,3 @@ function GiftPanel({ gift, busy, onGive, onBack }: { gift: GiftInfo; busy: boole
 }
 
 /* ---------- حركات ---------- */
-const msgIn = () => {
-  "worklet";
-  return { initialValues: { opacity: 0, transform: [{ translateY: -8 }, { scale: 0.98 }] }, animations: { opacity: withTiming(1, { duration: 200 }), transform: [{ translateY: withSpring(0) }, { scale: withSpring(1) }] } };
-};
-const zoomIn = () => {
-  "worklet";
-  return { initialValues: { opacity: 0, transform: [{ scale: 0.96 }] }, animations: { opacity: withTiming(1, { duration: 200 }), transform: [{ scale: withSpring(1, { stiffness: 400, damping: 30 }) }] } };
-};
-const discIn = () => {
-  "worklet";
-  return {
-    initialValues: { transform: [{ scale: 0 }, { rotate: "-60deg" }] },
-    animations: { transform: [{ scale: withSequence(withTiming(1.15, { duration: 300 }), withTiming(1, { duration: 200 })) }, { rotate: withTiming("0deg", { duration: 500 }) }] },
-  };
-};
-const ZoomDelay = () => {
-  "worklet";
-  return { initialValues: { transform: [{ scale: 0 }] }, animations: { transform: [{ scale: withDelay(200, withSpring(1)) }] } };
-};
-const upDelay = (d: number, dy = 10) => () => {
-  "worklet";
-  return { initialValues: { opacity: 0, transform: [{ translateY: dy }] }, animations: { opacity: withDelay(d, withTiming(1, { duration: 250 })), transform: [{ translateY: withDelay(d, withSpring(0)) }] } };
-};
-const subIn = () => {
-  "worklet";
-  const sp = { stiffness: 500, damping: 20 };
-  return { initialValues: { opacity: 0, transform: [{ translateY: 10 }, { scale: 0.9 }] }, animations: { opacity: withDelay(500, withTiming(1, { duration: 200 })), transform: [{ translateY: withDelay(500, withSpring(0, sp)) }, { scale: withDelay(500, withSpring(1, sp)) }] } };
-};

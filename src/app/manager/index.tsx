@@ -2,7 +2,7 @@
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { View, type ViewStyle } from "react-native";
-import Animated, { useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withSpring, withTiming } from "react-native-reanimated";
+import Animated from "react-native-reanimated";
 import { AreaChart, Delta, Funnel, RangeTabs } from "@/components/charts";
 import { DashScreen, dash } from "@/components/DashShell";
 import { CardsIcon, MegaphoneIcon, QrIcon, UsersIcon } from "@/components/Icons";
@@ -13,6 +13,7 @@ import { Card, Item, Press, SecH, Skel } from "@/components/ui";
 import { fmtWeekday } from "@/lib/api";
 import type { Period } from "@/lib/reminder-periods";
 import { useTheme } from "@/theme/theme";
+import { enter } from "@/theme/motion";
 
 type Home = {
   kpi: { customers: number; new_30: number; open_rewards: number };
@@ -112,15 +113,14 @@ function TodayHero({ greet, date, today, yesterday, week, weekDelta, customers, 
   const dark = mode === "dark";
   const lc = "rgba(232, 243, 245, .84)";
   return (
-    <Animated.View entering={heroIn} style={{
+    <Animated.View style={[enter.up(), {
       overflow: "hidden", borderRadius: 28, padding: 20, gap: 16,
       backgroundImage: c.hero,
       boxShadow: dark
         ? "0px 0px 0px 1px rgba(255, 255, 255, .06), 0px 24px 48px -26px rgba(0, 0, 0, .7), inset 0px 1px 0px rgba(255, 255, 255, .08)"
         : "0px 24px 48px -26px rgba(20, 48, 43, .6), inset 0px 1px 0px rgba(255, 255, 255, .1)",
-    } as ViewStyle}>
+    } as ViewStyle]}>
       <Slots opacity={0.12} />
-      <Orb size={260} color="rgba(242, 154, 124, .2)" style={{ top: -150, start: 40 }} dx={[0, -14, 8, 0]} dy={[0, 8, -4, 0]} dur={18000} />
       <View style={{ flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: 10, flexWrap: "wrap" }}>
         <T display w={700} size={22} lh={1.3} color="#fff">{greet}</T>
         <T size={13} color={lc}>{date}</T>
@@ -193,28 +193,8 @@ function VisitsHero({ daily }: { daily: { day: string; visits: number }[] }) {
   );
 }
 
-function Orb({ size, color, style, dx, dy, dur }: { size: number; color: string; style: ViewStyle; dx: number[]; dy: number[]; dur: number }) {
-  const x = useSharedValue(0), y = useSharedValue(0);
-  useEffect(() => {
-    const q = dur / 3;
-    x.value = withRepeat(withSequence(...dx.slice(1).map((v) => withTiming(v, { duration: q }))), -1);
-    y.value = withRepeat(withSequence(...dy.slice(1).map((v) => withTiming(v, { duration: q }))), -1);
-  }, [x, y, dx, dy, dur]);
-  const st = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }, { translateY: y.value }] }));
-  return <Animated.View pointerEvents="none" style={[{ position: "absolute", width: size + 80, height: size + 80, margin: -40, borderRadius: size, backgroundImage: `radial-gradient(closest-side, ${color}, transparent)` } as ViewStyle, style, st]} />;
-}
-
 /** يظهر بانزلاق خفيف (Reveal بالموقع) */
 function Reveal({ children }: { children: React.ReactNode }) {
-  return <Animated.View entering={revealIn}>{children}</Animated.View>;
+  return <Animated.View style={enter.up(1)}>{children}</Animated.View>;
 }
 
-const heroIn = () => {
-  "worklet";
-  const sp = { stiffness: 260, damping: 26 };
-  return { initialValues: { opacity: 0, transform: [{ translateY: 16 }, { scale: 0.98 }] }, animations: { opacity: withTiming(1, { duration: 300 }), transform: [{ translateY: withSpring(0, sp) }, { scale: withSpring(1, sp) }] } };
-};
-const revealIn = () => {
-  "worklet";
-  return { initialValues: { opacity: 0, transform: [{ translateY: 18 }] }, animations: { opacity: withDelay(100, withTiming(1, { duration: 400 })), transform: [{ translateY: withDelay(100, withSpring(0, { stiffness: 200, damping: 24 })) }] } };
-};

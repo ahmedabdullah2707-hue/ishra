@@ -2,7 +2,7 @@
 import { router } from "expo-router";
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { RefreshControl, View, type StyleProp, type ViewStyle } from "react-native";
-import Animated, { useAnimatedScrollHandler, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
+import Animated, { useAnimatedScrollHandler, useSharedValue } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Logo } from "./Logo";
 import { T } from "./T";
@@ -10,6 +10,7 @@ import { Press, StatusScrim } from "./ui";
 import { api } from "@/lib/api";
 import { staffOut } from "@/lib/session";
 import { useTheme } from "@/theme/theme";
+import { enter } from "@/theme/motion";
 
 export type MerchantInfo = { name: string; color: string; logoText: string | null; slug: string };
 const Ctx = createContext<{ m: MerchantInfo | null; reload: () => Promise<void> }>({ m: null, reload: async () => {} });
@@ -72,7 +73,7 @@ export function DashScreen({ title, back, children, refresh, style, bottom = 120
           </View>
         </View>
         {title && (
-          <Animated.View key={title} entering={titleIn} style={{ gap: 2, marginBottom: 14 }}>
+          <Animated.View key={title} style={[enter.up(), { gap: 2, marginBottom: 14 }]}>
             {back && (
               <Press onPress={() => (router.canGoBack() ? router.back() : router.replace(back[0] as never))} scale={0.95} style={{ alignSelf: "flex-start" }}>
                 <T size={13} w={600} color={c.brandText}>→ {back[1]}</T>
@@ -89,7 +90,3 @@ export function DashScreen({ title, back, children, refresh, style, bottom = 120
   );
 }
 
-const titleIn = () => {
-  "worklet";
-  return { initialValues: { opacity: 0, transform: [{ translateY: 6 }] }, animations: { opacity: withTiming(1, { duration: 200 }), transform: [{ translateY: withSpring(0) }] } };
-};

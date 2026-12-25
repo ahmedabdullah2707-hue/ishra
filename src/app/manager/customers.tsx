@@ -2,7 +2,7 @@
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { TextInput, View, type ViewStyle } from "react-native";
-import Animated, { useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withSpring, withTiming } from "react-native-reanimated";
+import Animated, { useAnimatedStyle, useSharedValue, withDelay, withTiming } from "react-native-reanimated";
 import { Gauge } from "@/components/charts";
 import { DashScreen, dash } from "@/components/DashShell";
 import { CrownArt } from "@/components/Art";
@@ -10,6 +10,7 @@ import { GiftIcon, SearchIcon } from "@/components/Icons";
 import { T } from "@/components/T";
 import { Card, Item, Press, SecH, Skel } from "@/components/ui";
 import { useTheme } from "@/theme/theme";
+import { enter } from "@/theme/motion";
 
 type Status = "new" | "active" | "slipping" | "lost";
 type Row = {
@@ -121,7 +122,7 @@ export default function Customers() {
                 const pct = Math.min(100, Math.round((r.stamps / Math.max(1, r.stampsRequired)) * 100));
                 const [col, bg] = tc(TONE[r.status]);
                 return (
-                  <Animated.View key={r.membershipId} entering={riseIn(Math.min(i, 12) * 40)} style={{ flexDirection: "row", gap: 12, alignItems: "flex-start", padding: 14, borderRadius: 20, backgroundColor: c.paper, boxShadow: `${c.shadowSm}, 0px 0px 0px 1px ${c.lineSoft}` } as ViewStyle}>
+                  <Animated.View key={r.membershipId} style={[enter.up(i), { flexDirection: "row", gap: 12, alignItems: "flex-start", padding: 14, borderRadius: 20, backgroundColor: c.paper, boxShadow: `${c.shadowSm}, 0px 0px 0px 1px ${c.lineSoft}` } as ViewStyle]}>
                     <View style={{ width: 42, height: 42, borderRadius: 14, backgroundColor: bg, alignItems: "center", justifyContent: "center" }}>
                       <T size={17} w={700} color={col} lh={1.2}>{(r.name || "ز").trim().charAt(0)}</T>
                     </View>
@@ -184,7 +185,7 @@ function Podium({ top }: { top: { name: string | null; phone: string; visits: nu
             <View key={rank} style={{ flex: 1, alignItems: "center", gap: 3, minWidth: 0 }}>
               <View style={{ width: big ? 64 : 52, height: big ? 64 : 52, borderRadius: 99, backgroundColor: p.pb, alignItems: "center", justifyContent: "center", marginBottom: 4, boxShadow: `0px 0px 0px 3px ${c.paper}, 0px 0px 0px 5px ${p.pc}` } as ViewStyle}>
                 <T size={big ? 24 : 20} w={700} color={p.pc} lh={1.2}>{(t.name || "ز").trim().charAt(0)}</T>
-                {big && <Crown />}
+                {big && <Animated.View style={[enter.down(620), { position: "absolute", top: -20 }]}><CrownArt /></Animated.View>}
               </View>
               <T size={14} w={700} numberOfLines={1} align="center">{t.name || "زبون"}</T>
               <T size={12} tone="ink2">{t.visits} زيارة</T>
@@ -225,17 +226,3 @@ function Block({ h, bg, delay, children }: { h: number; bg: string; delay: numbe
   );
 }
 
-function Crown() {
-  const y = useSharedValue(0), r = useSharedValue(-6);
-  useEffect(() => {
-    y.value = withRepeat(withSequence(withTiming(-3, { duration: 1200 }), withTiming(0, { duration: 1200 })), -1);
-    r.value = withRepeat(withSequence(withTiming(6, { duration: 1200 }), withTiming(-6, { duration: 1200 })), -1);
-  }, [y, r]);
-  const st = useAnimatedStyle(() => ({ transform: [{ translateY: y.value }, { rotate: `${r.value}deg` }] }));
-  return <Animated.View style={[{ position: "absolute", top: -20 }, st]}><CrownArt /></Animated.View>;
-}
-
-const riseIn = (d: number) => () => {
-  "worklet";
-  return { initialValues: { opacity: 0, transform: [{ translateY: 14 }] }, animations: { opacity: withDelay(d, withTiming(1, { duration: 450 })), transform: [{ translateY: withDelay(d, withSpring(0, { stiffness: 200, damping: 24 })) }] } };
-};

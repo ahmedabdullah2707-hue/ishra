@@ -1,13 +1,14 @@
 import { router, Tabs } from "expo-router";
 import { Dock, MANAGER_TABS, STAMP_NOW } from "@/components/Dock";
 import { MerchantProvider } from "@/components/DashShell";
+import { TAB_MOTION } from "@/theme/tabs-motion";
 
 /** لوحة التاجر: ٤ أقسام و«اختم لزبون» بالنص. صفحة البطاقة تنفتح من الرئيسية أو «المزيد» */
 export default function ManagerLayout() {
   return (
     <MerchantProvider>
       <Tabs
-        screenOptions={{ headerShown: false, animation: "fade", sceneStyle: { backgroundColor: "transparent" } }}
+        screenOptions={{ headerShown: false, ...TAB_MOTION, sceneStyle: { backgroundColor: "transparent" } }}
         tabBar={(p) => {
           const open = p.state.routes[p.state.index].name;
           const idx = MANAGER_TABS.findIndex((t) => t.key === open);

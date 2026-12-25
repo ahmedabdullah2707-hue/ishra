@@ -2,16 +2,17 @@
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { RefreshControl, View, type ViewStyle } from "react-native";
-import Animated, { useAnimatedStyle, useSharedValue, withRepeat, withSequence, withSpring, withTiming } from "react-native-reanimated";
+import Animated from "react-native-reanimated";
 import { GiftArt } from "@/components/Art";
 import { HeroGreen } from "@/components/Hero";
 import { ArrowIcon, GiftIcon, SparkleIcon } from "@/components/Icons";
 import { Logo } from "@/components/Logo";
-import { Bar, Kpi, MRow, RowTitle, Shine, Thumb } from "@/components/rows";
+import { Bar, Kpi, MRow, Nudge, RowTitle, Thumb } from "@/components/rows";
 import { CountUp } from "@/components/Stats";
 import { T } from "@/components/T";
 import { Card, Item, Screen, Skel } from "@/components/ui";
 import { api } from "@/lib/api";
+import { enter } from "@/theme/motion";
 import { useTheme } from "@/theme/theme";
 import type { WalletCard } from "@/lib/types";
 
@@ -48,7 +49,7 @@ export default function RewardsScreen() {
             <T size={13} w={600} color={c.gold2}>مكافآتي</T>
             <T display w={700} size={30} lh={1.25} color="#fff" style={{ marginTop: 4, marginBottom: 6 }}>{"كل ما تزور أكثر،\nتكسب أكثر"}</T>
           </View>
-          <Float><GiftArt size={86} ribbon="#f29a7c" /></Float>
+          <Animated.View style={enter.scale(0, 80)}><GiftArt size={86} ribbon="#f29a7c" /></Animated.View>
         </View>
       </HeroGreen>
       <View style={{ marginTop: -36, zIndex: 2, flexDirection: "row", gap: 12 }}>
@@ -69,8 +70,7 @@ export default function RewardsScreen() {
           {rewards.map((r, i) => (
             <Item key={r.id} i={i}>
               <MRow onPress={() => router.push({ pathname: "/rewards/[id]", params: { id: r.id } })} style={{ backgroundImage: c.gift, boxShadow: c.shadow, overflow: "hidden" } as ViewStyle}>
-                <Shine />
-                <Swing><Thumb bg={c.gold2}><GiftIcon size={32} active color={c.forest950} /></Thumb></Swing>
+                {i === 0 ? <Nudge><Thumb bg={c.gold2}><GiftIcon size={32} active color={c.forest950} /></Thumb></Nudge> : <Thumb bg={c.gold2}><GiftIcon size={32} active color={c.forest950} /></Thumb>}
                 <View style={{ flex: 1 }}>
                   <T w={700} color="#fff">{r.reward_text}</T>
                   {r.details && <T size={13} color="rgba(255,255,255,0.8)">{r.details}</T>}
@@ -128,25 +128,3 @@ export default function RewardsScreen() {
   );
 }
 
-/** الهدية تطفر وتطفو */
-function Float({ children }: { children: React.ReactNode }) {
-  const s = useSharedValue(0), r = useSharedValue(-30), y = useSharedValue(0);
-  useEffect(() => {
-    const sp = { stiffness: 400, damping: 14 };
-    s.value = withSpring(1, sp);
-    r.value = withSpring(0, sp);
-    y.value = withRepeat(withSequence(withTiming(-8, { duration: 1500 }), withTiming(0, { duration: 1500 })), -1);
-  }, [s, r, y]);
-  const st = useAnimatedStyle(() => ({ transform: [{ translateY: y.value }, { scale: s.value }, { rotate: `${r.value}deg` }] }));
-  return <Animated.View style={st}>{children}</Animated.View>;
-}
-
-function Swing({ children }: { children: React.ReactNode }) {
-  const r = useSharedValue(0);
-  useEffect(() => {
-    const q = 800 / 3;
-    r.value = withRepeat(withSequence(withTiming(-10, { duration: q }), withTiming(8, { duration: q }), withTiming(0, { duration: q }), withTiming(0, { duration: 2400 })), -1);
-  }, [r]);
-  const st = useAnimatedStyle(() => ({ transform: [{ rotate: `${r.value}deg` }] }));
-  return <Animated.View style={st}>{children}</Animated.View>;
-}

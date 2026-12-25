@@ -10,22 +10,20 @@ import {
 } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, {
-  FadeIn, FadeOut, LinearTransition, runOnJS, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue, withDelay, withSpring, withTiming,
-  ZoomIn, type SharedValue,
+  FadeOut, LinearTransition, runOnJS, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue, withSpring, withTiming, type SharedValue,
 } from "react-native-reanimated";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Circle, Path } from "react-native-svg";
 import { alpha, colorMix } from "@/lib/color";
+import { DUR, EASE, enter, GLIDE, SETTLE, SHEET_IN, SHEET_OUT, soften } from "@/theme/motion";
 import { useTheme } from "@/theme/theme";
 import { ArrowIcon, CheckIcon, SparkleIcon } from "./Icons";
 import { T } from "./T";
 
-const SPRING = { stiffness: 500, damping: 30 };
-
-/* ---------------- زر ينضغط لجوه ويرتد (Pressable بالموقع) ---------------- */
+/* ---------------- زر ينضغط لجوه ويرجع بهدوء (بدون ارتداد) ---------------- */
 const OUTER_KEYS = ["alignSelf", "flex", "flexGrow", "flexShrink", "flexBasis", "width", "margin", "marginTop", "marginBottom", "marginLeft", "marginRight", "marginHorizontal", "marginVertical", "marginStart", "marginEnd"] as const;
 
-export function Press({ children, style, onPress, scale = 0.96, haptic, ...rest }: PressableProps & { style?: StyleProp<ViewStyle>; scale?: number; haptic?: boolean; children?: React.ReactNode }) {
+export function Press({ children, style, onPress, scale = 0.97, haptic, ...rest }: PressableProps & { style?: StyleProp<ViewStyle>; scale?: number; haptic?: boolean; children?: React.ReactNode }) {
   const s = useSharedValue(1);
   const st = useAnimatedStyle(() => ({ transform: [{ scale: s.value }] }));
   // خصائص التموضع لازم تكون على الغلاف الخارجي حتى تشتغل (مثل alignSelf و flex و الهوامش)
@@ -40,11 +38,11 @@ export function Press({ children, style, onPress, scale = 0.96, haptic, ...rest 
     <RNPressable
       {...rest}
       style={outer as ViewStyle}
-      onPressIn={(e) => { s.value = withSpring(scale, SPRING); rest.onPressIn?.(e); }}
-      onPressOut={(e) => { s.value = withSpring(1, SPRING); rest.onPressOut?.(e); }}
+      onPressIn={(e) => { s.value = withTiming(scale, { duration: DUR.tap, easing: EASE.out }); rest.onPressIn?.(e); }}
+      onPressOut={(e) => { s.value = withTiming(1, { duration: DUR.base, easing: EASE.out }); rest.onPressOut?.(e); }}
       onPress={(e) => { if (haptic && Platform.OS !== "web") Haptics.selectionAsync().catch(() => {}); onPress?.(e); }}
     >
-      <Animated.View style={[st, inner as ViewStyle]}>{children}</Animated.View>
+      <Animated.View style={[soften, inner as ViewStyle, st]}>{children}</Animated.View>
     </RNPressable>
   );
 }
@@ -99,7 +97,7 @@ export function Btn({ children, kind = "primary", sm, disabled, loading, onPress
 export function IconBtn({ children, onPress, dark, label, style, badge }: { children: React.ReactNode; onPress?: () => void; dark?: boolean; label?: string; style?: StyleProp<ViewStyle>; badge?: number }) {
   const { c } = useTheme();
   return (
-    <Press onPress={onPress} scale={0.88} accessibilityLabel={label} style={[{
+    <Press onPress={onPress} scale={0.92} accessibilityLabel={label} style={[{
       width: 44, height: 44, borderRadius: 999, alignItems: "center", justifyContent: "center",
       backgroundColor: dark ? "rgba(255,255,255,0.12)" : c.paper,
       boxShadow: dark ? undefined : `${c.shadowSm}, 0px 0px 0px 1px ${c.line}`,
@@ -168,7 +166,7 @@ export function Alert({ kind = "error", children }: { kind?: "error" | "ok" | "w
   const { c } = useTheme();
   const [bg, fg] = kind === "error" ? [c.dangerBg, c.danger] : kind === "ok" ? [c.okBg, c.ok] : [c.warnBg, c.warn];
   return (
-    <Animated.View entering={FadeIn} style={{ borderRadius: 14, paddingVertical: 12, paddingHorizontal: 14, backgroundColor: bg }}>
+    <Animated.View style={[enter.down(), { borderRadius: 14, paddingVertical: 12, paddingHorizontal: 14, backgroundColor: bg }]}>
       <T size={14} color={fg}>{children}</T>
     </Animated.View>
   );
@@ -200,28 +198,30 @@ export function Chips<V extends string | number>({ value, onChange, options, dis
 export function Toggle({ on, onChange }: { on: boolean; onChange: (v: boolean) => void }) {
   const { c } = useTheme();
   const x = useSharedValue(on ? 22 : 0);
-  useEffect(() => { x.value = withSpring(on ? 22 : 0, { stiffness: 700, damping: 30 }); }, [on, x]);
+  useEffect(() => { x.value = withTiming(on ? 22 : 0, { duration: DUR.quick, easing: EASE.move }); }, [on, x]);
   // RTL: البداية يمين، فالمفتاح يتحرك لليسار لما يشتغل (مثل justify-content بالموقع)
-  const st = useAnimatedStyle(() => ({ transform: [{ translateX: Platform.OS === "web" ? -x.value : -x.value }] }));
+  const st = useAnimatedStyle(() => ({ transform: [{ translateX: -x.value }] }));
   return (
     <RNPressable accessibilityRole="switch" accessibilityState={{ checked: on }} onPress={() => { if (Platform.OS !== "web") Haptics.selectionAsync().catch(() => {}); onChange(!on); }}
-      style={{ width: 52, height: 30, borderRadius: 999, padding: 3, backgroundColor: on ? c.forest800 : c.cream2, boxShadow: on ? undefined : `inset 0px 0px 0px 1px ${c.line}`, flexDirection: "row" } as ViewStyle}>
+    >
+      <Animated.View style={[soften, { width: 52, height: 30, borderRadius: 999, padding: 3, backgroundColor: on ? c.forest800 : c.cream2, boxShadow: on ? undefined : `inset 0px 0px 0px 1px ${c.line}`, flexDirection: "row" } as ViewStyle]}>
       <Animated.View style={[{ width: 24, height: 24, borderRadius: 999, backgroundColor: "#fff", boxShadow: "0px 2px 6px rgba(0,0,0,0.25)" } as ViewStyle, st]} />
+      </Animated.View>
     </RNPressable>
   );
 }
 
 /* ---------------- .segmented ---------------- */
-export function Segmented<V extends string>({ value, onChange, options }: { value: V; onChange: (v: V) => void; options: [V, React.ReactNode][] }) {
-  const { c } = useTheme();
+export function Segmented<V extends string>({ value, onChange, options, round }: { value: V; onChange: (v: V) => void; options: [V, React.ReactNode][]; round?: boolean }) {
+  const { c, mode } = useTheme();
   const [w, setW] = useState(0);
   const idx = Math.max(0, options.findIndex(([v]) => v === value));
   const n = options.length;
   const seg = w ? (w - 8 - 4 * (n - 1)) / n : 0;
-  const st = useAnimatedStyle(() => ({ transform: [{ translateX: withSpring(-(idx * (seg + 4)), SPRING) }] }), [idx, seg]);
+  const st = useAnimatedStyle(() => ({ transform: [{ translateX: withTiming(-(idx * (seg + 4)), GLIDE) }] }), [idx, seg]);
   return (
-    <View onLayout={(e) => setW(e.nativeEvent.layout.width)} style={{ flexDirection: "row", backgroundColor: c.cream2, borderRadius: 16, padding: 4, gap: 4 }}>
-      {seg > 0 && <Animated.View style={[{ position: "absolute", top: 4, bottom: 4, start: 4, width: seg, borderRadius: 12, backgroundColor: c.paper, boxShadow: c.shadowSm } as ViewStyle, st]} />}
+    <View onLayout={(e) => setW(e.nativeEvent.layout.width)} style={{ flexDirection: "row", backgroundColor: c.cream2, borderRadius: round ? 999 : 16, padding: 4, gap: 4 }}>
+      {seg > 0 && <Animated.View style={[{ position: "absolute", top: 4, bottom: 4, start: 4, width: seg, borderRadius: round ? 999 : 12, backgroundColor: round && mode === "dark" ? c.cream : c.paper, boxShadow: c.shadowSm } as ViewStyle, st]} />}
       {options.map(([v, label]) => (
         <RNPressable key={v} onPress={() => onChange(v)} style={{ flex: 1, minHeight: 44, borderRadius: 12, alignItems: "center", justifyContent: "center" }}>
           {typeof label === "string" ? <T w={600} color={v === value ? c.ink : c.ink2} align="center">{label}</T> : label}
@@ -231,42 +231,46 @@ export function Segmented<V extends string>({ value, onChange, options }: { valu
   );
 }
 
-/** الورقة ما تعبر مكانها، حتى ما تبين فتحة جوّاها */
-const SHEET = { stiffness: 360, damping: 36, mass: 1, overshootClamping: true };
-
 /* ---------------- .sheet: ورقة سفلية تنسحب لتحت حتى تنغلق ---------------- */
 export function Sheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title?: string; children: React.ReactNode }) {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
   const [mounted, setMounted] = useState(open);
-  const y = useSharedValue(800);
-  const fade = useSharedValue(0);
+  // المسافة = طول الورقة نفسها، حتى سرعتها تبين طبيعية سواء كانت قصيرة أو طويلة
+  const h = useSharedValue(0);
+  const y = useSharedValue(1200);
+  const place = (height: number) => {
+    const first = h.value === 0;
+    h.value = height;
+    if (!first) return;
+    y.value = height;
+    y.value = withTiming(0, SHEET_IN);
+  };
   useEffect(() => {
     if (open) {
       setMounted(true);
-      fade.value = withTiming(1, { duration: 200 });
-      y.value = withSpring(0, SHEET);
+      if (h.value) y.value = withTiming(0, SHEET_IN);
     } else if (mounted) {
-      fade.value = withTiming(0, { duration: 200 });
-      y.value = withSpring(800, SHEET, (f) => { if (f) runOnJS(setMounted)(false); });
+      y.value = withTiming(h.value, SHEET_OUT, (f) => { if (f) { h.value = 0; runOnJS(setMounted)(false); } });
     }
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
   const pan = Gesture.Pan()
     .onChange((e) => { y.value = Math.max(0, y.value + e.changeY * (y.value + e.changeY < 0 ? 0 : 1)); })
     .onEnd((e) => {
       if (y.value > 110 || e.velocityY > 600) runOnJS(onClose)();
-      else y.value = withSpring(0, SHEET);
+      else y.value = withSpring(0, { ...SETTLE, velocity: e.velocityY, overshootClamping: true });
     });
   const sheetSt = useAnimatedStyle(() => ({ transform: [{ translateY: y.value }] }));
-  const scrimSt = useAnimatedStyle(() => ({ opacity: fade.value }));
+  // التعتيم مربوط بمكان الورقة: ينفتح وياها ويروح ويا الإصبع
+  const scrimSt = useAnimatedStyle(() => ({ opacity: h.value ? Math.max(0, 1 - y.value / h.value) : 0 }));
   if (!mounted) return null;
   return (
     <Modal transparent visible animationType="none" onRequestClose={onClose} statusBarTranslucent>
       <Animated.View style={[{ position: "absolute", inset: 0, backgroundColor: "rgba(8,24,29,0.55)" }, scrimSt]}>
         <RNPressable style={{ flex: 1 }} onPress={onClose} />
       </Animated.View>
-      <Animated.View style={[{
-        position: "absolute", left: 0, right: 0, bottom: 0, maxHeight: "88%", backgroundColor: c.paper,
+      <Animated.View onLayout={(e) => place(e.nativeEvent.layout.height)} style={[{
+        position: "absolute", left: 0, right: 0, bottom: 0, maxWidth: 480, marginHorizontal: "auto", maxHeight: "88%", backgroundColor: c.paper,
         borderTopLeftRadius: 28, borderTopRightRadius: 28, boxShadow: "0px -20px 60px -20px rgba(0,0,0,0.35)",
       } as ViewStyle, sheetSt]}>
         <GestureDetector gesture={pan}>
@@ -321,8 +325,8 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
       {children}
       <View pointerEvents="box-none" style={{ position: "absolute", top: 10 + insets.top, left: 14, right: 14, alignItems: "center", gap: 8, zIndex: 80 }}>
         {list.map((t) => (
-          <Animated.View key={t.id} entering={ZoomIn.springify().stiffness(420).damping(34)} exiting={FadeOut.duration(200)} layout={LinearTransition}
-            style={{ maxWidth: 440, width: "100%", flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 12, paddingHorizontal: 14, borderRadius: 18, backgroundColor: t.kind === "error" ? "#6d1d14" : c.forest900, borderWidth: 1, borderColor: c.dockStroke, boxShadow: c.shadowLg } as ViewStyle}>
+          <Animated.View key={t.id} exiting={FadeOut.duration(DUR.exit)} layout={LinearTransition.duration(DUR.base)}
+            style={[enter.down(), { maxWidth: 440, width: "100%", flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 12, paddingHorizontal: 14, borderRadius: 18, backgroundColor: t.kind === "error" ? "#6d1d14" : c.forest900, borderWidth: 1, borderColor: c.dockStroke, boxShadow: c.shadowLg } as ViewStyle]}>
             <View style={{ width: 30, height: 30, borderRadius: 999, backgroundColor: "rgba(255,255,255,0.12)", alignItems: "center", justifyContent: "center" }}>
               {t.kind === "error" ? <T w={700} color="#fff" align="center">!</T> : t.kind === "ok" ? <CheckIcon size={18} color="#fff" /> : <SparkleIcon size={18} color="#fff" />}
             </View>
@@ -352,7 +356,9 @@ export function StatusScrim({ y }: { y: SharedValue<number> }) {
   );
 }
 
-export function Screen({ children, scroll = true, bare, style, refresh, sticky }: { children: React.ReactNode; scroll?: boolean; bare?: boolean; style?: StyleProp<ViewStyle>; refresh?: React.ReactElement; sticky?: boolean }) {
+export function Screen({ children, scroll = true, bare, style, refresh, sticky, still }: { children: React.ReactNode; scroll?: boolean;
+  /** صفحة داخلية بدون الشريط السفلي. بالمتصفح ماكو حركة نظام، فهي تدخل بنفسها */ bare?: boolean;
+  /** الصفحة تدخل بحركة ثانية (البطاقة الطائرة) */ still?: boolean; style?: StyleProp<ViewStyle>; refresh?: React.ReactElement; sticky?: boolean }) {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
   const y = useSharedValue(0);
@@ -363,7 +369,7 @@ export function Screen({ children, scroll = true, bare, style, refresh, sticky }
   const pad = { paddingHorizontal: 18, paddingTop: sticky ? 0 : insets.top, paddingBottom: bare ? 40 + insets.bottom : 76 + 48 + insets.bottom };
   return (
     <ScrollCtx.Provider value={y}>
-      <View style={{ flex: 1, paddingTop: sticky ? insets.top : 0 }}>
+      <Animated.View style={[bare && Platform.OS === "web" && !still ? enter.push() : null, { flex: 1, paddingTop: sticky ? insets.top : 0 }]}>
         {bg}
         {scroll ? (
           <Animated.ScrollView
@@ -376,7 +382,7 @@ export function Screen({ children, scroll = true, bare, style, refresh, sticky }
           <View style={[{ flex: 1 }, pad, style]}>{children}</View>
         )}
         {scroll && !sticky && <StatusScrim y={y} />}
-      </View>
+      </Animated.View>
     </ScrollCtx.Provider>
   );
 }
@@ -384,7 +390,7 @@ export { SafeAreaView };
 
 /* ---------------- الشريط العلوي للصفحات الداخلية (.appbar + PageBar) ---------------- */
 /** العنوان يبين بعد ما تنزل شوية، والخط السفلي يبين ويا التمرير. استخدمها كأول عنصر بـ <Screen sticky> */
-export function PageBar({ title, back, action, dark, alwaysTitle }: { title?: string; back?: string; action?: React.ReactNode; dark?: boolean; alwaysTitle?: boolean }) {
+export function PageBar({ title, back, action, dark, alwaysTitle, onBack }: { title?: string; back?: string; onBack?: () => void; action?: React.ReactNode; dark?: boolean; alwaysTitle?: boolean }) {
   const { c } = useTheme();
   const y = useContext(ScrollCtx);
   const titleSt = useAnimatedStyle(() => {
@@ -399,7 +405,7 @@ export function PageBar({ title, back, action, dark, alwaysTitle }: { title?: st
     }}>
       {/* الخلفية تبين ويا التمرير بس، حتى ما يطلع مستطيل ورا زر الرجوع */}
       {!dark && <Animated.View pointerEvents="none" style={[{ position: "absolute", inset: 0, backgroundColor: alpha(c.cream, 0.94), borderBottomWidth: 1, borderColor: c.line } as ViewStyle, lineSt]} />}
-      <IconBtn dark={dark} label="رجوع" onPress={() => (router.canGoBack() ? router.back() : back && router.replace(back as never))}>
+      <IconBtn dark={dark} label="رجوع" onPress={onBack ?? (() => (router.canGoBack() ? router.back() : back && router.replace(back as never)))}>
         <ArrowIcon back size={22} color={dark ? "#fff" : undefined} />
       </IconBtn>
       <Animated.View style={[{ flex: 1 }, titleSt]}>{title ? <T display size={20} w={700} align="center" lh={1.6} color={dark ? "#fff" : undefined}>{title}</T> : null}</Animated.View>
@@ -409,26 +415,10 @@ export function PageBar({ title, back, action, dark, alwaysTitle }: { title?: st
 }
 
 /* ---------------- دخول متتابع (Stagger/Item) ---------------- */
-function itemIn(i: number) {
-  return () => {
-    "worklet";
-    const d = 50 + i * 60;
-    const sp = { stiffness: 380, damping: 30 };
-    return {
-      initialValues: { opacity: 0, transform: [{ translateY: 18 }, { scale: 0.98 }] },
-      animations: {
-        opacity: withDelay(d, withTiming(1, { duration: 220 })),
-        transform: [{ translateY: withDelay(d, withSpring(0, sp)) }, { scale: withDelay(d, withSpring(1, sp)) }],
-      },
-    };
-  };
-}
 export function Item({ children, i = 0, style }: { children: React.ReactNode; i?: number; style?: StyleProp<ViewStyle> }) {
-  return (
-    <Animated.View entering={itemIn(i)} style={style}>
-      {children}
-    </Animated.View>
-  );
+  // الشفافية على غلاف داخلي، حتى ما تتعارك ويا شفافية الدخول. والباقي (عرض، flex) لازم يبقى على الغلاف الخارجي
+  const { opacity, ...rest } = StyleSheet.flatten(style) ?? {};
+  return <Animated.View style={[enter.up(i, 40), rest]}>{opacity != null ? <View style={{ opacity }}>{children}</View> : children}</Animated.View>;
 }
 
 /* ---------------- .tag و .pill ---------------- */
@@ -442,12 +432,10 @@ export function Tag({ children, kind }: { children: React.ReactNode; kind?: "fla
   );
 }
 
+const PULSE = { animationName: { "0%": { opacity: 1 }, "50%": { opacity: 0.55 }, "100%": { opacity: 1 } }, animationDuration: "1600ms", animationIterationCount: "infinite", animationTimingFunction: "ease-in-out" } as unknown as ViewStyle;
 export function Skel({ h = 16, w = "100%", r = 16, style }: { h?: number; w?: number | `${number}%`; r?: number; style?: StyleProp<ViewStyle> }) {
   const { c } = useTheme();
-  const o = useSharedValue(0.6);
-  useEffect(() => { const t = setInterval(() => { o.value = withTiming(o.value > 0.8 ? 0.6 : 1, { duration: 650 }); }, 650); return () => clearInterval(t); }, [o]);
-  const st = useAnimatedStyle(() => ({ opacity: o.value }));
-  return <Animated.View style={[{ height: h, width: w, borderRadius: r, backgroundColor: c.skelA }, st, style]} />;
+  return <Animated.View style={[{ height: h, width: w, borderRadius: r, backgroundColor: c.skelA }, PULSE, style]} />;
 }
 
 /* ---------------- select.input: حقل يفتح ورقة اختيار ---------------- */
@@ -486,22 +474,7 @@ export function Select<V extends string>({ value, onChange, options, title, plac
 
 /* ---------------- .two-tabs ---------------- */
 export function TwoTabs<V extends string>({ value, onChange, options }: { value: V; onChange: (v: V) => void; options: [V, string][] }) {
-  const { c, mode } = useTheme();
-  return (
-    <View style={{ flexDirection: "row", gap: 4, padding: 4, borderRadius: 999, backgroundColor: c.cream2 }}>
-      {options.map(([v, l]) => {
-        const on = v === value;
-        return (
-          <RNPressable key={v} onPress={() => onChange(v)} style={{
-            flex: 1, paddingVertical: 11, paddingHorizontal: 8, borderRadius: 999, alignItems: "center",
-            backgroundColor: on ? (mode === "dark" ? c.cream : c.paper) : "transparent", boxShadow: on ? c.shadowSm : undefined,
-          } as ViewStyle}>
-            <T size={15} w={600} color={on ? c.ink : c.ink2} lh={1.5}>{l}</T>
-          </RNPressable>
-        );
-      })}
-    </View>
-  );
+  return <Segmented value={value} onChange={onChange} options={options} round />;
 }
 
 /* ---------------- .sec-h عنوان قسم صغير ---------------- */

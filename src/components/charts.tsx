@@ -1,14 +1,14 @@
 /** رسومات لوحة التاجر (نفس charts بالموقع): مؤشر تغيّر، منحنى مساحي يشتغل باللمس، تبديل مدة، قمع، ومؤشر نصف دائري */
 import { useEffect, useMemo, useState } from "react";
 import { View, type ViewStyle } from "react-native";
-import Animated, { Easing, useAnimatedProps, useAnimatedStyle, useSharedValue, withDelay, withSpring, withTiming } from "react-native-reanimated";
+import Animated, { useAnimatedProps, useAnimatedStyle, useSharedValue, withDelay, withTiming } from "react-native-reanimated";
 import Svg, { Defs, Line, LinearGradient, Path, Stop, Circle } from "react-native-svg";
 import { CountUp } from "./Stats";
 import { T } from "./T";
+import { EASE as CURVE, GLIDE } from "@/theme/motion";
 import { useTheme } from "@/theme/theme";
 
 const fmt = (n: number) => n.toLocaleString("en-US");
-const EASE = Easing.bezier(0.22, 1, 0.36, 1);
 
 /* ---------- مؤشر التغيّر ---------- */
 export function Delta({ value, suffix = "%", invert = false, onHero, size = 12, tight }: { value: number | null; suffix?: string; invert?: boolean; onHero?: boolean; size?: number; tight?: boolean }) {
@@ -37,8 +37,8 @@ export function RangeTabs<V extends string>({ value, options, onChange }: { valu
   useEffect(() => {
     if (w.length !== options.length || idx < 0) return;
     const off = w.slice(0, idx).reduce((a, b) => a + b + 2, 0);
-    left.value = withSpring(off, { stiffness: 500, damping: 36 });
-    width.value = withSpring(w[idx], { stiffness: 500, damping: 36 });
+    left.value = withTiming(off, GLIDE);
+    width.value = withTiming(w[idx], GLIDE);
   }, [w, idx, options.length, left, width]);
   const pill = useAnimatedStyle(() => ({ transform: [{ translateX: -left.value }], width: width.value }));
   return (
@@ -96,7 +96,7 @@ export function AreaChart({ data, height = 170, unit = "", tone = "light" }: { d
   const fade = useSharedValue(0);
   useEffect(() => {
     draw.value = 1;
-    draw.value = withTiming(0, { duration: 1100, easing: EASE });
+    draw.value = withTiming(0, { duration: 1100, easing: CURVE.move });
     fade.value = 0;
     fade.value = withDelay(300, withTiming(1, { duration: 800 }));
   }, [line, draw, fade]);
@@ -195,7 +195,7 @@ export function Funnel({ steps }: { steps: { label: string; value: number }[] })
 function Grow({ pct, delay, style }: { pct: number; delay: number; style: ViewStyle }) {
   const w = useSharedValue(0);
   useEffect(() => {
-    w.value = withDelay(delay, withTiming(pct, { duration: 900, easing: EASE }));
+    w.value = withDelay(delay, withTiming(pct, { duration: 900, easing: CURVE.move }));
   }, [pct, delay, w]);
   const st = useAnimatedStyle(() => ({ width: `${w.value * 100}%` }));
   return <Animated.View style={[{ height: "100%", borderRadius: 999 }, style, st]} />;
@@ -236,7 +236,7 @@ export function Gauge({ segments, total, caption }: { segments: { label: string;
 function GaugeSeg({ color, len, acc, C, gap, delay, show }: { color: string; len: number; acc: number; C: number; gap: number; delay: number; show: boolean }) {
   const off = useSharedValue(-acc + len);
   useEffect(() => {
-    off.value = withDelay(delay, withTiming(-acc, { duration: 900, easing: EASE }));
+    off.value = withDelay(delay, withTiming(-acc, { duration: 900, easing: CURVE.move }));
   }, [acc, delay, off]);
   const props = useAnimatedProps(() => ({ strokeDashoffset: off.value }));
   return <AP d="M180,100 A80,80 0 0 0 20,100" fill="none" stroke={color} strokeWidth={16} strokeDasharray={`${Math.max(0, len - gap)} ${C}`} animatedProps={props} opacity={show ? 1 : 0} />;

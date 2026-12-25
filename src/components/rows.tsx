@@ -1,10 +1,11 @@
 /** صف القائمة (.mrow) والعرض اللامع (.promo) — مشتركة بين الشاشات */
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { View, type StyleProp, type ViewStyle } from "react-native";
-import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withSpring, withTiming } from "react-native-reanimated";
+import Animated, { useAnimatedStyle, useSharedValue, withDelay, withTiming } from "react-native-reanimated";
 import { Slots } from "./Hero";
 import { Press } from "./ui";
 import { T } from "./T";
+import { EASE, NUDGE } from "@/theme/motion";
 import { useTheme } from "@/theme/theme";
 
 export function MRow({ children, onPress, style, unread }: { children: React.ReactNode; onPress?: () => void; style?: StyleProp<ViewStyle>; unread?: boolean }) {
@@ -39,35 +40,22 @@ export function RowTitle({ children, unread }: { children: React.ReactNode; unre
   );
 }
 
-/** لمعة تمر على البطاقة (.shine) */
+/** لمعة تمر مرة كل 7 ثواني، بشريط الهدية بس */
 export function Shine() {
-  const [w, setW] = useState(0);
-  const x = useSharedValue(0);
-  useEffect(() => {
-    if (!w) return;
-    x.value = -2.25 * w;
-    x.value = withRepeat(withTiming(0.75 * w, { duration: 3200, easing: Easing.bezier(0.22, 1, 0.36, 1) }), -1, false);
-  }, [w, x]);
-  const st = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));
   return (
-    <View pointerEvents="none" onLayout={(e) => setW(e.nativeEvent.layout.width)} style={{ position: "absolute", top: 0, bottom: 0, left: 0, right: 0, overflow: "hidden", direction: "ltr" } as ViewStyle}>
-      {w > 0 && (
-        <Animated.View style={[{ position: "absolute", top: 0, bottom: 0, left: 0, width: w * 2.5, backgroundImage: "linear-gradient(105deg, transparent 40%, rgba(255, 255, 255, 0.16) 50%, transparent 60%)" } as ViewStyle, st]} />
-      )}
+    <View pointerEvents="none" style={{ position: "absolute", top: 0, bottom: 0, left: 0, right: 0, overflow: "hidden", direction: "ltr" } as ViewStyle}>
+      <Animated.View style={[{ position: "absolute", top: 0, bottom: 0, left: 0, width: "60%", backgroundImage: "linear-gradient(105deg, transparent 20%, rgba(255, 255, 255, 0.14) 50%, transparent 80%)" } as ViewStyle, SWEEP]} />
     </View>
   );
 }
+const SWEEP = {
+  animationName: { "0%": { transform: [{ translateX: "-120%" }] }, "20%": { transform: [{ translateX: "200%" }] }, "100%": { transform: [{ translateX: "200%" }] } },
+  animationDuration: "7000ms", animationDelay: "900ms", animationIterationCount: "infinite", animationTimingFunction: "ease-in-out", animationFillMode: "backwards",
+} as unknown as ViewStyle;
 
-/** حركة الهدية فوق العرض: تتمايل وتطفر، وتعيد كل ٣٫٤ ثانية */
-export function Wobble({ children }: { children: React.ReactNode }) {
-  const r = useSharedValue(0), y = useSharedValue(0);
-  useEffect(() => {
-    const step = 2400 / 3, ease = Easing.inOut(Easing.ease);
-    r.value = withRepeat(withSequence(withTiming(-8, { duration: step, easing: ease }), withTiming(6, { duration: step, easing: ease }), withTiming(0, { duration: step, easing: ease }), withDelay(1000, withTiming(0, { duration: 0 }))), -1);
-    y.value = withRepeat(withSequence(withTiming(-6, { duration: 1200, easing: ease }), withTiming(0, { duration: 1200, easing: ease }), withDelay(1000, withTiming(0, { duration: 0 }))), -1);
-  }, [r, y]);
-  const st = useAnimatedStyle(() => ({ transform: [{ translateY: y.value }, { rotate: `${r.value}deg` }] }));
-  return <Animated.View style={st}>{children}</Animated.View>;
+/** هدية تنتظر: هزة خفيفة كل كم ثانية. وحدة بس بالصفحة */
+export function Nudge({ children }: { children: React.ReactNode }) {
+  return <Animated.View style={NUDGE}>{children}</Animated.View>;
 }
 
 /** بطاقة العرض (.promo): بترولي بنقشة الخانات، و gift = عنابي للهدايا الجاهزة */
@@ -106,12 +94,12 @@ export function Kpi({ v, l, color, dark, children, style }: { v: React.ReactNode
   );
 }
 
-/** شريط تقدم (.bar) يكبر بنابض */
+/** شريط تقدم (.bar) */
 export function Bar({ pct, color, delay = 300 }: { pct: number; color?: string; delay?: number }) {
   const { c } = useTheme();
   const w = useSharedValue(0);
   useEffect(() => {
-    w.value = withDelay(delay, withSpring(Math.max(0, Math.min(1, pct)), { stiffness: 80, damping: 18 }));
+    w.value = withDelay(delay, withTiming(Math.max(0, Math.min(1, pct)), { duration: 720, easing: EASE.move }));
   }, [pct, delay, w]);
   const st = useAnimatedStyle(() => ({ width: `${w.value * 100}%` }));
   return (

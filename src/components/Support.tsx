@@ -2,27 +2,18 @@
 import { Image } from "expo-image";
 import { useState } from "react";
 import { Linking, Platform, View, type ViewStyle } from "react-native";
-import Animated, { withDelay, withSpring, withTiming } from "react-native-reanimated";
+import Animated from "react-native-reanimated";
 import Svg, { Path } from "react-native-svg";
 import { WebView } from "react-native-webview";
 import { T } from "./T";
 import { Btn, Card, Chips, Input, Press, Select, Sheet, Tag, TwoTabs } from "./ui";
 import { api, timeAgo } from "@/lib/api";
 import { useTheme } from "@/theme/theme";
+import { enter } from "@/theme/motion";
 
 type Tut = { id: string; title: string; youtube_id: string };
 type Opt = [string, string];
 
-function rise(i: number) {
-  return () => {
-    "worklet";
-    const d = Math.min(i, 8) * 50;
-    return {
-      initialValues: { opacity: 0, transform: [{ translateY: 14 }] },
-      animations: { opacity: withDelay(d, withTiming(1, { duration: 250 })), transform: [{ translateY: withDelay(d, withSpring(0, { stiffness: 300, damping: 26 })) }] },
-    };
-  };
-}
 
 /** فيديوهات التعليم: صورة الفيديو، والضغط يشغله داخل التطبيق */
 export function TutorialList({ items, empty = "ماكو فيديوهات بعد." }: { items: Tut[]; empty?: string }) {
@@ -33,7 +24,7 @@ export function TutorialList({ items, empty = "ماكو فيديوهات بعد.
     <>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
         {items.map((t, i) => (
-          <Animated.View key={t.id} entering={rise(i)} style={{ width: "48.5%", flexGrow: 1 }}>
+          <Animated.View key={t.id} style={[enter.up(i), { width: "48.5%", flexGrow: 1 }]}>
             <Press onPress={() => setOpen(t)} scale={0.97} style={{ gap: 8, paddingBottom: 12, borderRadius: 20, overflow: "hidden", backgroundColor: c.paper, boxShadow: `${c.shadowSm}, 0px 0px 0px 1px ${c.lineSoft}` } as ViewStyle}>
               <View style={{ aspectRatio: 16 / 9, backgroundColor: c.cream2, overflow: "hidden" }}>
                 <Image source={{ uri: `https://i.ytimg.com/vi/${t.youtube_id}/mqdefault.jpg` }} contentFit="cover" style={{ position: "absolute", inset: 0 } as object} />
@@ -158,10 +149,10 @@ function ComplaintItem({ c: x, i, labels, resolveEndpoint, show, onChange }: { c
 
   const isOpen = x.status === "open";
   return (
-    <Animated.View entering={rise(Math.min(i, 10))} style={{
+    <Animated.View style={[enter.up(i), {
       gap: 8, padding: 14, borderRadius: 20, backgroundColor: c.paper,
       boxShadow: isOpen ? `${c.shadowSm}, inset -3px 0px 0px ${c.amber}, 0px 0px 0px 1px ${c.lineSoft}` : `${c.shadowSm}, 0px 0px 0px 1px ${c.lineSoft}`,
-    } as ViewStyle}>
+    } as ViewStyle]}>
       <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
         <Tag>{labels[x.category] ?? x.category}</Tag>
         <View style={{ paddingVertical: 3, paddingHorizontal: 9, borderRadius: 999, backgroundColor: isOpen ? c.amberBg : c.mintBg }}>

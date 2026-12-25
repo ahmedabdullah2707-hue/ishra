@@ -2,7 +2,7 @@
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useMemo, useState } from "react";
 import { Pressable, View, type ViewStyle } from "react-native";
-import Animated, { FadeIn, LinearTransition } from "react-native-reanimated";
+import Animated, { LinearTransition } from "react-native-reanimated";
 import { DashScreen, dash } from "@/components/DashShell";
 import { ChevronIcon, MegaphoneIcon } from "@/components/Icons";
 import { CountUp } from "@/components/Stats";
@@ -14,6 +14,7 @@ import { PERIOD_LABEL } from "@/lib/reminder-periods";
 import { useAud, type Audience, type ReminderSettings } from "@/components/msg";
 import { Slots } from "@/components/Hero";
 import { useTheme } from "@/theme/theme";
+import { enter } from "@/theme/motion";
 
 type HistoryItem = {
   id: string; kind: Audience; title: string | null; body: string; at: string; reach: number;
@@ -179,7 +180,7 @@ function HistoryRow({ h, first }: { h: HistoryItem; first: boolean }) {
           <View style={{ width: `${rate}%`, height: "100%", borderRadius: 99, backgroundColor: c.coral }} />
         </View>
         {open && (
-          <Animated.View entering={FadeIn}>
+          <Animated.View style={enter.fade()}>
             <T size={12.5} tone="ink2" lh={1.6}>
               {h.kind === "all"
                 ? `وصلت على الموبايل لـ ${toAr(h.pushed ?? 0)}، والباقي يشوفونها داخل التطبيق.${h.gift ? ` الهدية: ${h.gift.title}، صالحة ${toAr(h.gift.days)} يوم.` : ""}`

@@ -1,16 +1,17 @@
 /**
  * الشريط السفلي للزبون والمدير: فتحة ثابتة بالنص بيها أهم زر («اعرض بطاقتي» / «اختم»)، وتبويبين على كل جهة.
- * التبويب المختار عليه حبة نحاسية تنسحب مثل السائل: الحافة القدامية تسبق والخلفية تلحگها.
+ * التبويب المختار عليه حبة نحاسية تنسحب لمكانها: الحافة القدامية تسبق والخلفية تلحگها، بدون ارتداد.
  * الحساب كله بإحداثيات فعلية (direction: ltr) حتى يطلع نفس الشي بالآيفون والويب.
  */
 import * as Haptics from "expo-haptics";
 import { useEffect, useRef, useState } from "react";
 import { Platform, Pressable, View, type ViewStyle } from "react-native";
-import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from "react-native-reanimated";
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Path } from "react-native-svg";
 import { BellIcon, GiftIcon, GridIcon, QrIcon, StampIcon, StoreIcon, UserIcon, UsersIcon, WalletIcon } from "./Icons";
 import { T } from "./T";
+import { ARRIVE, DUR, EASE } from "@/theme/motion";
 import { useTheme } from "@/theme/theme";
 
 export type DockTab = { key: string; label: string; Icon: React.ComponentType<{ size?: number; color?: string; active?: boolean }> };
@@ -38,8 +39,8 @@ const DEPTH = 42;
 const PAD = 8;
 const BTN = 64;
 const PILL = 50;
-const FAST = { stiffness: 520, damping: 34, mass: 0.8 };
-const SLOW = { stiffness: 260, damping: 28, mass: 0.9 };
+const LEAD = { duration: 260, easing: EASE.move };
+const TRAIL = { duration: 380, easing: EASE.move };
 
 function barPath(w: number) {
   const m = w / 2;
@@ -62,7 +63,7 @@ export function Dock({ tabs, idx, onPick, center, onCenter, badge = 0 }: { tabs:
   // الأول على اليمين، والخانة الوسطانية للزر
   const xOf = (i: number) => w - PAD - ((i < half ? i : i + 1) + 0.5) * slot;
 
-  useEffect(() => { enter.value = withSpring(0, { stiffness: 300, damping: 30 }); }, [enter]);
+  useEffect(() => { enter.value = withTiming(0, ARRIVE); }, [enter]);
   useEffect(() => {
     if (!w) return;
     const x = xOf(idx), nl = x - PILL / 2, nr = x + PILL / 2;
@@ -73,8 +74,8 @@ export function Dock({ tabs, idx, onPick, center, onCenter, badge = 0 }: { tabs:
       return;
     }
     const right = nr > r.value;
-    l.value = withSpring(nl, right ? SLOW : FAST);
-    r.value = withSpring(nr, right ? FAST : SLOW);
+    l.value = withTiming(nl, right ? TRAIL : LEAD);
+    r.value = withTiming(nr, right ? LEAD : TRAIL);
     if (Platform.OS !== "web") Haptics.selectionAsync();
   }, [idx, w]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -99,7 +100,7 @@ export function Dock({ tabs, idx, onPick, center, onCenter, badge = 0 }: { tabs:
                   style={{ position: "absolute", top: 0, bottom: 0, left: xOf(i) - slot / 2, width: slot }}
                 >
                   {({ pressed }) => (
-                    <View style={{ alignItems: "center", transform: [{ scale: pressed ? 0.88 : 1 }] }}>
+                    <View style={{ alignItems: "center", transform: [{ scale: pressed ? 0.94 : 1 }] }}>
                       <View style={{ height: 32, marginTop: 13, justifyContent: "center" }}>
                         <t.Icon key={String(on)} active={on} size={23} color={on ? c.forest950 : "rgba(232,243,245,0.8)"} />
                         {n > 0 && (
@@ -122,18 +123,17 @@ export function Dock({ tabs, idx, onPick, center, onCenter, badge = 0 }: { tabs:
   );
 }
 
-/** زر النص: ينضغط ويهتز مثل ضربة الختم */
+/** زر النص: ينضغط لتحت مثل الطبّاگة ويرجع */
 function CenterButton({ x, center, onPress }: { x: number; center: Center; onPress: () => void }) {
   const { c } = useTheme();
-  const s = useSharedValue(1), rot = useSharedValue(0);
-  const st = useAnimatedStyle(() => ({ transform: [{ scale: s.value }, { rotate: `${rot.value}deg` }] }));
+  const p = useSharedValue(0);
+  const st = useAnimatedStyle(() => ({ transform: [{ translateY: 2 * p.value }, { scale: 1 - 0.07 * p.value }] }));
   return (
     <Pressable
       accessibilityRole="button" accessibilityLabel={center.label}
-      onPressIn={() => { s.value = withTiming(0.9, { duration: 90 }); }}
-      onPressOut={() => { s.value = withSpring(1, { stiffness: 480, damping: 16 }); }}
+      onPressIn={() => { p.value = withTiming(1, { duration: DUR.tap }); }}
+      onPressOut={() => { p.value = withTiming(0, { duration: DUR.base, easing: EASE.out }); }}
       onPress={() => {
-        rot.value = withSequence(withTiming(-10, { duration: 80 }), withSpring(0, { stiffness: 420, damping: 12 }));
         if (Platform.OS !== "web") Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
         onPress();
       }}

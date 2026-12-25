@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { Platform, Pressable, TextInput, View, type TextInputInstance, type ViewStyle } from "react-native";
-import Animated, { FadeIn, FadeOut, useAnimatedStyle, useSharedValue, withRepeat, withSequence, withSpring, withTiming } from "react-native-reanimated";
+import Animated, { FadeOut, useAnimatedStyle, useSharedValue, withRepeat, withSequence, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { HeroGreen } from "@/components/Hero";
 import { AumiLockup } from "@/components/aumi/Mark";
@@ -12,6 +12,7 @@ import { api } from "@/lib/api";
 import { saveCustomer } from "@/lib/session";
 import { alpha } from "@/lib/color";
 import { useTheme } from "@/theme/theme";
+import { enter, GLIDE } from "@/theme/motion";
 
 type Step = "phone" | "code" | "name";
 const ORDER: Step[] = ["phone", "code", "name"];
@@ -107,11 +108,11 @@ export default function Login() {
       <View style={{ marginTop: -36 }}>
         <Animated.View style={shakeSt}>
           <Card pad={22} style={{ overflow: "hidden" }}>
-            <Animated.View key={`i-${step}`} entering={iconIn} style={{ width: 60, height: 60, borderRadius: 20, backgroundColor: c.brandTint, alignItems: "center", justifyContent: "center", marginBottom: 14 }}>
+            <Animated.View key={`i-${step}`} style={[enter.scale(), { width: 60, height: 60, borderRadius: 20, backgroundColor: c.brandTint, alignItems: "center", justifyContent: "center", marginBottom: 14 }]}>
               {icon}
             </Animated.View>
 
-            <Animated.View key={step} entering={slide(dir)} style={{ gap: 12 }}>
+            <Animated.View key={step} style={[enter.step(dir), { gap: 12 }]}>
               {step === "phone" && (
                 <>
                   <T display size={28} lh={1.25}>سجّل برقم هاتفك</T>
@@ -154,31 +155,14 @@ export default function Login() {
   );
 }
 
-const iconIn = () => {
-  "worklet";
-  const sp = { stiffness: 500, damping: 18 };
-  return {
-    initialValues: { opacity: 0, transform: [{ scale: 0.4 }, { rotate: "-20deg" }] },
-    animations: { opacity: withTiming(1, { duration: 150 }), transform: [{ scale: withSpring(1, sp) }, { rotate: withSpring("0deg", sp) }] },
-  };
-};
-function slide(dir: number) {
-  return () => {
-    "worklet";
-    return {
-      initialValues: { opacity: 0, transform: [{ translateX: dir * -40 }] },
-      animations: { opacity: withTiming(1, { duration: 220 }), transform: [{ translateX: withSpring(0, { stiffness: 380, damping: 32 }) }] },
-    };
-  };
-}
 
 function StepDot({ on, done }: { on: boolean; done: boolean }) {
-  const st = useAnimatedStyle(() => ({ width: withSpring(on ? 28 : 8, { stiffness: 420, damping: 34 }), backgroundColor: withTiming(done ? "#e5b873" : "rgba(255,255,255,0.25)") }), [on, done]);
+  const st = useAnimatedStyle(() => ({ width: withTiming(on ? 28 : 8, GLIDE), backgroundColor: withTiming(done ? "#e5b873" : "rgba(255,255,255,0.25)") }), [on, done]);
   return <Animated.View style={[{ height: 8, borderRadius: 8 }, st]} />;
 }
 
 function Err({ e }: { e: string | null }) {
-  return e ? <Animated.View entering={FadeIn} exiting={FadeOut}><Alert>{e}</Alert></Animated.View> : null;
+  return e ? <Animated.View exiting={FadeOut} style={enter.fade()}><Alert>{e}</Alert></Animated.View> : null;
 }
 
 /** حقل الرقم: +964 ثابتة والرقم من اليسار (.search بالموقع) */
@@ -218,7 +202,7 @@ function OtpBoxes({ value, onChange, inputRef }: { value: string; onChange: (v: 
               boxShadow: active ? `inset 0px 0px 0px 2px ${c.forest700}, 0px 0px 0px 4px ${alpha(c.forest700, 0.18)}` : `inset 0px 0px 0px 1.5px ${c.line}`,
             } as ViewStyle}>
               {ch ? (
-                <Animated.View key={ch + i} entering={digitIn}><T size={24} w={700} align="center">{ch}</T></Animated.View>
+                <Animated.View key={ch + i} style={enter.scale()}><T size={24} w={700} align="center">{ch}</T></Animated.View>
               ) : active ? <Caret color={c.forest700} /> : null}
             </View>
           );
@@ -237,10 +221,6 @@ function OtpBoxes({ value, onChange, inputRef }: { value: string; onChange: (v: 
   );
 }
 
-const digitIn = () => {
-  "worklet";
-  return { initialValues: { opacity: 0, transform: [{ translateY: 14 }] }, animations: { opacity: withTiming(1, { duration: 160 }), transform: [{ translateY: withSpring(0, { stiffness: 500, damping: 30 }) }] } };
-};
 
 function Caret({ color }: { color: string }) {
   const o = useSharedValue(1);

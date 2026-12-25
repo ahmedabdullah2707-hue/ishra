@@ -8,8 +8,11 @@ import { useEffect, useMemo } from "react";
 import { I18nManager, Platform, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
+import "@/theme/motion-once";
+import { CardFlight } from "@/components/CardFlight";
 import { LaunchCover } from "@/components/aumi/LaunchCover";
 import { ToastProvider } from "@/components/ui";
+import { flight } from "@/lib/flight";
 import { ThemeProvider, useTheme } from "@/theme/theme";
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -31,7 +34,11 @@ function Root() {
       <StatusBar style={mode === "dark" ? "light" : "dark"} />
       <ToastProvider>
         <NavTheme value={nav}>
-          <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.cream }, animation: "slide_from_left" }} />
+          <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.cream }, animation: "slide_from_left" }}>
+            {/* لما البطاقة تطير من المحفظة، هي الحركة، والصفحة ما تنسحب وياها */}
+            <Stack.Screen name="card/[id]" options={() => ({ animation: flight.get() ? "none" : "slide_from_left" })} />
+          </Stack>
+          <CardFlight />
         </NavTheme>
       </ToastProvider>
       <LaunchCover />

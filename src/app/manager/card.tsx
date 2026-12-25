@@ -6,9 +6,7 @@ import { useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Pressable, ScrollView, View, type ViewStyle } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
-import Animated, {
-  FadeIn, FadeOut, LinearTransition, runOnJS, useAnimatedStyle, useSharedValue, withRepeat, withSequence, withSpring, withTiming,
-} from "react-native-reanimated";
+import Animated, { FadeOut, LinearTransition, runOnJS, useAnimatedStyle, useSharedValue, withRepeat, withSequence, withSpring, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Circle, Path, Rect } from "react-native-svg";
 import { DashScreen, dash, useMerchant } from "@/components/DashShell";
@@ -26,6 +24,7 @@ import {
 } from "@/lib/card-design";
 import { pickAndUpload } from "@/lib/upload";
 import { useTheme } from "@/theme/theme";
+import { DUR, EASE, enter, GLIDE, SETTLE } from "@/theme/motion";
 
 type Draft = Omit<Stage, "position" | "active"> & { active: boolean; k: string };
 type Tab = "stamps" | "prizes" | "look";
@@ -267,17 +266,17 @@ function CardDesigner({ data, onSaved }: { data: Data; onSaved: () => void }) {
       top={`${view}-${sel}`}
       bottom={dirty ? 200 : 120}
       footer={dirty ? (
-        <Animated.View entering={barIn} exiting={FadeOut} style={{
+        <Animated.View exiting={FadeOut} style={[enter.bar(120), {
           position: "absolute", left: 16, right: 16, bottom: 100 + insets.bottom, zIndex: 40, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12,
           paddingVertical: 10, paddingEnd: 10, paddingStart: 18, borderRadius: 20, backgroundImage: c.hero, boxShadow: "0px 20px 40px -18px rgba(0,0,0,.6)",
-        } as ViewStyle}>
+        } as ViewStyle]}>
           <T size={13} color="#fff" numberOfLines={1}>عندك تغييرات ما انحفظت</T>
           <Btn loading={saving} disabled={saving} onPress={save} style={{ flex: 1 }}>احفظ</Btn>
         </Animated.View>
       ) : undefined}
     >
       {view === "list" ? (
-        <Animated.View key="list" entering={slideIn(-16)} style={{ gap: 14 }}>
+        <Animated.View key="list" style={[enter.step(-1), { gap: 14 }]}>
           <Card style={{ gap: 12, padding: 14 }}>
             <Seg2 value={mode} onChange={switchMode} options={[["one", "بطاقة وحدة تتكرر", (col) => <RepeatIcon size={18} color={col} />], ["series", "سلسلة بطاقات", (col) => <CardsIcon size={18} color={col} />]]} />
             <T size={13} tone="ink2" lh={1.7} style={{ marginTop: -2, marginHorizontal: 2 }}>{mode === "one" ? "الزبون يجمع نفس البطاقة، ولما يكملها تبدي من جديد." : "لما الزبون يكمل بطاقة، تنفتحله اللي بعدها بالترتيب."}</T>
@@ -353,7 +352,7 @@ function CardDesigner({ data, onSaved }: { data: Data; onSaved: () => void }) {
           </Card>
         </Animated.View>
       ) : (
-        <Animated.View key="edit" entering={slideIn(16)} style={{ gap: 14 }}>
+        <Animated.View key="edit" style={[enter.step(1), { gap: 14 }]}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
             <Press onPress={() => setView("list")} scale={0.95} style={{ flexDirection: "row", alignItems: "center", gap: 4, height: 40, paddingEnd: 12, paddingStart: 14, borderRadius: 999, backgroundColor: c.paper, boxShadow: `${c.shadowSm}, 0px 0px 0px 1px ${c.lineSoft}` } as ViewStyle}>
               <ArrowIcon back size={18} color={c.ink} />
@@ -372,7 +371,7 @@ function CardDesigner({ data, onSaved }: { data: Data; onSaved: () => void }) {
 
           {/* المعاينة: البطاقة نفسها هي المحرر */}
           <View style={{ gap: 10 }}>
-            <Animated.View key={`${sel}-${st.style}-${st.template}-${st.imageId}-${st.stamp}`} entering={tiltIn}>
+            <Animated.View key={`${sel}-${st.style}-${st.template}-${st.imageId}-${st.stamp}`} style={enter.fade()}>
               <LoyaltyCard
                 name={merchant.name} color={merchant.color} logoText={logoText}
                 stamps={previewStamps} stampsRequired={st.stampsRequired} rewardText={st.rewards[0]?.title || "الجائزة"} rewardsCount={0}
@@ -390,7 +389,7 @@ function CardDesigner({ data, onSaved }: { data: Data; onSaved: () => void }) {
           {/* أقسام التعديل */}
           <SegTabs value={tab} onChange={setTab} options={TABS} dot={problem ? "prizes" : null} />
 
-          <Animated.View key={tab} entering={panelIn} style={{ gap: 12 }}>
+          <Animated.View key={tab} style={[enter.up(), { gap: 12 }]}>
             {tab === "stamps" && (
               <>
                 <Card style={{ gap: 12 }}>
@@ -400,7 +399,7 @@ function CardDesigner({ data, onSaved }: { data: Data; onSaved: () => void }) {
                   </View>
                   <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 22 }}>
                     <StepBtn label="−" disabled={st.stampsRequired <= 3} onPress={() => setCount(st.stampsRequired - 1)} />
-                    <Animated.View key={st.stampsRequired} entering={dropIn} style={{ minWidth: 70 }}>
+                    <Animated.View key={st.stampsRequired} style={[enter.down(), { minWidth: 70 }]}>
                       <T display w={700} size={44} align="center" lh={1.3}>{toAr(st.stampsRequired)}</T>
                     </Animated.View>
                     <StepBtn label="+" disabled={st.stampsRequired >= 40} onPress={() => setCount(st.stampsRequired + 1)} />
@@ -513,7 +512,7 @@ function CardDesigner({ data, onSaved }: { data: Data; onSaved: () => void }) {
 
                 <T size={13} color={c.brandText} style={{ textDecorationLine: "underline", alignSelf: "flex-start" }} onPress={() => setMore(!more)}>{more ? "إخفاء" : "تخصيص أكثر: اللون، شكل الختم…"}</T>
                 {more && (
-                  <Animated.View entering={FadeIn} style={{ gap: 12 }}>
+                  <Animated.View style={[enter.fade(), { gap: 12 }]}>
                     <Field label="اللون">
                       <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap" }}>
                         {THEMES.map((t) => {
@@ -658,12 +657,12 @@ function DragRow({ i, n, h, drag, onMove, onH, children }: { i: number; n: numbe
   const y = useSharedValue(0);
   const lift = useSharedValue(0);
   const g = Gesture.Pan()
-    .onBegin(() => { lift.value = withSpring(1); })
+    .onBegin(() => { lift.value = withTiming(1, { duration: DUR.quick }); })
     .onChange((e) => { y.value += e.changeY; })
     .onFinalize(() => {
       const to = Math.max(0, Math.min(n - 1, i + Math.round(y.value / h)));
-      lift.value = withSpring(0);
-      y.value = withSpring(0);
+      lift.value = withTiming(0, GLIDE);
+      y.value = withTiming(0, GLIDE);
       if (to !== i) runOnJS(onMove)(i, to);
     });
   const st = useAnimatedStyle(() => ({
@@ -679,7 +678,7 @@ function DragRow({ i, n, h, drag, onMove, onH, children }: { i: number; n: numbe
     </GestureDetector>
   ) : null;
   return (
-    <Animated.View layout={LinearTransition.springify().stiffness(400).damping(32)} style={[{ borderRadius: 16 }, st]} onLayout={(e) => i === 0 && onH(e.nativeEvent.layout.height)}>
+    <Animated.View layout={LinearTransition.duration(DUR.base).easing(EASE.move)} style={[{ borderRadius: 16 }, st]} onLayout={(e) => i === 0 && onH(e.nativeEvent.layout.height)}>
       {injectGrip(children, grip)}
     </Animated.View>
   );
@@ -694,16 +693,16 @@ function DragGift({ onHover, onDrop }: { onHover: (n: number | null) => void; on
   const { c } = useTheme();
   const x = useSharedValue(0), y = useSharedValue(0), s = useSharedValue(1);
   const g = Gesture.Pan()
-    .onBegin(() => { s.value = withSpring(1.15); })
+    .onBegin(() => { s.value = withTiming(1.08, { duration: DUR.quick }); })
     .onChange((e) => {
       x.value += e.changeX;
       y.value += e.changeY;
       runOnJS(hover)(e.absoluteX, e.absoluteY);
     })
     .onFinalize((e) => {
-      s.value = withSpring(1);
-      x.value = withSpring(0);
-      y.value = withSpring(0);
+      s.value = withTiming(1, GLIDE);
+      x.value = withSpring(0, SETTLE);
+      y.value = withSpring(0, SETTLE);
       runOnJS(drop)(e.absoluteX, e.absoluteY);
     });
   function hover(ax: number, ay: number) { onHover(slotAt(ax, ay)); }
@@ -725,7 +724,7 @@ function Seg2<V extends string>({ value, onChange, options }: { value: V; onChan
   const [w, setW] = useState(0);
   const idx = Math.max(0, options.findIndex(([k]) => k === value));
   const seg = w ? (w - 8 - 4) / 2 : 0;
-  const bg = useAnimatedStyle(() => ({ transform: [{ translateX: withSpring(-(idx * (seg + 4)), { stiffness: 500, damping: 36 }) }] }), [idx, seg]);
+  const bg = useAnimatedStyle(() => ({ transform: [{ translateX: withTiming(-(idx * (seg + 4)), GLIDE) }] }), [idx, seg]);
   return (
     <View onLayout={(e) => setW(e.nativeEvent.layout.width)} accessibilityRole="tablist" style={{ flexDirection: "row", gap: 4, padding: 4, borderRadius: 16, backgroundColor: c.cream2 }}>
       {seg > 0 && <Animated.View style={[{ position: "absolute", top: 4, bottom: 4, start: 4, width: seg, borderRadius: 12, backgroundColor: mode === "dark" ? "#1d363d" : c.paper, boxShadow: `${c.shadowSm}, 0px 0px 0px 1px ${c.lineSoft}` } as ViewStyle, bg]} />}
@@ -748,7 +747,7 @@ function SegTabs({ value, onChange, options, dot }: { value: Tab; onChange: (t: 
   const [w, setW] = useState(0);
   const idx = Math.max(0, options.findIndex(([k]) => k === value));
   const seg = w ? (w - 10 - 8) / 3 : 0;
-  const bg = useAnimatedStyle(() => ({ transform: [{ translateX: withSpring(-(idx * (seg + 4)), { stiffness: 500, damping: 36 }) }] }), [idx, seg]);
+  const bg = useAnimatedStyle(() => ({ transform: [{ translateX: withTiming(-(idx * (seg + 4)), GLIDE) }] }), [idx, seg]);
   return (
     <View onLayout={(e) => setW(e.nativeEvent.layout.width)} accessibilityRole="tablist" style={{
       flexDirection: "row", gap: 4, padding: 5, borderRadius: 20, backgroundColor: `${c.paper}e0`, backdropFilter: "blur(14px)",
@@ -782,12 +781,12 @@ function InfoBtn({ on, onPress, icon, warn }: { on: boolean; onPress: () => void
   const { c } = useTheme();
   const p = useSharedValue(0);
   useEffect(() => {
-    if (warn && !on) p.value = withRepeat(withSequence(withTiming(1, { duration: 1000 }), withTiming(0, { duration: 1000 })), -1);
+    if (warn && !on) p.value = withRepeat(withSequence(withTiming(1, { duration: 1100, easing: EASE.out }), withTiming(1, { duration: 2400 }), withTiming(0, { duration: 0 })), -1);
     else p.value = 0;
   }, [warn, on, p]);
   const ring = useAnimatedStyle(() => ({ boxShadow: `0px 0px 0px ${p.value * 7}px rgba(230, 176, 74, ${0.45 * (1 - p.value)})` }) as ViewStyle);
   return (
-    <Animated.View entering={popIn} style={[{ borderRadius: 17 }, ring]}>
+    <Animated.View style={[enter.scale(), [{ borderRadius: 17 }, ring]]}>
       <Press onPress={onPress} scale={0.85} accessibilityState={{ expanded: on }} style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: on ? c.amber : c.amberBg, alignItems: "center", justifyContent: "center" }}>
         {icon(on ? "#2b1d05" : c.amber)}
       </Press>
@@ -798,7 +797,7 @@ function InfoBtn({ on, onPress, icon, warn }: { on: boolean; onPress: () => void
 function Note({ children }: { children: React.ReactNode }) {
   const { c } = useTheme();
   return (
-    <Animated.View entering={FadeIn} exiting={FadeOut} style={{ gap: 6, paddingVertical: 12, paddingHorizontal: 14, borderRadius: 16, backgroundColor: c.amberBg }}>
+    <Animated.View exiting={FadeOut} style={[enter.fade(), { gap: 6, paddingVertical: 12, paddingHorizontal: 14, borderRadius: 16, backgroundColor: c.amberBg }]}>
       {children}
     </Animated.View>
   );
@@ -851,31 +850,3 @@ const TrashGlyph = ({ color }: { color: string }) => (
 );
 
 /* ---------- حركات ---------- */
-const slideIn = (dx: number) => () => {
-  "worklet";
-  return { initialValues: { opacity: 0, transform: [{ translateX: dx }] }, animations: { opacity: withTiming(1, { duration: 200 }), transform: [{ translateX: withTiming(0, { duration: 200 }) }] } };
-};
-const tiltIn = () => {
-  "worklet";
-  const sp = { stiffness: 220, damping: 20 };
-  return {
-    initialValues: { opacity: 0.4, transform: [{ perspective: 900 }, { rotateX: "18deg" }, { translateY: 10 }] },
-    animations: { opacity: withTiming(1, { duration: 250 }), transform: [{ perspective: 900 }, { rotateX: withSpring("0deg", sp) }, { translateY: withSpring(0, sp) }] },
-  };
-};
-const panelIn = () => {
-  "worklet";
-  return { initialValues: { opacity: 0, transform: [{ translateY: 12 }] }, animations: { opacity: withTiming(1, { duration: 180 }), transform: [{ translateY: withTiming(0, { duration: 180 }) }] } };
-};
-const dropIn = () => {
-  "worklet";
-  return { initialValues: { opacity: 0, transform: [{ translateY: -8 }] }, animations: { opacity: withTiming(1, { duration: 200 }), transform: [{ translateY: withSpring(0) }] } };
-};
-const popIn = () => {
-  "worklet";
-  return { initialValues: { transform: [{ scale: 0 }, { rotate: "-30deg" }] }, animations: { transform: [{ scale: withSpring(1) }, { rotate: withSpring("0deg") }] } };
-};
-const barIn = () => {
-  "worklet";
-  return { initialValues: { opacity: 0, transform: [{ translateY: 80 }] }, animations: { opacity: withTiming(1, { duration: 200 }), transform: [{ translateY: withSpring(0) }] } };
-};

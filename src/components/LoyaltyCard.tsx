@@ -6,7 +6,7 @@ import { BlurView } from "expo-blur";
 import { Image } from "expo-image";
 import { useEffect, useRef, useState } from "react";
 import { Pressable, View, type ViewStyle } from "react-native";
-import Animated, { useAnimatedStyle, withDelay, withSpring, withTiming, type EntryAnimationsValues } from "react-native-reanimated";
+import Animated, { useAnimatedStyle, useSharedValue, withDelay, withTiming } from "react-native-reanimated";
 import Svg, { Circle, Defs, Line, Pattern, Rect } from "react-native-svg";
 import type { CardLook } from "@/lib/card-design";
 import { colorMix } from "@/lib/color";
@@ -15,6 +15,7 @@ import { Logo } from "./Logo";
 import { PrizeIcon, defaultPrizeIcon } from "./PrizeIcon";
 import { StampGlyph } from "./StampGlyph";
 import { T } from "./T";
+import { EASE, enter, stampHit } from "@/theme/motion";
 
 type Props = {
   name: string;
@@ -32,6 +33,8 @@ type Props = {
   look?: CardLook;
   onSlot?: (n: number) => void;
   hotSlot?: number | null;
+  /** بدون حركات دخول (البطاقة الطائرة) */
+  still?: boolean;
   /** لون خلفية الصفحة (لثقوب شكل التذكرة) */
   holeColor?: string;
 };
@@ -41,25 +44,6 @@ type StampStyle = {
   bw: number; bs: "solid" | "dashed" | "dotted"; bc: string;
   bg: string; color: string; shadow?: string; opacity?: number;
 };
-
-/** دخول الختم: عادي (ينبثق) أو جديد (ينزل بضربة) */
-function popIn(i: number, slam: boolean, order: number) {
-  return (values: EntryAnimationsValues) => {
-    "worklet";
-    const d = slam ? 150 + order * 380 : 40 * i;
-    return {
-      initialValues: { opacity: 0, transform: [{ scale: slam ? 2.2 : 0.6 }, { rotate: slam ? "-25deg" : "0deg" }] },
-      animations: {
-        opacity: withDelay(d, withTiming(1, { duration: slam ? 120 : 180 })),
-        transform: [
-          { scale: withDelay(d, withSpring(1, slam ? { stiffness: 600, damping: 14 } : { stiffness: 500, damping: 26 })) },
-          { rotate: withDelay(d, withSpring("0deg", slam ? { stiffness: 600, damping: 14 } : { stiffness: 500, damping: 26 })) },
-        ],
-      },
-    };
-    void values;
-  };
-}
 
 /** أماكن الأختام بالشاشة (للسحب: «اسحبني على ختم») */
 const SLOTS = new Map<number, { x: number; y: number; w: number; h: number }>();
@@ -178,7 +162,7 @@ export function LoyaltyCard(p: Props) {
           </T>
         ) : (
           p.rewardsCount > 0 && (
-            <Animated.View entering={popIn(0, false, 0)} style={{ backgroundColor: c.gold, borderRadius: 999, paddingVertical: 3, paddingHorizontal: 10 }}>
+            <Animated.View style={[enter.fade(), { backgroundColor: c.gold, borderRadius: 999, paddingVertical: 3, paddingHorizontal: 10 }]}>
               <T size={13} w={600} color="#2b1d07" lh={1.4}>{p.rewardsCount > 1 ? `${p.rewardsCount} هدايا` : "هدية جاهزة"}</T>
             </Animated.View>
           )
@@ -208,11 +192,10 @@ export function LoyaltyCard(p: Props) {
           const body = (
             <Animated.View
               key={`${i}-${on}`}
-              entering={popIn(i, isNew, order)}
-              style={{
+              style={[p.still ? null : isNew ? stampHit(order) : enter.scale(i, 60), {
                 width: w, height: h, borderRadius: st.r, borderWidth: st.bw, borderStyle: st.bs, borderColor: st.bc,
                 backgroundColor: st.bg, boxShadow: st.shadow, opacity: st.opacity ?? 1, alignItems: "center", justifyContent: "center",
-              } as ViewStyle}
+              } as ViewStyle]}
             >
               {on ? (
                 <StampGlyph kind={glyph} size={glyphSize} color={st.color} logoText={p.logoText} name={p.name} />
@@ -230,7 +213,7 @@ export function LoyaltyCard(p: Props) {
       {!p.compact && (
         <>
           <View style={{ height: style === "minimal" ? 3 : 6, borderRadius: 6, backgroundColor: light ? "rgba(43,29,14,0.15)" : "rgba(255,255,255,0.2)", overflow: "hidden", marginTop: 14, marginHorizontal: inset }}>
-            <Progress pct={stamps / p.stampsRequired} color={gold2} />
+            <Progress pct={stamps / p.stampsRequired} color={gold2} still={p.still} />
           </View>
           <View style={{ marginTop: 14, flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 8, marginHorizontal: inset }}>
             <T size={14} color={ink} style={tShadow ? { textShadowColor: "rgba(0,0,0,0.6)", textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 6 } : undefined}>{stamps} / {p.stampsRequired}</T>
@@ -248,9 +231,11 @@ export function LoyaltyCard(p: Props) {
   );
 }
 
-/** شريط التقدم: يمتد بنابض مثل الموقع */
-function Progress({ pct, color }: { pct: number; color: string }) {
-  const st = useAnimatedStyle(() => ({ width: withDelay(200, withSpring(`${pct * 100}%`, { stiffness: 120, damping: 22 })) }), [pct]);
+/** شريط التقدم: يمتد من الصفر أول مرة، وبعدها من مكانه لمكانه الجديد */
+function Progress({ pct, color, still }: { pct: number; color: string; still?: boolean }) {
+  const w = useSharedValue(still ? pct : 0);
+  useEffect(() => { w.value = withDelay(180, withTiming(pct, { duration: 720, easing: EASE.move })); }, [pct, w]);
+  const st = useAnimatedStyle(() => ({ width: `${w.value * 100}%` }));
   return <Animated.View style={[{ height: "100%", backgroundColor: color, borderRadius: 6 }, st]} />;
 }
 

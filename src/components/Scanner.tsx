@@ -3,9 +3,10 @@ import { CameraView, useCameraPermissions } from "expo-camera";
 import * as Haptics from "expo-haptics";
 import { useEffect, useRef, useState } from "react";
 import { Platform, View, type ViewStyle } from "react-native";
-import Animated, { Easing, useAnimatedStyle, useSharedValue, withRepeat, withSequence, withSpring, withTiming } from "react-native-reanimated";
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withRepeat, withSequence, withTiming } from "react-native-reanimated";
 import { T } from "./T";
 import { Alert, Btn } from "./ui";
+import { DUR, EASE } from "@/theme/motion";
 import { useTheme } from "@/theme/theme";
 import "@/lib/scan-engine";
 
@@ -22,18 +23,14 @@ export function Scanner({ onScan }: { onScan: (text: string) => void }) {
 
   const pulse = useSharedValue(1);
   const laser = useSharedValue(0.08);
-  const hint = useSharedValue(0.7);
   useEffect(() => {
-    pulse.value = withRepeat(withSequence(withTiming(1.03, { duration: 1200 }), withTiming(1, { duration: 1200 })), -1);
-    laser.value = withRepeat(withSequence(withTiming(0.92, { duration: 1300, easing: Easing.inOut(Easing.ease) }), withTiming(0.08, { duration: 1300, easing: Easing.inOut(Easing.ease) })), -1);
-    hint.value = withRepeat(withSequence(withTiming(1, { duration: 1000 }), withTiming(0.7, { duration: 1000 })), -1);
-  }, [pulse, laser, hint]);
+    laser.value = withRepeat(withSequence(withTiming(0.92, { duration: 1700, easing: Easing.inOut(Easing.ease) }), withTiming(0.08, { duration: 1700, easing: Easing.inOut(Easing.ease) })), -1);
+  }, [laser]);
   useEffect(() => {
-    if (locked) pulse.value = withSpring(0.82, { stiffness: 500, damping: 18 });
+    if (locked) pulse.value = withTiming(0.84, { duration: DUR.quick, easing: EASE.out });
   }, [locked, pulse]);
   const boxSt = useAnimatedStyle(() => ({ transform: [{ scale: pulse.value }] }));
   const laserSt = useAnimatedStyle(() => ({ top: `${laser.value * 100}%` }));
-  const hintSt = useAnimatedStyle(() => ({ opacity: hint.value }));
 
   const denied = perm && !perm.granted && !perm.canAskAgain;
   const corner = locked ? "#ffffff" : "#e5b873";
@@ -73,7 +70,7 @@ export function Scanner({ onScan }: { onScan: (text: string) => void }) {
               )}
             </Animated.View>
           )}
-          <Animated.View style={[{ position: "absolute", bottom: 16, backgroundColor: "rgba(0,0,0,.4)", paddingVertical: 6, paddingHorizontal: 12, borderRadius: 999 }, hintSt]}>
+          <Animated.View style={[{ position: "absolute", bottom: 16, backgroundColor: "rgba(0,0,0,.4)", paddingVertical: 6, paddingHorizontal: 12, borderRadius: 999 }]}>
             <T size={13} w={600} color="#fff" lh={1.5}>{locked ? "تم المسح ✓" : "وجّه الكاميرا على رمز الزبون"}</T>
           </Animated.View>
         </View>

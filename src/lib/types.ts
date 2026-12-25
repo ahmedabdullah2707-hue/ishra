@@ -15,3 +15,4 @@ export type Summary = {
   merchant: { id: string; name: string; color: string; logoText: string | null };
 };
 
+export type HistoryRow = { id: string; kind: string; created_at: string; amount: number; voided: boolean };

@@ -1,0 +1,39 @@
+<style>
+  #demo{position:fixed;z-index:99999;left:10px;top:calc(50% - 60px);direction:rtl;font:600 14px/1.5 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
+  #demo button{font:inherit;border:0;cursor:pointer;color:inherit}
+  #demo>button{width:44px;height:44px;border-radius:22px;background:#163a44;color:#fff;box-shadow:0 6px 18px -6px rgba(0,0,0,.6),0 0 0 2px rgba(255,255,255,.55);display:grid;place-items:center;opacity:.86}
+  #demo .p{position:fixed;left:10px;right:10px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:440px;margin:auto;background:#163a44;color:#eef6f7;border-radius:22px;padding:14px;box-shadow:0 20px 60px -12px rgba(0,0,0,.7);display:none}
+  #demo.on .p{display:block}
+  #demo .h{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+  #demo .g{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+  #demo .g.t{grid-template-columns:repeat(4,1fr)}
+  #demo .g button{min-height:44px;border-radius:13px;background:rgba(255,255,255,.12);padding:6px}
+  #demo .g button.y{background:#f29a7c;color:#2a1114}
+  #demo small{display:block;font-weight:400;opacity:.8;font-size:13px}
+</style>
+<div id="demo">
+  <button aria-label="أدوات التجربة" id="dT"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>
+  <div class="p" role="dialog" aria-label="أدوات التجربة">
+    <div class="h"><b>أدوات التجربة</b><button id="dX" aria-label="إغلاق" style="background:none;width:44px;height:44px;margin:-10px">✕</button></div>
+    <small id="dN">افتح بطاقة، وبعدها اضغط «اختم».</small>
+    <div class="g"><button class="y" data-a="stamp">اختم للزبون</button><button class="y" data-a="complete">كمّل البطاقة</button></div>
+    <div class="g"><button data-a="slow" aria-pressed="false">حركة بطيئة</button><button data-a="theme">نهاري / ليلي</button></div>
+    <div class="g t"><button data-n="/">زبون</button><button data-n="/cashier">موظف</button><button data-n="/manager">مدير</button><button data-n="/welcome?intro=1">افتتاحية</button></div>
+  </div>
+</div>
+<script>
+(function(){
+  var d=document.getElementById("demo"),n=document.getElementById("dN"),slow=false,idle=n.textContent;
+  var show=function(v){d.classList.toggle("on",v);n.textContent=window.__demo.open()?"الختم ينزل على البطاقة المفتوحة.":idle};
+  document.getElementById("dT").onclick=function(){show(!d.classList.contains("on"))};
+  document.getElementById("dX").onclick=function(){show(false)};
+  d.addEventListener("click",function(e){
+    var b=e.target.closest("[data-a],[data-n]");if(!b)return;
+    if(b.dataset.n){show(false);return window.__demo.nav(b.dataset.n)}
+    var a=b.dataset.a;
+    if(a==="slow"){slow=!slow;window.__slow(slow?.25:1);b.textContent=slow?"سرعة عادية":"حركة بطيئة";b.setAttribute("aria-pressed",slow);return}
+    if(a==="theme"){window.dispatchEvent(new Event("aumi-theme"));return}
+    if(window.__demo[a]())show(false);else n.textContent="لازم تفتح بطاقة أول، وبعدها اضغط «اختم».";
+  });
+})();
+</script>

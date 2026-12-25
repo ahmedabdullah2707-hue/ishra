@@ -4,18 +4,18 @@ import { useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { Platform, Pressable, View, type ViewStyle } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
-import Animated, {
-  FadeIn, FadeOut, interpolate, runOnJS, useAnimatedStyle, useSharedValue, withRepeat, withSequence, withSpring, withTiming,
-} from "react-native-reanimated";
+import Animated, { FadeOut, interpolate, runOnJS, useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from "react-native-reanimated";
 import Svg, { Line, SvgXml } from "react-native-svg";
 import { CheckIcon, GiftIcon } from "@/components/Icons";
 import { Logo } from "@/components/Logo";
+import { Nudge } from "@/components/rows";
 import { T } from "@/components/T";
 import { Card, PageBar, Screen, Skel } from "@/components/ui";
 import { api, fmtDate } from "@/lib/api";
 import { toAr } from "@/lib/card-design";
 import { SOURCE_LABEL, fmtCode } from "@/lib/gift-spec";
 import { useTheme } from "@/theme/theme";
+import { enter, SETTLE } from "@/theme/motion";
 
 type Gift = {
   id: string; code: string; title: string; details: string | null; source: string;
@@ -78,7 +78,7 @@ function GiftView({ gift, qr }: { gift: Gift; qr: string | null }) {
 
   return (
     <>
-      <Animated.View entering={ticketIn} style={{ marginTop: 8, borderRadius: 28, overflow: "hidden", backgroundColor: c.paper, boxShadow: `${c.shadow}, 0px 0px 0px 1px ${c.lineSoft}` } as ViewStyle}>
+      <Animated.View style={[enter.up(), { marginTop: 8, borderRadius: 28, overflow: "hidden", backgroundColor: c.paper, boxShadow: `${c.shadow}, 0px 0px 0px 1px ${c.lineSoft}` } as ViewStyle]}>
         {/* الوجه الأخضر */}
         <View style={{ gap: 8, paddingTop: 20, paddingHorizontal: 20, paddingBottom: 22, backgroundImage: c.gift, overflow: "hidden", filter: dim ? "saturate(0.4)" : undefined } as ViewStyle}>
           <View pointerEvents="none" style={{ position: "absolute", end: -60, top: -60, width: 220, height: 220, borderRadius: 110, backgroundImage: "radial-gradient(closest-side, rgba(230,176,74,.35), transparent)" } as ViewStyle} />
@@ -92,11 +92,15 @@ function GiftView({ gift, qr }: { gift: Gift; qr: string | null }) {
             </View>
           </View>
           <View style={{ position: "absolute", end: 18, top: 18, zIndex: 1 }}>
-            <Rock on={status === "ready"}>
+            {status === "ready" ? <Nudge>
               <View style={{ width: 56, height: 56, borderRadius: 18, backgroundColor: c.gold, alignItems: "center", justifyContent: "center", boxShadow: "0px 10px 24px -10px rgba(230,176,74,.8)" } as ViewStyle}>
                 <GiftIcon size={30} active color="#2b1d07" />
               </View>
-            </Rock>
+            </Nudge> : 
+              <View style={{ width: 56, height: 56, borderRadius: 18, backgroundColor: c.gold, alignItems: "center", justifyContent: "center", boxShadow: "0px 10px 24px -10px rgba(230,176,74,.8)" } as ViewStyle}>
+                <GiftIcon size={30} active color="#2b1d07" />
+              </View>
+            }
           </View>
           <T display w={700} size={28} lh={1.3} color="#fff" style={{ marginTop: 10, zIndex: 1 }}>{gift.title}</T>
           {gift.details ? <T size={14} lh={1.7} color="rgba(255,255,255,0.85)">{gift.details}</T> : null}
@@ -112,18 +116,18 @@ function GiftView({ gift, qr }: { gift: Gift; qr: string | null }) {
 
         <View style={{ paddingTop: 8, paddingHorizontal: 18, paddingBottom: 22, minHeight: 230, justifyContent: "center" }}>
           {status === "used" ? (
-            <Animated.View key="used" entering={popIn} style={{ alignItems: "center", gap: 6 }}>
+            <Animated.View key="used" style={[enter.scale(), { alignItems: "center", gap: 6 }]}>
               <Disc />
               <T size={18} w={700}>بالعافية!</T>
               <T size={13} tone="ink3">هالهدية انستلمت.</T>
             </Animated.View>
           ) : status === "expired" ? (
-            <Animated.View key="exp" entering={FadeIn} style={{ alignItems: "center", gap: 6 }}>
+            <Animated.View key="exp" style={[enter.fade(), { alignItems: "center", gap: 6 }]}>
               <T size={18} w={700} tone="ink2">انتهت صلاحيتها</T>
               <T size={13} tone="ink3">تابع رسائل المحل، يمكن تجيك هدية جديدة.</T>
             </Animated.View>
           ) : open && qr ? (
-            <Animated.View key="qr" entering={qrIn} exiting={FadeOut.duration(150)} style={{ alignItems: "center", gap: 10 }}>
+            <Animated.View key="qr" exiting={FadeOut.duration(150)} style={[enter.scale(), { alignItems: "center", gap: 10 }]}>
               <T size={13} w={700} color={c.coral2}>ورّي هالرمز للموظف</T>
               <View style={{ width: 230, aspectRatio: 1, padding: 14, borderRadius: 20, backgroundColor: "#fff", boxShadow: `0px 0px 0px 1px ${c.lineSoft}, 0px 14px 30px -18px rgba(0,0,0,.5)` } as ViewStyle}>
                 <SvgXml xml={qr} width="100%" height="100%" />
@@ -134,7 +138,7 @@ function GiftView({ gift, qr }: { gift: Gift; qr: string | null }) {
               </Pressable>
             </Animated.View>
           ) : (
-            <Animated.View key="closed" entering={FadeIn} exiting={FadeOut.duration(150)} style={{ alignItems: "center", gap: 6, paddingTop: 20, paddingHorizontal: 4, paddingBottom: 4 }}>
+            <Animated.View key="closed" exiting={FadeOut.duration(150)} style={[enter.fade(), { alignItems: "center", gap: 6, paddingTop: 20, paddingHorizontal: 4, paddingBottom: 4 }]}>
               <Veil />
               <T w={700}>الرمز مخفي</T>
               <T size={13} tone="ink3" style={{ marginBottom: 14 }}>افتحه بس لما توصل للموظف</T>
@@ -219,7 +223,7 @@ function SwipeOpen({ onOpen }: { onOpen: () => void }) {
       if (x.value < -max.value * 0.75) {
         x.value = withTiming(-max.value, { duration: 120 });
         runOnJS(fire)();
-      } else x.value = withSpring(0, { stiffness: 500, damping: 30 });
+      } else x.value = withSpring(0, { ...SETTLE, overshootClamping: true });
     });
   const tap = Gesture.Tap().onEnd(() => {
     x.value = withSequence(withTiming(-24, { duration: 220 }), withTiming(0, { duration: 230 }));
@@ -250,17 +254,6 @@ function SwipeOpen({ onOpen }: { onOpen: () => void }) {
   );
 }
 
-function Rock({ children, on }: { children: React.ReactNode; on: boolean }) {
-  const r = useSharedValue(0);
-  useEffect(() => {
-    if (!on) return;
-    const q = 900 / 3;
-    r.value = withRepeat(withSequence(withTiming(-8, { duration: q }), withTiming(6, { duration: q }), withTiming(0, { duration: q }), withTiming(0, { duration: 2600 })), -1);
-  }, [on, r]);
-  const st = useAnimatedStyle(() => ({ transform: [{ rotate: `${r.value}deg` }] }));
-  return <Animated.View style={st}>{children}</Animated.View>;
-}
-
 function Disc() {
   const { c } = useTheme();
   const s = useSharedValue(0);
@@ -275,15 +268,3 @@ function Disc() {
   );
 }
 
-const ticketIn = () => {
-  "worklet";
-  return { initialValues: { opacity: 0, transform: [{ translateY: 16 }] }, animations: { opacity: withTiming(1, { duration: 300 }), transform: [{ translateY: withSpring(0, { stiffness: 260, damping: 24 }) }] } };
-};
-const popIn = () => {
-  "worklet";
-  return { initialValues: { opacity: 0, transform: [{ scale: 0.8 }] }, animations: { opacity: withTiming(1, { duration: 250 }), transform: [{ scale: withSpring(1) }] } };
-};
-const qrIn = () => {
-  "worklet";
-  return { initialValues: { opacity: 0, transform: [{ scale: 0.92 }] }, animations: { opacity: withTiming(1, { duration: 300 }), transform: [{ scale: withSpring(1, { stiffness: 300, damping: 24 }) }] } };
-};

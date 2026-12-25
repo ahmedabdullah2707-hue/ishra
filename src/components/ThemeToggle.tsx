@@ -1,13 +1,14 @@
 import { useEffect } from "react";
-import Animated, { useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import Svg, { Circle, Defs, Line, Mask, Rect } from "react-native-svg";
+import { MOVE } from "@/theme/motion";
 import { useTheme } from "@/theme/theme";
 import { IconBtn } from "./ui";
 
 /** الشمس/القمر (نفس SunMoon بالموقع) */
 export function SunMoon({ dark, size = 22, color }: { dark: boolean; size?: number; color: string }) {
   const r = useSharedValue(dark ? 40 : 90);
-  useEffect(() => { r.value = withSpring(dark ? 40 : 90, { stiffness: 260, damping: 18 }); }, [dark, r]);
+  useEffect(() => { r.value = withTiming(dark ? 40 : 90, MOVE); }, [dark, r]);
   const st = useAnimatedStyle(() => ({ transform: [{ rotate: `${r.value}deg` }] }));
   return (
     <Animated.View style={st}>

@@ -2,7 +2,7 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { Pressable, View, type ViewStyle } from "react-native";
-import Animated, { FadeIn, FadeOut, LinearTransition, useAnimatedStyle, withSpring, withTiming } from "react-native-reanimated";
+import Animated, { FadeOut, LinearTransition, useAnimatedStyle, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { DashScreen, dash } from "@/components/DashShell";
 import { GiftIcon, StampIcon } from "@/components/Icons";
@@ -16,6 +16,7 @@ import { GIFT_QUICK, VALID_CHOICES, guessGiftKind, validLabel, type Gift } from 
 import { PERIOD_CHOICES, PERIOD_DAYS, PERIOD_LABEL, type Period } from "@/lib/reminder-periods";
 import { alpha } from "@/lib/color";
 import { useTheme } from "@/theme/theme";
+import { enter, GLIDE } from "@/theme/motion";
 
 type Data = {
   merchant: { name: string; color: string; logoText: string | null; reward: string };
@@ -204,9 +205,9 @@ function Composer({ merchant, initialTo, counts: initialCounts, quota, reminder 
           })}
         </View>
         {isAuto && (
-          <Animated.View entering={FadeIn} exiting={FadeOut} layout={LinearTransition} style={{
+          <Animated.View exiting={FadeOut} layout={LinearTransition} style={[enter.fade(), {
             gap: 14, padding: 14, borderRadius: 16, backgroundColor: c.skyBg, boxShadow: `inset 0px 0px 0px 1px ${alpha(c.sky, 0.25)}`,
-          } as ViewStyle}>
+          } as ViewStyle]}>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
               <View style={{ flex: 1, gap: 2 }}>
                 <T size={15} w={700}>تذكير تلقائي</T>
@@ -347,7 +348,7 @@ function GiftPicker({ type, setType, allowStamps, bonus, setBonus, item, setItem
   const [w, setW] = useState(0);
   const idx = Math.max(0, opts.findIndex(([k]) => k === type));
   const seg = w ? (w - 8 - 4 * (opts.length - 1)) / opts.length : 0;
-  const bg = useAnimatedStyle(() => ({ transform: [{ translateX: withSpring(-(idx * (seg + 4)), { stiffness: 500, damping: 36 }) }] }), [idx, seg]);
+  const bg = useAnimatedStyle(() => ({ transform: [{ translateX: withTiming(-(idx * (seg + 4)), GLIDE) }] }), [idx, seg]);
   return (
     <View style={{ gap: 14 }}>
       <View onLayout={(e) => setW(e.nativeEvent.layout.width)} style={{ flexDirection: "row", gap: 4, padding: 4, borderRadius: 16, backgroundColor: c.cream2 }}>
@@ -363,14 +364,14 @@ function GiftPicker({ type, setType, allowStamps, bonus, setBonus, item, setItem
         })}
       </View>
       {type === "stamps" && (
-        <Animated.View key="s" entering={upIn}>
+        <Animated.View key="s" style={enter.up()}>
           <Field label="تنضاف على بطاقته بزيارته الجاية">
             <Chips value={bonus} onChange={setBonus} options={[1, 2, 3].map((b) => [b, `+${toAr(b)} ختم`] as [number, string])} />
           </Field>
         </Animated.View>
       )}
       {type === "item" && (
-        <Animated.View key="i" entering={upIn} style={{ gap: 12 }}>
+        <Animated.View key="i" style={[enter.up(), { gap: 12 }]}>
           <Chips value={GIFT_QUICK.find((q) => q.title === item.title)?.title ?? null} onChange={(t) => { const q = GIFT_QUICK.find((x) => x.title === t)!; setItem({ ...item, title: q.title, kind: q.kind }); }} options={GIFT_QUICK.map((q) => [q.title, q.title] as [string, string])} />
           <Field label="اسم الهدية">
             <Input maxLength={40} value={item.title} placeholder="مثلاً: قهوة مجانية" onChangeText={(v) => setItem({ ...item, title: v, kind: guessGiftKind(v) })} />
@@ -400,7 +401,3 @@ function GiftPicker({ type, setType, allowStamps, bonus, setBonus, item, setItem
   );
 }
 
-const upIn = () => {
-  "worklet";
-  return { initialValues: { opacity: 0, transform: [{ translateY: 6 }] }, animations: { opacity: withTiming(1, { duration: 200 }), transform: [{ translateY: withSpring(0) }] } };
-};

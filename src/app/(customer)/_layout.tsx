@@ -4,6 +4,7 @@ import { useShowCard } from "@/components/ShowCard";
 import { openUrl } from "@/lib/nav";
 import { useNotificationTaps } from "@/lib/push";
 import { useWallet } from "@/lib/wallet-store";
+import { TAB_MOTION } from "@/theme/tabs-motion";
 
 /** تطبيق الزبون: الشريط السفلي يبقى ثابت بين التبويبات حتى تنسحب الحبة بسلاسة */
 export default function CustomerLayout() {
@@ -13,7 +14,7 @@ export default function CustomerLayout() {
   return (
     <>
     <Tabs
-      screenOptions={{ headerShown: false, animation: "fade", sceneStyle: { backgroundColor: "transparent" } }}
+      screenOptions={{ headerShown: false, ...TAB_MOTION, sceneStyle: { backgroundColor: "transparent" } }}
       tabBar={(p) => (
         <Dock
           tabs={CUSTOMER_TABS}

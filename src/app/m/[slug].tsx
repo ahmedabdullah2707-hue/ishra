@@ -3,18 +3,20 @@ import * as Haptics from "expo-haptics";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { Platform, View, type ViewStyle } from "react-native";
-import Animated, { useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withSpring, withTiming } from "react-native-reanimated";
+import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Dots } from "@/components/Hero";
 import { CheckIcon, GiftIcon, QrIcon, StampIcon } from "@/components/Icons";
 import { Logo } from "@/components/Logo";
 import { LoyaltyCard } from "@/components/LoyaltyCard";
 import { PrizeIcon, defaultPrizeIcon } from "@/components/PrizeIcon";
+import { Nudge } from "@/components/rows";
 import { T } from "@/components/T";
 import { Btn, Card, Item, PageBar, Screen, Skel, Spinner, useToast } from "@/components/ui";
 import { api } from "@/lib/api";
 import { lookFor, type Stage } from "@/lib/card-design";
 import { useTheme } from "@/theme/theme";
+import { enter } from "@/theme/motion";
 
 type Merchant = {
   slug: string; name: string; category: string; color: string; logo_text: string | null; address: string | null;
@@ -62,24 +64,24 @@ function MerchantView({ m, loggedIn }: { m: Merchant; loggedIn: boolean }) {
           <PageBar title={m.name} back="/(customer)" dark />
           <View style={{ alignItems: "center", marginTop: 4 }}>
             <Item i={0}>
-              <Bob>
+              <Animated.View style={enter.scale(0, 80)}>
                 <View style={{ width: 84, height: 84, borderRadius: 28, backgroundColor: "rgba(255,255,255,.16)", alignItems: "center", justifyContent: "center", overflow: "hidden" }}>
                   <Logo text={m.logo_text} name={m.name} size={40} />
                 </View>
-              </Bob>
+              </Animated.View>
             </Item>
             <Item i={1}><T display w={700} size={30} lh={1.25} color="#fff" align="center" style={{ marginTop: 12, marginBottom: 4 }}>{m.name}</T></Item>
             <Item i={2}><T color="rgba(255,255,255,0.7)" align="center">{m.category}{m.address ? ` · ${m.address}` : ""}</T></Item>
           </View>
         </View>
 
-        <Animated.View entering={cardIn} style={{ marginTop: -36, zIndex: 2 }}>
+        <Animated.View style={[enter.up(0, 120), { marginTop: -36, zIndex: 2 }]}>
           <LoyaltyCard name={m.name} color={c.forest950} logoText={m.logo_text} stamps={start} stampsRequired={required} rewardText={m.reward_text} rewardsCount={0} subtitle="هكذا تبدأ بطاقتك" look={look} />
         </Animated.View>
 
         {m.signup_bonus > 0 && (
-          <Animated.View entering={popIn} style={{ marginTop: 14, flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: c.goldSoft, borderRadius: 18, padding: 14 }}>
-            <Swing><T size={30} lh={1.3}>🎁</T></Swing>
+          <Animated.View style={[enter.up(0, 260), { marginTop: 14, flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: c.goldSoft, borderRadius: 18, padding: 14 }]}>
+            <Nudge><T size={30} lh={1.3}>🎁</T></Nudge>
             <View style={{ flex: 1 }}>
               <T w={700}>هدية انضمام</T>
               <T size={13} tone="ink2">تبدأ بـ{m.signup_bonus === 1 ? " ختم مجاني" : ` ${m.signup_bonus} أختام مجانية`} أول ما تنضم.</T>
@@ -123,10 +125,10 @@ function MerchantView({ m, loggedIn }: { m: Merchant; loggedIn: boolean }) {
       </Screen>
 
       {/* زر الانضمام ثابت بالأسفل */}
-      <Animated.View entering={barIn} style={{
+      <Animated.View style={[enter.bar(120), {
         position: "absolute", left: 0, right: 0, bottom: 0, zIndex: 30, paddingTop: 14, paddingHorizontal: 18, paddingBottom: 16 + insets.bottom,
         backgroundImage: `linear-gradient(to top, ${c.cream} 70%, transparent)`,
-      } as ViewStyle}>
+      } as ViewStyle]}>
         <JoinButton slug={m.slug} name={m.name} loggedIn={loggedIn} label={loggedIn ? "انضم واحصل على البطاقة" : "سجّل برقم هاتفك وانضم"} />
       </Animated.View>
     </View>
@@ -158,39 +160,3 @@ function JoinButton({ slug, loggedIn, label, name }: { slug: string; loggedIn: b
   );
 }
 
-function Bob({ children }: { children: React.ReactNode }) {
-  const y = useSharedValue(0), r = useSharedValue(0);
-  useEffect(() => {
-    y.value = withRepeat(withSequence(withTiming(-6, { duration: 2000 }), withTiming(0, { duration: 2000 })), -1);
-    r.value = withRepeat(withSequence(withTiming(-3, { duration: 1333 }), withTiming(3, { duration: 1333 }), withTiming(0, { duration: 1334 })), -1);
-  }, [y, r]);
-  const st = useAnimatedStyle(() => ({ transform: [{ translateY: y.value }, { rotate: `${r.value}deg` }] }));
-  return <Animated.View style={st}>{children}</Animated.View>;
-}
-
-function Swing({ children }: { children: React.ReactNode }) {
-  const r = useSharedValue(0);
-  useEffect(() => {
-    const q = 800 / 3;
-    r.value = withRepeat(withSequence(withTiming(-12, { duration: q }), withTiming(10, { duration: q }), withTiming(0, { duration: q }), withTiming(0, { duration: 2000 })), -1);
-  }, [r]);
-  const st = useAnimatedStyle(() => ({ transform: [{ rotate: `${r.value}deg` }] }));
-  return <Animated.View style={st}>{children}</Animated.View>;
-}
-
-const cardIn = () => {
-  "worklet";
-  const sp = { stiffness: 200, damping: 20 };
-  return {
-    initialValues: { opacity: 0, transform: [{ translateY: 40 }, { rotate: "-2deg" }] },
-    animations: { opacity: withDelay(250, withTiming(1, { duration: 300 })), transform: [{ translateY: withDelay(250, withSpring(0, sp)) }, { rotate: withDelay(250, withSpring("0deg", sp)) }] },
-  };
-};
-const popIn = () => {
-  "worklet";
-  return { initialValues: { opacity: 0, transform: [{ scale: 0.9 }] }, animations: { opacity: withDelay(450, withTiming(1, { duration: 250 })), transform: [{ scale: withDelay(450, withSpring(1)) }] } };
-};
-const barIn = () => {
-  "worklet";
-  return { initialValues: { transform: [{ translateY: 100 }] }, animations: { transform: [{ translateY: withDelay(500, withSpring(0, { stiffness: 300, damping: 28 })) }] } };
-};

@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
-import Animated, { FadeIn, FadeOut, useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from "react-native-reanimated";
+import Animated, { FadeOut, useAnimatedStyle, useSharedValue, withSequence, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { HeroGreen } from "@/components/Hero";
 import { ArrowIcon, ShieldIcon, StampIcon } from "@/components/Icons";
@@ -10,6 +10,7 @@ import { Alert, Btn, Card, Field, IconBtn, Input, Screen } from "@/components/ui
 import { api } from "@/lib/api";
 import { saveStaff } from "@/lib/session";
 import { useTheme } from "@/theme/theme";
+import { enter } from "@/theme/motion";
 
 export const BLOCKED = "الحساب غير مفعّل، تواصل مع الإدارة";
 
@@ -50,7 +51,7 @@ export default function StaffLogin() {
             <T size={12} color="#fff" lh={1.5}>الموظفين</T>
           </View>
         </View>
-        <Animated.View entering={stampIn} style={{ width: 70, height: 70, borderRadius: 24, backgroundColor: c.gold2, alignItems: "center", justifyContent: "center", marginTop: 22, marginBottom: 10 }}>
+        <Animated.View style={[enter.scale(0, 80), { width: 70, height: 70, borderRadius: 24, backgroundColor: c.gold2, alignItems: "center", justifyContent: "center", marginTop: 22, marginBottom: 10 }]}>
           <StampIcon size={36} color={c.forest950} />
         </Animated.View>
         <T display size={30} lh={1.25} color="#fff" style={{ marginBottom: 4 }}>دخول المحل</T>
@@ -65,7 +66,7 @@ export default function StaffLogin() {
           <Field label="كلمة المرور">
             <Input ltr secureTextEntry value={password} onChangeText={setPassword} autoComplete="current-password" textContentType="password" onSubmitEditing={() => phone && password && submit()} />
           </Field>
-          {error && <Animated.View entering={FadeIn} exiting={FadeOut}><Alert>{error}</Alert></Animated.View>}
+          {error && <Animated.View exiting={FadeOut} style={enter.fade()}><Alert>{error}</Alert></Animated.View>}
           <Btn loading={busy} disabled={!phone || !password} onPress={submit}>دخول</Btn>
           <View style={{ flexDirection: "row", gap: 6, justifyContent: "center", alignItems: "center" }}>
             <ShieldIcon size={16} color={c.ink2} />
@@ -77,11 +78,3 @@ export default function StaffLogin() {
   );
 }
 
-const stampIn = () => {
-  "worklet";
-  const sp = { stiffness: 400, damping: 14 };
-  return {
-    initialValues: { transform: [{ scale: 0 }, { rotate: "-30deg" }] },
-    animations: { transform: [{ scale: withSpring(1, sp) }, { rotate: withSpring("0deg", sp) }] },
-  };
-};

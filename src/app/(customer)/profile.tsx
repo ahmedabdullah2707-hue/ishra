@@ -3,7 +3,7 @@ import { router, useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import Constants from "expo-constants";
 import { Linking, Platform, View, type ViewStyle } from "react-native";
-import Animated, { useAnimatedStyle, useSharedValue, withDelay, withSpring, withTiming } from "react-native-reanimated";
+import Animated from "react-native-reanimated";
 import { HeroGreen } from "@/components/Hero";
 import { BellIcon, ChevronIcon, EditIcon, GiftIcon, LogoutIcon, ShieldIcon, SparkleIcon, WalletIcon, AlertIcon } from "@/components/Icons";
 import { CountUp } from "@/components/Stats";
@@ -17,6 +17,7 @@ import type { WalletCard } from "@/lib/types";
 import { ThemePicker } from "@/components/ThemePicker";
 import { wallet } from "@/lib/wallet-store";
 import { useTheme } from "@/theme/theme";
+import { enter } from "@/theme/motion";
 
 const PRIVACY_URL = `${(Constants.expoConfig?.extra?.apiUrl as string | undefined) ?? "https://loyalty.gvr1.com"}/privacy`;
 
@@ -103,7 +104,7 @@ export default function ProfileScreen() {
           </View>
         </HeroGreen>
         <View style={{ marginTop: -36, zIndex: 2 }}>
-          <Animated.View entering={rise(150)} style={{ flexDirection: "row", borderRadius: 24, paddingVertical: 16, paddingHorizontal: 6, backgroundColor: c.paper, boxShadow: `${c.shadow}, 0px 0px 0px 1px ${c.lineSoft}` } as ViewStyle}>
+          <Animated.View style={[enter.up(3), { flexDirection: "row", borderRadius: 24, paddingVertical: 16, paddingHorizontal: 6, backgroundColor: c.paper, boxShadow: `${c.shadow}, 0px 0px 0px 1px ${c.lineSoft}` } as ViewStyle]}>
             {([[stamps, "ختم هسه"], [stats?.visits_30 ?? 0, "زيارة هالشهر"], [stats?.visits ?? 0, "كل زياراتك"], [stats?.rewards ?? 0, "هدية ربحتها"]] as const).map(([v, l], i) => (
               <View key={l} style={{ flex: 1, alignItems: "center", gap: 2, borderStartWidth: i ? 1 : 0, borderColor: c.line }}>
                 <T display size={24} color={i === 3 ? c.coral2 : c.ink}><CountUp value={v} /></T>
@@ -121,7 +122,7 @@ export default function ProfileScreen() {
           ))}
         </View>
 
-        <Animated.View entering={rise(300, 12)} style={{ marginTop: 14 }}>
+        <Animated.View style={[enter.up(5), { marginTop: 14 }]}>
           <Card style={{ paddingVertical: 14, paddingHorizontal: 16 }}>
             <PushSetting />
           </Card>
@@ -205,15 +206,8 @@ function MenuItem({ icon, label, hint, onPress, first }: { icon: React.ReactNode
 
 function Avatar({ letter }: { letter: string }) {
   const { c } = useTheme();
-  const s = useSharedValue(0), r = useSharedValue(-40);
-  useEffect(() => {
-    const sp = { stiffness: 400, damping: 15 };
-    s.value = withSpring(1, sp);
-    r.value = withSpring(0, sp);
-  }, [s, r]);
-  const st = useAnimatedStyle(() => ({ transform: [{ scale: s.value }, { rotate: `${r.value}deg` }] }));
   return (
-    <Animated.View style={[{ width: 70, height: 70, borderRadius: 35, backgroundColor: c.gold2, alignItems: "center", justifyContent: "center", boxShadow: "0px 0px 0px 4px rgba(255,255,255,.15)" } as ViewStyle, st]}>
+    <Animated.View style={[{ width: 70, height: 70, borderRadius: 35, backgroundColor: c.gold2, alignItems: "center", justifyContent: "center", boxShadow: "0px 0px 0px 4px rgba(255,255,255,.15)" } as ViewStyle, enter.scale(0, 60)]}>
       <T size={28} w={700} color={c.forest950} lh={1.2}>{letter}</T>
     </Animated.View>
   );
@@ -250,10 +244,3 @@ function PushSetting() {
   );
 }
 
-const rise = (delay: number, dy = 20) => () => {
-  "worklet";
-  return {
-    initialValues: { opacity: 0, transform: [{ translateY: dy }] },
-    animations: { opacity: withDelay(delay, withTiming(1, { duration: 300 })), transform: [{ translateY: withDelay(delay, withSpring(0)) }] },
-  };
-};

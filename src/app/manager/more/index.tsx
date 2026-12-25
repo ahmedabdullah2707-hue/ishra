@@ -2,13 +2,14 @@
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { View, type ViewStyle } from "react-native";
-import Animated, { withDelay, withSpring, withTiming } from "react-native-reanimated";
+import Animated from "react-native-reanimated";
 import { DashScreen, dash } from "@/components/DashShell";
 import { BellIcon, CardsIcon, QrIcon, SparkleIcon, StoreIcon, UsersIcon } from "@/components/Icons";
 import { T } from "@/components/T";
 import { ThemePicker } from "@/components/ThemePicker";
 import { Card, Item, Press } from "@/components/ui";
 import { useTheme } from "@/theme/theme";
+import { enter } from "@/theme/motion";
 
 export default function More() {
   const { c } = useTheme();
@@ -39,7 +40,7 @@ export default function More() {
           </Item>
         ))}
       </View>
-      <Animated.View entering={revealIn}>
+      <Animated.View style={enter.up(1)}>
         <Card style={{ gap: 12 }}>
           <View>
             <T w={700}>المظهر</T>
@@ -52,7 +53,3 @@ export default function More() {
   );
 }
 
-const revealIn = () => {
-  "worklet";
-  return { initialValues: { opacity: 0, transform: [{ translateY: 18 }] }, animations: { opacity: withDelay(100, withTiming(1, { duration: 400 })), transform: [{ translateY: withDelay(100, withSpring(0)) }] } };
-};
