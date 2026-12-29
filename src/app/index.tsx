@@ -5,6 +5,7 @@ import { LAUNCH } from "@/components/aumi/Intro";
 import { launchCover, onboarding, takeColdStart } from "@/lib/launch";
 import { getToken, saveCustomer, staffRole } from "@/lib/session";
 import { api } from "@/lib/api";
+import { STORES } from "@/lib/platform";
 import { useTheme } from "@/theme/theme";
 
 const CHECKED = "aumi_cookie_checked";
@@ -16,7 +17,7 @@ export default function Gate() {
   const [to, setTo] = useState<string | null>(null);
   useEffect(() => {
     (async () => {
-      let [customer, role, seen] = await Promise.all([getToken("customer"), staffRole(), onboarding.seen()]);
+      let [customer, role, seen] = await Promise.all([getToken("customer"), STORES ? staffRole() : null, onboarding.seen()]);
       // زبون الموقع القديم: عنده كوكي شغّال بس ماكو علامة. نسأل السيرفر مرة وحدة حتى ما يسجل من جديد
       if (Platform.OS === "web" && !customer && !role && !localStorage.getItem(CHECKED)) {
         const r = await api("/api/app/home");

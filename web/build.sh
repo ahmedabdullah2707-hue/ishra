@@ -3,7 +3,7 @@
 set -e
 cd "$(dirname "$0")/.."
 rm -rf web/dist
-EXPO_OFFLINE=1 CI=1 npx expo export -p web --output-dir web/dist
+EXPO_PUBLIC_STORES=1 EXPO_OFFLINE=1 CI=1 npx expo export -p web --output-dir web/dist
 cd web/dist
 rm -f metadata.json
 # الخطوط تطلع بمجلد اسمه node_modules، وبعض أدوات النشر تحذفه

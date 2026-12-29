@@ -1,5 +1,6 @@
 import { Platform } from "react-native";
 import { API_URL } from "./config";
+import { STORES } from "./platform";
 import { getToken } from "./session";
 
 type Res<T> = { ok: true; data: T } | { ok: false; error: string; status: number };
@@ -14,7 +15,7 @@ export async function api<T = Record<string, unknown>>(
     const headers: Record<string, string> = { accept: "application/json" };
     if (data !== undefined) headers["content-type"] = "application/json";
     if (Platform.OS !== "web") {
-      const [c, s] = await Promise.all([getToken("customer"), getToken("staff")]);
+      const [c, s] = await Promise.all([getToken("customer"), STORES ? getToken("staff") : null]);
       headers["x-client"] = "app";
       if (c) headers["x-app-customer"] = c;
       if (s) headers["x-app-staff"] = s;

@@ -1,12 +1,12 @@
 /** الإشعارات: الهدايا الجاهزة ورسائل المحلات (كانت ورقة بالرئيسية، صارت تبويب) */
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
-import { RefreshControl, View } from "react-native";
+import { View } from "react-native";
 import { GiftIcon, SparkleIcon } from "@/components/Icons";
 import { Logo } from "@/components/Logo";
 import { MRow, RowTitle, Thumb } from "@/components/rows";
 import { T } from "@/components/T";
-import { Card, Item, Screen, Skel } from "@/components/ui";
+import { Card, Item, Screen, Skel, useRefresh } from "@/components/ui";
 import { api, timeAgo } from "@/lib/api";
 import { openUrl } from "@/lib/nav";
 import type { Note, WalletCard } from "@/lib/types";
@@ -17,7 +17,6 @@ export default function Notifications() {
   const { c } = useTheme();
   const [d, setD] = useState<{ cards: WalletCard[]; notes: Note[] } | null>(null);
   const [failed, setFailed] = useState<string | null>(null);
-  const [refreshing, setRefreshing] = useState(false);
 
   const load = useCallback(async () => {
     const r = await api<{ cards: WalletCard[]; notes: Note[] }>("/api/app/home");
@@ -29,11 +28,12 @@ export default function Notifications() {
     if (r.data.notes.some((n) => !n.read)) api("/api/notifications", {});
     wallet.set({ cards: r.data.cards, notif: ready });
   }, []);
+  const refresh = useRefresh(load);
   useFocusEffect(useCallback(() => { load(); }, [load]));
 
   const ready = d?.cards.filter((x) => x.rewards > 0) ?? [];
   return (
-    <Screen refresh={<RefreshControl refreshing={refreshing} tintColor={c.ink3} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} />}>
+    <Screen refresh={refresh}>
       <T display w={700} size={26} lh={1.3} style={{ marginTop: 24, marginBottom: 16 }}>الإشعارات</T>
       {!d ? (
         failed

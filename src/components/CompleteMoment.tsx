@@ -13,7 +13,10 @@ import { BOW, BOX_BODY } from "./Art";
 import { E, seg, track, type Seg } from "./aumi/timeline";
 import { LoyaltyCard } from "./LoyaltyCard";
 import { PrizeIcon } from "./PrizeIcon";
+import { Overlay } from "./Overlay";
 import { T } from "./T";
+import { NATIVE_LOOK } from "@/lib/platform";
+import { enter } from "@/theme/motion";
 import { Btn } from "./ui";
 
 export type Won = {
@@ -32,6 +35,7 @@ const LID_Y: Seg[] = [[OPEN, 0.26, -50, E.outSoft], [OPEN + 0.26, 0.34, 58, E.in
 const LID_R: Seg[] = [[OPEN, 0.26, 30, E.outSoft], [OPEN + 0.26, 0.34, 68, E.in], [OPEN + 0.6, 0.12, 63, E.outSoft]];
 
 export function CompleteMoment({ won, onClose }: { won: Won | null; onClose: () => void }) {
+  if (NATIVE_LOOK) return won ? <Overlay onBack={onClose}><Animated.View style={[{ flex: 1 }, enter.fade()]}><Moment won={won} onClose={onClose} /></Animated.View></Overlay> : null;
   return (
     <Modal transparent visible={!!won} animationType="fade" statusBarTranslucent onRequestClose={onClose}>
       {won && <Moment won={won} onClose={onClose} />}

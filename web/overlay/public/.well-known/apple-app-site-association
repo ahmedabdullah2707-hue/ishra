@@ -1,0 +1,7 @@
+{
+  "applinks": {
+    "details": [
+      { "appIDs": ["DKY4JVXAWJ.com.jifaralab.ishra"], "components": [{ "/": "/m/*" }, { "/": "/card/*" }, { "/": "/rewards*" }] }
+    ]
+  }
+}

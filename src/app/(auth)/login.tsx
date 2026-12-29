@@ -176,11 +176,11 @@ function PhoneBox({ value, onChange, onSubmit }: { value: string; onChange: (v: 
     } as ViewStyle}>
       <T size={13} w={600} tone="ink2" style={{ writingDirection: "ltr" }}>+964</T>
       <TextInput
-        value={value} onChangeText={onChange} onSubmitEditing={onSubmit}
+        value={value} onChangeText={onChange} onSubmitEditing={onSubmit} selectionColor={c.forest500} cursorColor={c.forest700} maxFontSizeMultiplier={1.15}
         inputMode="tel" keyboardType="phone-pad" autoComplete="tel" textContentType="telephoneNumber" autoFocus
         placeholder="0770 123 4567" placeholderTextColor={c.ink3} accessibilityLabel="رقم الهاتف"
         onFocus={() => setFocus(true)} onBlur={() => setFocus(false)}
-        style={{ flex: 1, fontSize: 18, letterSpacing: 0.5, color: c.ink, textAlign: "left", writingDirection: "ltr", fontFamily: "IBMPlexSansArabic_400Regular", minWidth: 0, ...(Platform.OS === "web" ? { outlineStyle: "none" } : {}) } as object}
+        style={{ flex: 1, alignSelf: "stretch", paddingVertical: 0, includeFontPadding: false, fontSize: 18, letterSpacing: 0.5, color: c.ink, textAlign: "left", writingDirection: "ltr", fontFamily: "IBMPlexSansArabic_400Regular", minWidth: 0, ...(Platform.OS === "web" ? { outlineStyle: "none" } : {}) } as object}
       />
     </View>
   );

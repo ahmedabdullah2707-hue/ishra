@@ -8,6 +8,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withDelay, withTiming } fro
 import Svg, { Circle, ClipPath, Defs, G, LinearGradient, Path, Stop } from "react-native-svg";
 import { ARRIVE, DUR, EASE } from "@/theme/motion";
 import { useTheme } from "@/theme/theme";
+import { NATIVE_LOOK } from "@/lib/platform";
 import { BTN, CARDS, GIFT, STRAP, WALLET } from "./aumi/paths";
 import { Press } from "./ui";
 
@@ -50,8 +51,9 @@ export function WalletPocket({ on, top, height, onOpen }: { on: boolean; top: nu
       <Animated.View pointerEvents={on ? "auto" : "none"} accessibilityElementsHidden={!on} style={[{ position: "absolute", top, left: -OUT, right: -OUT, height: h, zIndex: 50 }, front]}>
         <Press onPress={onOpen} scale={0.985} accessibilityLabel="افتح المحفظة" style={{ height: h }}>
           <View onLayout={(e) => setW(Math.round(e.nativeEvent.layout.width))} style={{ height: h, justifyContent: "center", direction: "ltr" } as ViewStyle}>
+            {NATIVE_LOOK && <View pointerEvents="none" style={{ position: "absolute", left: 0, right: 0, top: DIP / 2, bottom: 0, borderRadius: R, boxShadow: "0px -6px 24px rgba(0,0,0,0.34), 0px 16px 40px rgba(0,0,0,0.26)" } as ViewStyle} />}
             {w > 0 && (
-              <Svg width={w} height={h} style={{ position: "absolute", top: 0, left: 0, overflow: "visible", filter: "drop-shadow(0px -6px 12px rgba(0,0,0,0.34)) drop-shadow(0px 16px 20px rgba(0,0,0,0.26))" } as object}>
+              <Svg width={w} height={h} style={{ position: "absolute", top: 0, left: 0, overflow: "visible", ...(NATIVE_LOOK ? null : { filter: "drop-shadow(0px -6px 12px rgba(0,0,0,0.34)) drop-shadow(0px 16px 20px rgba(0,0,0,0.26))" }) } as object}>
                 <Defs>
                   <LinearGradient id="skin" x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor={s.top} /><Stop offset="1" stopColor={s.bottom} /></LinearGradient>
                 </Defs>

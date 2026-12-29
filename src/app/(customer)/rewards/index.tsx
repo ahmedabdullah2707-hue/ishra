@@ -1,7 +1,7 @@
 /** مكافآتي: الهدايا الجاهزة والعروض الخاصة والبطاقات القريبة تكمل (نفس RewardsView بالموقع) */
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
-import { RefreshControl, View, type ViewStyle } from "react-native";
+import { View, type ViewStyle } from "react-native";
 import Animated from "react-native-reanimated";
 import { GiftArt } from "@/components/Art";
 import { HeroGreen } from "@/components/Hero";
@@ -10,7 +10,7 @@ import { Logo } from "@/components/Logo";
 import { Bar, Kpi, MRow, Nudge, RowTitle, Thumb } from "@/components/rows";
 import { CountUp } from "@/components/Stats";
 import { T } from "@/components/T";
-import { Card, Item, Screen, Skel } from "@/components/ui";
+import { Card, Item, Screen, Skel, useRefresh } from "@/components/ui";
 import { api } from "@/lib/api";
 import { enter } from "@/theme/motion";
 import { useTheme } from "@/theme/theme";
@@ -28,11 +28,11 @@ const days = (iso: string) => Math.max(0, Math.ceil((new Date(iso).getTime() - D
 export default function RewardsScreen() {
   const { c } = useTheme();
   const [d, setD] = useState<Raw | null>(null);
-  const [refreshing, setRefreshing] = useState(false);
   const load = useCallback(async () => {
     const r = await api<Raw>("/api/app/rewards");
     if (r.ok) setD(r.data);
   }, []);
+  const refresh = useRefresh(load);
   useFocusEffect(useCallback(() => { load(); }, [load]));
 
   const rewards = d?.rewards ?? [];
@@ -42,7 +42,7 @@ export default function RewardsScreen() {
     .map((x) => ({ id: x.id, name: x.merchant.name, color: x.merchant.color, logo: x.merchant.logoText, left: x.stampsRequired - x.stamps, reward: x.rewardText, pct: x.stamps / x.stampsRequired }));
 
   return (
-    <Screen refresh={<RefreshControl refreshing={refreshing} tintColor={c.ink3} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} />}>
+    <Screen refresh={refresh}>
       <HeroGreen style={{ paddingTop: 24 }}>
         <View style={{ flexDirection: "row", alignItems: "flex-start", gap: 12 }}>
           <View style={{ flex: 1 }}>

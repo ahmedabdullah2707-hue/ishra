@@ -95,7 +95,7 @@
     if (p === "/api/dashboard/broadcast") return { recipients: 486 };
     if (p === "/api/dashboard/campaigns") return { targets: 117 };
     if (p === "/api/push/key") return { key: null };
-    if (p === "/api/app/help") return { tuts: [], tickets: [], items: [] };
+    if (p === "/api/app/help") return { tuts: [], mine: [], shops: cards.map(function (x) { return { id: x.id, name: x.merchant.name }; }) };
     if (p === "/api/app/staff-help") return { tuts: [] };
     if (D.R[p]) return D.R[p];
     return method === "GET" ? null : {};

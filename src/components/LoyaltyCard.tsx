@@ -10,6 +10,8 @@ import Animated, { useAnimatedStyle, useSharedValue, withDelay, withTiming } fro
 import Svg, { Circle, Defs, Line, Pattern, Rect } from "react-native-svg";
 import type { CardLook } from "@/lib/card-design";
 import { colorMix } from "@/lib/color";
+import { NATIVE_LOOK } from "@/lib/platform";
+import { DashLine, DashRing } from "./DashRing";
 import { useTheme } from "@/theme/theme";
 import { Logo } from "./Logo";
 import { PrizeIcon, defaultPrizeIcon } from "./PrizeIcon";
@@ -189,14 +191,17 @@ export function LoyaltyCard(p: Props) {
           const st = stampStyle(on, !!prize && !on, !!prize && on, p.hotSlot === n, bonus);
           const w = st.w === "auto" ? tinySize : st.w;
           const h = st.h === "auto" ? tinySize : st.h;
+          // المنقط بالموبايل ينرسم مثل المتصفح (DashRing)
+          const ring = NATIVE_LOOK && st.bs !== "solid" && st.bw > 0;
           const body = (
             <Animated.View
               key={`${i}-${on}`}
               style={[p.still ? null : isNew ? stampHit(order) : enter.scale(i, 60), {
-                width: w, height: h, borderRadius: st.r, borderWidth: st.bw, borderStyle: st.bs, borderColor: st.bc,
+                width: w, height: h, borderRadius: st.r, borderWidth: ring ? 0 : st.bw, borderStyle: ring ? "solid" : st.bs, borderColor: st.bc,
                 backgroundColor: st.bg, boxShadow: st.shadow, opacity: st.opacity ?? 1, alignItems: "center", justifyContent: "center",
               } as ViewStyle]}
             >
+              {ring && w > 0 && <DashRing w={w} h={h} r={st.r} bw={st.bw} color={st.bc} style={st.bs as "dashed"} />}
               {on ? (
                 <StampGlyph kind={glyph} size={glyphSize} color={st.color} logoText={p.logoText} name={p.name} />
               ) : prize ? (
@@ -275,7 +280,9 @@ function Decor({ style, hasImg, ink, radius }: { style: string; hasImg: boolean;
   if (style === "classic") {
     after = <View pointerEvents="none" style={{ position: "absolute", start: -50, bottom: -70, width: 190, height: 190, borderRadius: 999, backgroundColor: "rgba(255,255,255,0.07)" }} />;
   } else if (style === "ticket") {
-    after = <View pointerEvents="none" style={{ position: "absolute", top: "58%", left: 22, right: 22, height: 0, borderTopWidth: 2, borderStyle: "dashed", borderColor: "rgba(255,255,255,0.35)" }} />;
+    after = NATIVE_LOOK
+      ? <Sized style={{ top: "58%", left: 22, right: 22, height: 2 }}>{(w) => <DashLine w={w} bw={2} color="rgba(255,255,255,0.35)" />}</Sized>
+      : <View pointerEvents="none" style={{ position: "absolute", top: "58%", left: 22, right: 22, height: 0, borderTopWidth: 2, borderStyle: "dashed", borderColor: "rgba(255,255,255,0.35)" }} />;
   } else if (style === "glass") {
     after = (
       <View pointerEvents="none" style={{ position: "absolute", inset: 10, borderRadius: 20, backgroundColor: "rgba(255,255,255,0.1)", borderWidth: 1, borderColor: "rgba(255,255,255,0.28)", overflow: "hidden" }}>
@@ -283,7 +290,9 @@ function Decor({ style, hasImg, ink, radius }: { style: string; hasImg: boolean;
       </View>
     );
   } else if (style === "retro") {
-    after = <View pointerEvents="none" style={{ position: "absolute", inset: 8, borderRadius: radius - 7, borderWidth: 2, borderStyle: "dashed", borderColor: ink, opacity: 0.35 }} />;
+    after = NATIVE_LOOK
+      ? <Sized style={{ inset: 8, opacity: 0.35 }}>{(w, h) => <DashRing w={w} h={h} r={radius - 7} bw={2} color={ink} />}</Sized>
+      : <View pointerEvents="none" style={{ position: "absolute", inset: 8, borderRadius: radius - 7, borderWidth: 2, borderStyle: "dashed", borderColor: ink, opacity: 0.35 }} />;
   }
   return (
     <>
@@ -291,6 +300,12 @@ function Decor({ style, hasImg, ink, radius }: { style: string; hasImg: boolean;
       {after}
     </>
   );
+}
+
+/** زخرفة تحتاج تعرف قياسها حتى تنرسم */
+function Sized({ style, children }: { style: ViewStyle; children: (w: number, h: number) => React.ReactNode }) {
+  const [s, setS] = useState<[number, number]>([0, 0]);
+  return <View pointerEvents="none" onLayout={(e) => setS([e.nativeEvent.layout.width, e.nativeEvent.layout.height])} style={[{ position: "absolute" }, style]}>{s[0] > 0 && children(s[0], s[1])}</View>;
 }
 
 /** ثقوب التذكرة على الجانبين (بدل mask بالموقع) */

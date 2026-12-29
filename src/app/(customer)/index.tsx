@@ -2,7 +2,7 @@
 import { router, useFocusEffect } from "expo-router";
 import * as Haptics from "expo-haptics";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { AppState, Platform, RefreshControl, View, type ViewStyle } from "react-native";
+import { AppState, Platform, View, type ViewStyle } from "react-native";
 import Animated, { LinearTransition, useReducedMotion } from "react-native-reanimated";
 import { GiftArt, SkyHeader } from "@/components/Art";
 import { ArrowIcon, QrIcon, WalletIcon } from "@/components/Icons";
@@ -13,7 +13,7 @@ import { Nudge, Promo, Shine } from "@/components/rows";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { T } from "@/components/T";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { Item, Press, Screen, Skel, useToast } from "@/components/ui";
+import { Item, Press, Screen, Skel, useToast, useRefresh } from "@/components/ui";
 import { VEIL } from "@/components/CardFlight";
 import { WalletPocket } from "@/components/WalletPocket";
 import { api } from "@/lib/api";
@@ -39,7 +39,6 @@ export default function HomeScreen() {
   const { c } = useTheme();
   const toast = useToast();
   const [data, setData] = useState<Home | null>(null);
-  const [refreshing, setRefreshing] = useState(false);
   const [stacked, setStacked] = useState(true);
   const insets = useSafeAreaInsets();
   // طول كل بطاقة (يختلف حسب الشكل) حتى الرصة تبين رأس كل بطاقة بالضبط
@@ -64,6 +63,7 @@ export default function HomeScreen() {
     }
   }, []);
 
+  const refresh = useRefresh(load);
   useFocusEffect(useCallback(() => {
     // البطاقة راجعة لمكانها: نعطيها المكان الحقيقي بعد ما الشاشة بينت
     const f = flight.get();
@@ -110,7 +110,7 @@ export default function HomeScreen() {
 
   return (
     <View style={{ flex: 1 }}>
-      <Screen refresh={<RefreshControl refreshing={refreshing} tintColor={c.ink3} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} />}>
+      <Screen refresh={refresh}>
         <SkyHeader height={230} top={insets.top} />
         {/* الشريط العلوي: تحية + الحساب */}
         <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, paddingTop: 18, paddingBottom: 12 }}>

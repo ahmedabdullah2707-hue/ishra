@@ -18,6 +18,9 @@ import { ArrowIcon, ClockIcon, GiftIcon, QrIcon, SparkleIcon, StampIcon } from "
 import { Logo } from "@/components/Logo";
 import { PrizeIcon, defaultPrizeIcon, type PrizeIconKey } from "@/components/PrizeIcon";
 import { VEIL } from "@/components/CardFlight";
+import { DashRing } from "@/components/DashRing";
+import { BlurView } from "expo-blur";
+import { NATIVE_LOOK } from "@/lib/platform";
 import { Dots } from "@/components/Hero";
 import { MRow, Nudge, RowTitle, Shine, Thumb } from "@/components/rows";
 import { StampGlyph } from "@/components/StampGlyph";
@@ -472,8 +475,9 @@ function StampGrid({ cols, stamps, boxed }: { cols: number; stamps: React.ReactN
     <View
       onLayout={(e) => setW(e.nativeEvent.layout.width - (boxed ? 24 : 0))}
       style={[{ flexDirection: "row", flexWrap: "wrap", rowGap: gap, columnGap: gap, marginTop: 20, zIndex: 1 },
-        boxed ? ({ padding: 12, borderRadius: 20, backgroundColor: "rgba(0,0,0,0.38)", backdropFilter: "blur(6px)" } as ViewStyle) : null]}
+        boxed ? ({ padding: 12, borderRadius: 20, backgroundColor: "rgba(0,0,0,0.38)", overflow: "hidden", ...(NATIVE_LOOK ? null : { backdropFilter: "blur(6px)" }) } as ViewStyle) : null]}
     >
+      {boxed && NATIVE_LOOK && <BlurView intensity={18} style={{ position: "absolute", inset: 0 }} />}
       {cell > 0 && stamps.map((s, i) => <View key={i} style={{ width: cell, alignItems: "center" }}>{s}</View>)}
     </View>
   );
@@ -496,6 +500,8 @@ function StampDot({ i, on, last, prizeIcon, isNew, at, bonus, enterAt, light, da
   if (light) bc = "rgba(43,29,14,0.35)";
   if (light && on) { bg = "#2b1d0e"; bc = "#2b1d0e"; col = "#f3e6cc"; }
 
+  const ring = NATIVE_LOOK && bs === "dashed";
+
   const mark = useSharedValue(isNew ? 0 : 1); // الختم نفسه، يبين لحظة الضربة
   const g = useSharedValue(0);
   useEffect(() => {
@@ -508,8 +514,11 @@ function StampDot({ i, on, last, prizeIcon, isNew, at, bonus, enterAt, light, da
   return (
     <Animated.View style={[isNew || enterAt == null ? null : enter.scale(i, enterAt), { width: 48, height: 48 }]}>
       {/* الخانة الفارغة تبقى تحت لحد ما تنزل الضربة */}
-      {isNew && <View style={{ position: "absolute", inset: 0, borderRadius: 24, borderWidth: 2, borderStyle: "dashed", borderColor: light ? "rgba(43,29,14,0.35)" : "rgba(255,255,255,0.5)" }} />}
-      <Animated.View style={[{ width: 48, height: 48, borderRadius: 24, borderWidth: 2, borderStyle: bs, borderColor: bc, backgroundColor: bg, alignItems: "center", justifyContent: "center" }, st]}>
+      {isNew && (NATIVE_LOOK
+        ? <DashRing w={48} h={48} r={24} bw={2} color={light ? "rgba(43,29,14,0.35)" : "rgba(255,255,255,0.5)"} />
+        : <View style={{ position: "absolute", inset: 0, borderRadius: 24, borderWidth: 2, borderStyle: "dashed", borderColor: light ? "rgba(43,29,14,0.35)" : "rgba(255,255,255,0.5)" }} />)}
+      <Animated.View style={[{ width: 48, height: 48, borderRadius: 24, borderWidth: ring ? 0 : 2, borderStyle: ring ? "solid" : bs, borderColor: bc, backgroundColor: bg, alignItems: "center", justifyContent: "center" }, st]}>
+        {ring && <DashRing w={48} h={48} r={24} bw={2} color={bc} />}
         {on && (
           <Animated.View pointerEvents="none" style={[{
             position: "absolute", inset: -2, borderRadius: 24, backgroundColor: c.gold, borderWidth: 2, borderColor: "#ffe2a3",

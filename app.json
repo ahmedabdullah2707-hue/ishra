@@ -11,14 +11,16 @@
       "supportsTablet": false,
       "bundleIdentifier": "com.jifaralab.ishra",
       "infoPlist": {
-        "NSCameraUsageDescription": "الكاميرا تُستخدم لمسح رمز بطاقة الزبون أو رمز الهدية عند الكاشير.",
         "CFBundleDevelopmentRegion": "ar",
         "CFBundleAllowMixedLocalizations": true,
         "ITSAppUsesNonExemptEncryption": false
       },
       "config": {
         "usesNonExemptEncryption": false
-      }
+      },
+      "associatedDomains": [
+        "applinks:loyalty.gvr1.com"
+      ]
     },
     "android": {
       "adaptiveIcon": {
@@ -28,7 +30,39 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.jifaralab.ishra"
+      "package": "com.jifaralab.ishra",
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [
+            {
+              "scheme": "https",
+              "host": "loyalty.gvr1.com",
+              "pathPrefix": "/m/"
+            },
+            {
+              "scheme": "https",
+              "host": "loyalty.gvr1.com",
+              "pathPrefix": "/card/"
+            },
+            {
+              "scheme": "https",
+              "host": "loyalty.gvr1.com",
+              "pathPrefix": "/rewards"
+            }
+          ],
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ]
+        }
+      ],
+      "blockedPermissions": [
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -41,19 +75,19 @@
         }
       ],
       "expo-status-bar",
+      "expo-system-ui",
+      "./plugins/with-android-look",
       "expo-font",
-      "expo-secure-store",
+      [
+        "expo-secure-store",
+        {
+          "faceIDPermission": false
+        }
+      ],
       [
         "expo-localization",
         {
           "forcesRTL": true
-        }
-      ],
-      [
-        "expo-camera",
-        {
-          "cameraPermission": "الكاميرا تُستخدم لمسح رمز بطاقة الزبون أو رمز الهدية عند الكاشير.",
-          "recordAudioAndroid": false
         }
       ],
       [

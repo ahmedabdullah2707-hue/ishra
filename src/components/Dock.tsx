@@ -11,6 +11,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Path } from "react-native-svg";
 import { BellIcon, GiftIcon, GridIcon, QrIcon, StampIcon, StoreIcon, UserIcon, UsersIcon, WalletIcon } from "./Icons";
 import { T } from "./T";
+import { NATIVE_LOOK } from "@/lib/platform";
 import { ARRIVE, DUR, EASE } from "@/theme/motion";
 import { useTheme } from "@/theme/theme";
 
@@ -87,7 +88,9 @@ export function Dock({ tabs, idx, onPick, center, onCenter, badge = 0 }: { tabs:
       <View onLayout={(e) => setW(Math.round(e.nativeEvent.layout.width))} style={{ width: "100%", maxWidth: 452, height: H, direction: "ltr" } as ViewStyle}>
         {w > 0 && (
           <>
-            <Svg width={w} height={H} style={{ position: "absolute", left: 0, top: 0, overflow: "visible", filter: "drop-shadow(0px 14px 24px rgba(0,0,0,0.35))" } as object}>
+            {/* ظل الشريط: filter ما يشتغل بالآيفون، فينرسم بـ boxShadow ورا الشكل */}
+            {NATIVE_LOOK && <View pointerEvents="none" style={{ position: "absolute", left: 0, right: 0, top: 6, bottom: 0, borderRadius: R, boxShadow: "0px 14px 48px rgba(0,0,0,0.35)" } as ViewStyle} />}
+            <Svg width={w} height={H} style={{ position: "absolute", left: 0, top: 0, overflow: "visible", ...(NATIVE_LOOK ? null : { filter: "drop-shadow(0px 14px 24px rgba(0,0,0,0.35))" }) } as object}>
               <Path d={barPath(w)} fill={c.dockBg} stroke={c.dockStroke} strokeWidth={1} />
             </Svg>
             <Animated.View pointerEvents="none" style={[{ position: "absolute", left: 0, top: 13, height: 32, borderRadius: 16, backgroundColor: c.gold2 }, pillSt]} />

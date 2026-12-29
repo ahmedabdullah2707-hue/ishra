@@ -5,7 +5,7 @@ import * as Haptics from "expo-haptics";
 import { router } from "expo-router";
 import { createContext, forwardRef, useCallback, useContext, useEffect, useState } from "react";
 import {
-  ActivityIndicator, Modal, Platform, Pressable as RNPressable, ScrollView, StyleSheet, TextInput, View,
+  ActivityIndicator, Modal, Platform, Pressable as RNPressable, RefreshControl, ScrollView, StyleSheet, TextInput, View,
   type PressableProps, type StyleProp, type TextInputProps, type ViewStyle,
 } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
@@ -15,9 +15,12 @@ import Animated, {
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Circle, Path } from "react-native-svg";
 import { alpha, colorMix } from "@/lib/color";
+import { useKeyboardHeight } from "@/lib/keyboard";
+import { NATIVE_LOOK } from "@/lib/platform";
 import { DUR, EASE, enter, GLIDE, SETTLE, SHEET_IN, SHEET_OUT, soften } from "@/theme/motion";
 import { useTheme } from "@/theme/theme";
 import { ArrowIcon, CheckIcon, SparkleIcon } from "./Icons";
+import { Overlay } from "./Overlay";
 import { T } from "./T";
 
 /* ---------------- زر ينضغط لجوه ويرجع بهدوء (بدون ارتداد) ---------------- */
@@ -131,7 +134,7 @@ export const Input = forwardRef<any, TextInputProps & { ltr?: boolean; sm?: bool
   return (
     <TextInput
       ref={ref}
-      placeholderTextColor={c.ink3}
+      placeholderTextColor={c.ink3} selectionColor={c.forest500} cursorColor={c.forest700} maxFontSizeMultiplier={1.15}
       {...rest}
       multiline={area || rest.multiline}
       onFocus={(e) => { setFocus(true); rest.onFocus?.(e); }}
@@ -235,6 +238,9 @@ export function Segmented<V extends string>({ value, onChange, options, round }:
 export function Sheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title?: string; children: React.ReactNode }) {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
+  const kb = useKeyboardHeight();
+  // الآيفون يحسب شريط البيت ضمن طول الكيبورد، وأندرويد لا
+  const under = Platform.OS === "ios" ? insets.bottom : 0;
   const [mounted, setMounted] = useState(open);
   // المسافة = طول الورقة نفسها، حتى سرعتها تبين طبيعية سواء كانت قصيرة أو طويلة
   const h = useSharedValue(0);
@@ -260,12 +266,12 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
       if (y.value > 110 || e.velocityY > 600) runOnJS(onClose)();
       else y.value = withSpring(0, { ...SETTLE, velocity: e.velocityY, overshootClamping: true });
     });
-  const sheetSt = useAnimatedStyle(() => ({ transform: [{ translateY: y.value }] }));
+  const sheetSt = useAnimatedStyle(() => ({ transform: [{ translateY: y.value - Math.max(0, kb.value - under) }] }));
   // التعتيم مربوط بمكان الورقة: ينفتح وياها ويروح ويا الإصبع
   const scrimSt = useAnimatedStyle(() => ({ opacity: h.value ? Math.max(0, 1 - y.value / h.value) : 0 }));
   if (!mounted) return null;
-  return (
-    <Modal transparent visible animationType="none" onRequestClose={onClose} statusBarTranslucent>
+  const body = (
+    <>
       <Animated.View style={[{ position: "absolute", inset: 0, backgroundColor: "rgba(8,24,29,0.55)" }, scrimSt]}>
         <RNPressable style={{ flex: 1 }} onPress={onClose} />
       </Animated.View>
@@ -283,8 +289,9 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
           {children}
         </ScrollView>
       </Animated.View>
-    </Modal>
+    </>
   );
+  return NATIVE_LOOK ? <Overlay onBack={onClose}>{body}</Overlay> : <Modal transparent visible animationType="none" onRequestClose={onClose} statusBarTranslucent>{body}</Modal>;
 }
 
 /* ---------------- Spinner ---------------- */
@@ -356,6 +363,17 @@ export function StatusScrim({ y }: { y: SharedValue<number> }) {
   );
 }
 
+/** سحبة التحديث. لون الدائرة بأندرويد إله خصائص ثانية، ومكانها لازم ينزل تحت شريط الساعة */
+export function useRefresh(load: () => Promise<unknown>) {
+  const { c } = useTheme();
+  const insets = useSafeAreaInsets();
+  const [on, setOn] = useState(false);
+  return (
+    <RefreshControl refreshing={on} tintColor={c.ink3} colors={[c.forest700]} progressBackgroundColor={c.paper} progressViewOffset={Platform.OS === "android" ? insets.top : 0}
+      onRefresh={async () => { setOn(true); await load(); setOn(false); }} />
+  );
+}
+
 export function Screen({ children, scroll = true, bare, style, refresh, sticky, still }: { children: React.ReactNode; scroll?: boolean;
   /** صفحة داخلية بدون الشريط السفلي. بالمتصفح ماكو حركة نظام، فهي تدخل بنفسها */ bare?: boolean;
   /** الصفحة تدخل بحركة ثانية (البطاقة الطائرة) */ still?: boolean; style?: StyleProp<ViewStyle>; refresh?: React.ReactElement; sticky?: boolean }) {
@@ -363,17 +381,21 @@ export function Screen({ children, scroll = true, bare, style, refresh, sticky, 
   const insets = useSafeAreaInsets();
   const y = useSharedValue(0);
   const onScroll = useAnimatedScrollHandler((e) => { y.value = e.contentOffset.y; });
+  // أندرويد: الصفحة تقصر بطول الكيبورد فالحقل المفتوح يصعد. الآيفون عنده automaticallyAdjustKeyboardInsets
+  const kb = useKeyboardHeight();
+  const kbSt = useAnimatedStyle(() => ({ paddingBottom: Platform.OS === "android" ? kb.value : 0 }));
   const bg = (
     <View pointerEvents="none" style={{ position: "absolute", inset: 0, backgroundColor: c.cream, backgroundImage: `radial-gradient(900px 520px at 105% -8%, ${c.glow1}, transparent 60%), radial-gradient(760px 520px at -12% 108%, ${c.glow2}, transparent 60%)` } as ViewStyle} />
   );
   const pad = { paddingHorizontal: 18, paddingTop: sticky ? 0 : insets.top, paddingBottom: bare ? 40 + insets.bottom : 76 + 48 + insets.bottom };
   return (
     <ScrollCtx.Provider value={y}>
-      <Animated.View style={[bare && Platform.OS === "web" && !still ? enter.push() : null, { flex: 1, paddingTop: sticky ? insets.top : 0 }]}>
+      <Animated.View style={[bare && Platform.OS === "web" && !still ? enter.push() : null, { flex: 1, paddingTop: sticky ? insets.top : 0 }, Platform.OS === "android" ? kbSt : null]}>
         {bg}
         {scroll ? (
           <Animated.ScrollView
             onScroll={onScroll} scrollEventThrottle={16} stickyHeaderIndices={sticky ? [0] : undefined}
+            automaticallyAdjustKeyboardInsets
             contentContainerStyle={[pad, style]} keyboardShouldPersistTaps="handled" refreshControl={refresh} showsVerticalScrollIndicator={false}
           >
             {children}
@@ -481,7 +503,7 @@ export function TwoTabs<V extends string>({ value, onChange, options }: { value:
 export function SecH({ children, action }: { children: React.ReactNode; action?: React.ReactNode }) {
   return (
     <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 4 }}>
-      <T size={13} w={700} tone="ink3" style={{ letterSpacing: 0.3 }}>{children}</T>
+      <T size={13} w={700} tone="ink3">{children}</T>
       {action}
     </View>
   );

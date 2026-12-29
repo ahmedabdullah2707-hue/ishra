@@ -20,6 +20,7 @@ import { T } from "@/components/T";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Press } from "@/components/ui";
 import { onboarding } from "@/lib/launch";
+import { STORES } from "@/lib/platform";
 import { useTheme } from "@/theme/theme";
 import type { Mode } from "@/theme/tokens";
 
@@ -207,12 +208,13 @@ export default function Welcome() {
                 </View>
               </Press>
             </Rise>
-            <Rise t={t} at={OPEN + 1.26}>
+            {/* تطبيق الموبايل للزبون بس، والمتجر يدخل من الويب */}
+            {STORES && <Rise t={t} at={OPEN + 1.26}>
               <Pressable accessibilityRole="button" onPress={() => { sound.stop(); router.push("/staff-login" as never); }} style={{ minHeight: 44, marginTop: 6, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 4 }}>
                 <T size={14} tone="ink2">عندك حساب متجر؟</T>
                 <T size={14} w={600} style={{ textDecorationLine: "underline" }}>سجّل دخولك</T>
               </Pressable>
-            </Rise>
+            </Rise>}
           </Sheet>
         </View>
       </GestureDetector>

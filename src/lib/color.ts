@@ -27,3 +27,13 @@ export const alpha = (c: string, a: number) => {
   const [r, g, b] = parse(c);
   return `rgba(${r}, ${g}, ${b}, ${a})`;
 };
+
+/** نفس filter: saturate(0.4) على لون أو تدرج كامل (هدية مستلمة أو منتهية) */
+export function mute(css: string, k = 0.4) {
+  return css.replace(/#[0-9a-f]{6}\b|rgba?\([^)]*\)/gi, (x) => {
+    const [r, g, b, a] = parse(x);
+    const l = 0.213 * r + 0.715 * g + 0.072 * b;
+    const f = (v: number) => Math.max(0, Math.min(255, Math.round(l + (v - l) * k)));
+    return `rgba(${f(r)}, ${f(g)}, ${f(b)}, ${a})`;
+  });
+}

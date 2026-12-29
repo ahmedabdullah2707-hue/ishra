@@ -42,7 +42,11 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     // أسماء الملفات بيها بصمة المحتوى، فتنحفظ بالجهاز للأبد
-    return [{ source: "/_expo/static/:path*", headers: forever }, { source: "/assets/:path*", headers: forever }];
+    return [
+      { source: "/_expo/static/:path*", headers: forever }, { source: "/assets/:path*", headers: forever },
+      // أبل تقرا هالملف حتى رمز QR المحل يفتح التطبيق بدل المتصفح
+      { source: "/.well-known/apple-app-site-association", headers: [{ key: "Content-Type", value: "application/json" }] },
+    ];
   },
 };
 

@@ -11,15 +11,17 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import "@/theme/motion-once";
 import { CardFlight } from "@/components/CardFlight";
 import { LaunchCover } from "@/components/aumi/LaunchCover";
+import { OverlayHost } from "@/components/Overlay";
 import { ToastProvider } from "@/components/ui";
 import { flight } from "@/lib/flight";
 import { ThemeProvider, useTheme } from "@/theme/theme";
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
-// نحاول نخلي left/right اتجاهات فعلية مثل الويب، بس بالمعمارية الجديدة (Fabric) هالإعداد ما يمشي دائماً
-// والآيفون يقلب left/right. لهذا: بأي مكان اتجاهه عربي نكتب start/end (start = يمين)،
+// left/right تنقلب بالعربي بالجهازين. الآيفون يرجّع هالإعداد كل فتحة وأندرويد يحفظه للفتحة الجاية،
+// فإذا طفيناه يصير الشكل يختلف بين أول فتحة والثانية. نثبته على الوضع الأصلي.
+// القاعدة: بأي مكان اتجاهه عربي نكتب start/end (start = يمين)،
 // و left/right الفعلية بس داخل حاوية direction: "ltr" (الشريط السفلي، الرسومات، السحّابات).
-if (Platform.OS !== "web") I18nManager.swapLeftAndRightInRTL(false);
+if (Platform.OS !== "web") I18nManager.swapLeftAndRightInRTL(true);
 if (Platform.OS !== "web" && !I18nManager.isRTL) {
   I18nManager.allowRTL(true);
   I18nManager.forceRTL(true);
@@ -39,6 +41,7 @@ function Root() {
             <Stack.Screen name="card/[id]" options={() => ({ animation: flight.get() ? "none" : "slide_from_left" })} />
           </Stack>
           <CardFlight />
+          <OverlayHost />
         </NavTheme>
       </ToastProvider>
       <LaunchCover />

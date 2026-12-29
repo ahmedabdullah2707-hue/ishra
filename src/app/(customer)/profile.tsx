@@ -11,6 +11,7 @@ import { T } from "@/components/T";
 import { SunMoon } from "@/components/ThemeToggle";
 import { Btn, Card, Input, Item, Press, Screen, Sheet, useToast } from "@/components/ui";
 import { api } from "@/lib/api";
+import { STORES } from "@/lib/platform";
 import { forgetPushToken, usePush, type PushState } from "@/lib/push";
 import { setToken } from "@/lib/session";
 import type { WalletCard } from "@/lib/types";
@@ -134,12 +135,12 @@ export default function ProfileScreen() {
         <Press onPress={() => setDel(true)} scale={0.97} style={{ marginTop: 10, alignSelf: "center", paddingVertical: 8, paddingHorizontal: 12 }}>
           <T size={13} tone="ink3" align="center">حذف الحساب</T>
         </Press>
-        <View style={{ marginTop: 8, flexDirection: "row", justifyContent: "center", gap: 4 }}>
+        {STORES && <View style={{ marginTop: 8, flexDirection: "row", justifyContent: "center", gap: 4 }}>
           <T size={13} tone="ink2">عندك حساب متجر؟</T>
           <Press onPress={() => router.push("/staff-login")} scale={0.95}>
             <T size={13} w={600} color={c.forest700}>سجّل دخولك</T>
           </Press>
-        </View>
+        </View>}
       </Screen>
 
       <Sheet open={edit} onClose={() => setEdit(false)} title="تعديل الاسم">

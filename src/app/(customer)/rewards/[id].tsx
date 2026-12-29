@@ -13,6 +13,8 @@ import { T } from "@/components/T";
 import { Card, PageBar, Screen, Skel } from "@/components/ui";
 import { api, fmtDate } from "@/lib/api";
 import { toAr } from "@/lib/card-design";
+import { mute } from "@/lib/color";
+import { NATIVE_LOOK } from "@/lib/platform";
 import { SOURCE_LABEL, fmtCode } from "@/lib/gift-spec";
 import { useTheme } from "@/theme/theme";
 import { enter, SETTLE } from "@/theme/motion";
@@ -80,10 +82,10 @@ function GiftView({ gift, qr }: { gift: Gift; qr: string | null }) {
     <>
       <Animated.View style={[enter.up(), { marginTop: 8, borderRadius: 28, overflow: "hidden", backgroundColor: c.paper, boxShadow: `${c.shadow}, 0px 0px 0px 1px ${c.lineSoft}` } as ViewStyle]}>
         {/* الوجه الأخضر */}
-        <View style={{ gap: 8, paddingTop: 20, paddingHorizontal: 20, paddingBottom: 22, backgroundImage: c.gift, overflow: "hidden", filter: dim ? "saturate(0.4)" : undefined } as ViewStyle}>
+        <View style={{ gap: 8, paddingTop: 20, paddingHorizontal: 20, paddingBottom: 22, backgroundImage: dim && NATIVE_LOOK ? mute(c.gift) : c.gift, overflow: "hidden", filter: dim && !NATIVE_LOOK ? "saturate(0.4)" : undefined } as ViewStyle}>
           <View pointerEvents="none" style={{ position: "absolute", end: -60, top: -60, width: 220, height: 220, borderRadius: 110, backgroundImage: "radial-gradient(closest-side, rgba(230,176,74,.35), transparent)" } as ViewStyle} />
           <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-            <View style={{ width: 38, height: 38, borderRadius: 11, backgroundColor: gift.merchant.color, alignItems: "center", justifyContent: "center", overflow: "hidden" }}>
+            <View style={{ width: 38, height: 38, borderRadius: 11, backgroundColor: dim && NATIVE_LOOK ? mute(gift.merchant.color) : gift.merchant.color, alignItems: "center", justifyContent: "center", overflow: "hidden" }}>
               <Logo text={gift.merchant.logoText} name={gift.merchant.name} size={20} />
             </View>
             <View>
@@ -97,7 +99,7 @@ function GiftView({ gift, qr }: { gift: Gift; qr: string | null }) {
                 <GiftIcon size={30} active color="#2b1d07" />
               </View>
             </Nudge> : 
-              <View style={{ width: 56, height: 56, borderRadius: 18, backgroundColor: c.gold, alignItems: "center", justifyContent: "center", boxShadow: "0px 10px 24px -10px rgba(230,176,74,.8)" } as ViewStyle}>
+              <View style={{ width: 56, height: 56, borderRadius: 18, backgroundColor: NATIVE_LOOK ? mute(c.gold) : c.gold, alignItems: "center", justifyContent: "center", boxShadow: "0px 10px 24px -10px rgba(230,176,74,.8)" } as ViewStyle}>
                 <GiftIcon size={30} active color="#2b1d07" />
               </View>
             }
@@ -195,11 +197,13 @@ function Veil() {
   const cols = 9, gap = 6;
   const cell = w ? (w - 36 - gap * (cols - 1)) / cols : 0;
   return (
-    <View pointerEvents="none" onLayout={(e) => setW(e.nativeEvent.layout.width)} style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 64, opacity: 0.14, filter: "blur(1.5px)", overflow: "hidden" } as ViewStyle}>
+    <View pointerEvents="none" onLayout={(e) => setW(e.nativeEvent.layout.width)} style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 64, opacity: 0.14, ...(NATIVE_LOOK ? null : { filter: "blur(1.5px)" }), overflow: "hidden" } as ViewStyle}>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap, paddingVertical: 6, paddingHorizontal: 18 }}>
         {cell > 0 && Array.from({ length: 36 }, (_, i) => {
           const n = i + 1;
           const o = n % 7 === 0 ? 0 : (n - 1) % 5 === 0 ? 0.6 : n % 3 === 0 ? 0.3 : 1;
+          // التمويه ما يشتغل بالآيفون: مربع أصغر بحواف ذايبة يطلع نفس الشي
+          if (NATIVE_LOOK) return <View key={i} style={{ width: cell, height: cell, padding: 2, opacity: o }}><View style={{ flex: 1, borderRadius: 3, backgroundColor: c.ink, boxShadow: `0px 0px 4px 1px ${c.ink}` } as ViewStyle} /></View>;
           return <View key={i} style={{ width: cell, height: cell, borderRadius: 4, backgroundColor: c.ink, opacity: o }} />;
         })}
       </View>
