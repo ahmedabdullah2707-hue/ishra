@@ -14,4 +14,4 @@
 - **الموبايل للزبون بس.** `metro.config.js` يشيل شاشات المدير والكاشير ودخول الموظف من الحزمة، و `package.json` (`expo.autolinking.exclude`) يشيل مكتباتها الأصلية (الكاميرا والصور والطباعة…)، فالتطبيق ما يطلب صلاحية كاميرا.
 - **الويب بيه كلشي.** `EXPO_PUBLIC_STORES=1` يرجّع الشاشات (موجود بـ `web/build.sh` و `npm run web`).
 - **مقارنة شكل الموبايل بالويب بالصور:** صدّر الويب ويا `EXPO_PUBLIC_NATIVE_LOOK=1`، يرسم الظلال والمنقط والأوراق السفلية بنفس طريقة الموبايل.
-- **رمز QR المحل يفتح التطبيق:** ملف أبل بـ `overlay/public/.well-known`. أندرويد يحتاج `assetlinks.json` ويا بصمة التوقيع بعد أول بناء.
+- **رمز QR المحل يفتح التطبيق:** ملف أبل بـ `overlay/public/.well-known`. بالآيفون مطفّية هسه: لازم تتفعل Associated Domains على `com.jifaralab.ishra` بحساب أبل ويتجدد البروفايل، وبعدها يرجع `"associatedDomains": ["applinks:loyalty.gvr1.com"]` لـ `ios` بـ `app.json`. أندرويد يحتاج `assetlinks.json` ويا بصمة التوقيع بعد أول بناء.

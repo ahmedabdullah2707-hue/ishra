@@ -17,10 +17,7 @@
       },
       "config": {
         "usesNonExemptEncryption": false
-      },
-      "associatedDomains": [
-        "applinks:loyalty.gvr1.com"
-      ]
+      }
     },
     "android": {
       "adaptiveIcon": {
